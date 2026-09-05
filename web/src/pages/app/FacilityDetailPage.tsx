@@ -1,0 +1,195 @@
+import { useEffect, useState } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import {
+  facilitiesService,
+  favoritesService,
+  reviewsService,
+  reservationsService,
+} from '../../services/resourceService';
+import type { Facility, Slot, Review, Favorite } from '../../types';
+import { RatingStars } from '../../components/RatingStars';
+import { ErrorState } from '../../components/ErrorState';
+import { getApiErrorMessage } from '../../services/api';
+
+function nextDays(count: number): string[] {
+  return Array.from({ length: count }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() + i);
+    return d.toISOString().slice(0, 10);
+  });
+}
+
+export function FacilityDetailPage() {
+  const { id = '' } = useParams();
+  const navigate = useNavigate();
+  const [facility, setFacility] = useState<Facility | null>(null);
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [favorites, setFavorites] = useState<Favorite[]>([]);
+  const [date, setDate] = useState(nextDays(1)[0]);
+  const [slots, setSlots] = useState<Slot[] | null>(null);
+  const [booking, setBooking] = useState<string | null>(null);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState(false);
+
+  function load() {
+    setError(false);
+    facilitiesService.get(id).then(setFacility).catch(() => setError(true));
+    reviewsService.listForTarget(id).then(setReviews);
+    favoritesService.list().then(setFavorites);
+  }
+
+  useEffect(load, [id]);
+
+  useEffect(() => {
+    setSlots(null);
+    facilitiesService.slots(id, date).then(setSlots);
+  }, [id, date]);
+
+  if (error) return <ErrorState onRetry={load} />;
+  if (!facility) return <div className="text-center text-slate-400">Loading...</div>;
+
+  const favorite = favorites.find((f) => f.targetType === 'Facility' && f.targetId === id);
+
+  async function toggleFavorite() {
+    if (favorite) await favoritesService.remove(favorite._id);
+    else await favoritesService.add('Facility', id);
+    favoritesService.list().then(setFavorites);
+  }
+
+  async function bookSlot(slotId: string) {
+    setBooking(slotId);
+    setMessage('');
+    try {
+      await reservationsService.create(id, slotId);
+      setMessage('Booking confirmed! Check My Bookings.');
+      facilitiesService.slots(id, date).then(setSlots);
+    } catch (err) {
+      setMessage(getApiErrorMessage(err));
+    } finally {
+      setBooking(null);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <Link to="/app/search" className="text-sm text-[var(--color-text-secondary)]">
+        ← Back
+      </Link>
+
+      <div className="overflow-hidden rounded-2xl">
+        <img src={facility.photos[0]} alt={facility.name} className="h-56 w-full object-cover sm:h-72" />
+      </div>
+
+      <div className="flex items-start justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">{facility.name}</h1>
+          <div className="mt-2 flex items-center gap-3 text-sm text-[var(--color-text-secondary)]">
+            <RatingStars rating={facility.rating} size="md" />
+            <span>{facility.reviewCount} reviews</span>
+            <span>·</span>
+            <span>{facility.sport}</span>
+          </div>
+          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">📍 {facility.address}</p>
+          <p className="mt-1 text-sm font-semibold text-[var(--color-primary)]">{facility.pricePerHour} DT/hour</p>
+        </div>
+        <button onClick={toggleFavorite} className="btn-secondary" aria-pressed={Boolean(favorite)}>
+          {favorite ? '❤️ Saved' : '🤍 Save'}
+        </button>
+      </div>
+
+      <section>
+        <h2 className="mb-2 text-lg font-bold text-slate-900">About</h2>
+        <p className="text-sm text-[var(--color-text-secondary)]">{facility.description}</p>
+      </section>
+
+      <section>
+        <h2 className="mb-2 text-lg font-bold text-slate-900">Amenities</h2>
+        <div className="flex flex-wrap gap-2">
+          {facility.amenities.map((a) => (
+            <span key={a} className="pill">
+              ✓ {a}
+            </span>
+          ))}
+        </div>
+      </section>
+
+      {facility.photos.length > 1 && (
+        <section>
+          <h2 className="mb-2 text-lg font-bold text-slate-900">Photos</h2>
+          <div className="grid grid-cols-3 gap-2">
+            {facility.photos.map((p, i) => (
+              <img key={i} src={p} alt="" className="h-28 w-full rounded-xl object-cover" />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="card p-5">
+        <h2 className="mb-3 text-lg font-bold text-slate-900">Available slots</h2>
+        <div className="mb-4 flex gap-2 overflow-x-auto">
+          {nextDays(7).map((d) => (
+            <button
+              key={d}
+              onClick={() => setDate(d)}
+              className={`whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium ${
+                d === date ? 'bg-[var(--color-primary)] text-white' : 'bg-slate-100 text-slate-600'
+              }`}
+            >
+              {new Date(d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
+            </button>
+          ))}
+        </div>
+
+        {message && <p className="mb-3 text-sm font-medium text-[var(--color-primary)]">{message}</p>}
+
+        {slots === null ? (
+          <p className="text-sm text-slate-400">Loading slots...</p>
+        ) : slots.length === 0 ? (
+          <p className="text-sm text-[var(--color-text-secondary)]">No slots configured for this day.</p>
+        ) : (
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
+            {slots.map((s) => (
+              <button
+                key={s._id}
+                disabled={s.status !== 'AVAILABLE' || booking === s._id}
+                onClick={() => bookSlot(s._id)}
+                className={`rounded-xl px-2 py-2 text-sm font-medium transition ${
+                  s.status === 'AVAILABLE'
+                    ? 'bg-[var(--color-primary-light)]/40 text-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] hover:text-white'
+                    : 'cursor-not-allowed bg-slate-100 text-slate-400 line-through'
+                }`}
+              >
+                {s.startTime}
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section>
+        <h2 className="mb-2 text-lg font-bold text-slate-900">Reviews</h2>
+        {reviews.length === 0 ? (
+          <p className="text-sm text-[var(--color-text-secondary)]">No reviews yet.</p>
+        ) : (
+          <div className="space-y-3">
+            {reviews.map((r) => (
+              <div key={r._id} className="card p-4">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-slate-800">
+                    {r.user.firstName} {r.user.lastName}
+                  </span>
+                  <RatingStars rating={r.rating} />
+                </div>
+                {r.comment && <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{r.comment}</p>}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <button onClick={() => navigate('/app/bookings')} className="btn-primary w-full sm:w-auto">
+        View my bookings
+      </button>
+    </div>
+  );
+}

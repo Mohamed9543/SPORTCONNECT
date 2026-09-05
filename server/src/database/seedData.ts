@@ -15,7 +15,7 @@ export const SPORT_DEFS = [
 
 // Photo IDs are real, publicly served Unsplash images (via images.unsplash.com), not placeholder domains.
 export const SPORT_IMAGES: Record<string, string> = {
-  Football: 'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=800',
+  Football: 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=800',
   Basketball: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=800',
   Tennis: 'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?w=800',
   Padel: 'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?w=800',
@@ -35,7 +35,7 @@ export const CLUB_COVER_IMAGES = [
   'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=1200',
   'https://images.unsplash.com/photo-1487466365202-1afdb86c764e?w=1200',
   'https://images.unsplash.com/photo-1517649763962-0c623066013b?w=1200',
-  'https://images.unsplash.com/photo-1524594152303-9fd13543fe57?w=1200',
+  'https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?w=1200',
 ];
 
 export function avatarUrl(seed: number): string {

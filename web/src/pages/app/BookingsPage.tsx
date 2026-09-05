@@ -1,0 +1,143 @@
+import { useEffect, useState } from 'react';
+import { reservationsService, reviewsService } from '../../services/resourceService';
+import type { Reservation, Facility } from '../../types';
+import { EmptyState } from '../../components/EmptyState';
+import { getApiErrorMessage } from '../../services/api';
+
+function isPast(reservation: Reservation): boolean {
+  return new Date(`${reservation.date}T${reservation.endTime}`) < new Date();
+}
+
+export function BookingsPage() {
+  const [reservations, setReservations] = useState<Reservation[] | null>(null);
+  const [reviewFor, setReviewFor] = useState<string | null>(null);
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState('');
+  const [message, setMessage] = useState('');
+
+  function load() {
+    reservationsService.list().then(setReservations);
+  }
+
+  useEffect(load, []);
+
+  if (reservations === null) return <div className="text-center text-slate-400">Loading...</div>;
+
+  const upcoming = reservations.filter((r) => !isPast(r) && r.status !== 'CANCELLED');
+  const past = reservations.filter((r) => isPast(r) || r.status === 'CANCELLED');
+
+  async function cancelReservation(id: string) {
+    try {
+      await reservationsService.cancel(id);
+      load();
+    } catch (err) {
+      setMessage(getApiErrorMessage(err));
+    }
+  }
+
+  async function submitReview(reservationId: string, facilityId: string) {
+    try {
+      await reviewsService.create({ targetType: 'Facility', targetId: facilityId, reservation: reservationId, rating, comment });
+      setReviewFor(null);
+      setComment('');
+      setMessage('Thanks for your review!');
+    } catch (err) {
+      setMessage(getApiErrorMessage(err));
+    }
+  }
+
+  return (
+    <div className="space-y-8">
+      <h1 className="text-2xl font-bold text-slate-900">My Bookings</h1>
+      {message && <p className="text-sm font-medium text-[var(--color-primary)]">{message}</p>}
+
+      <section>
+        <h2 className="mb-3 text-lg font-bold text-slate-900">Upcoming</h2>
+        {upcoming.length === 0 ? (
+          <EmptyState title="No upcoming bookings" description="Book a facility to see it here." />
+        ) : (
+          <div className="space-y-3">
+            {upcoming.map((r) => {
+              const facility = typeof r.facility === 'string' ? null : (r.facility as Facility);
+              return (
+                <div key={r._id} className="card flex items-center justify-between gap-4 p-4">
+                  <div>
+                    <p className="font-semibold text-slate-800">{facility?.name || 'Facility'}</p>
+                    <p className="text-sm text-[var(--color-text-secondary)]">
+                      {r.date} · {r.startTime} - {r.endTime}
+                    </p>
+                    <span className="pill mt-1">{r.status}</span>
+                  </div>
+                  <button onClick={() => cancelReservation(r._id)} className="btn-secondary">
+                    Cancel
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-lg font-bold text-slate-900">Past</h2>
+        {past.length === 0 ? (
+          <EmptyState title="No past bookings" />
+        ) : (
+          <div className="space-y-3">
+            {past.map((r) => {
+              const facility = typeof r.facility === 'string' ? null : (r.facility as Facility);
+              return (
+                <div key={r._id} className="card space-y-3 p-4">
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <p className="font-semibold text-slate-800">{facility?.name || 'Facility'}</p>
+                      <p className="text-sm text-[var(--color-text-secondary)]">
+                        {r.date} · {r.startTime} - {r.endTime}
+                      </p>
+                      <span className="pill mt-1">{r.status}</span>
+                    </div>
+                    {r.status !== 'CANCELLED' && facility && (
+                      <button
+                        onClick={() => setReviewFor(reviewFor === r._id ? null : r._id)}
+                        className="btn-secondary"
+                      >
+                        Leave a review
+                      </button>
+                    )}
+                  </div>
+
+                  {reviewFor === r._id && facility && (
+                    <div className="space-y-2 border-t border-[var(--color-border)] pt-3">
+                      <div className="flex gap-1">
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <button
+                            key={n}
+                            onClick={() => setRating(n)}
+                            aria-label={`${n} stars`}
+                            className={n <= rating ? 'text-amber-500' : 'text-slate-300'}
+                          >
+                            ★
+                          </button>
+                        ))}
+                      </div>
+                      <textarea
+                        className="input"
+                        rows={2}
+                        placeholder="How was it?"
+                        value={comment}
+                        onChange={(e) => setComment(e.target.value)}
+                      />
+                      <button onClick={() => submitReview(r._id, facility._id)} className="btn-primary">
+                        Submit review
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

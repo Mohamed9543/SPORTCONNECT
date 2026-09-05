@@ -1,0 +1,101 @@
+import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
+import { messagesService } from '../../services/resourceService';
+import type { Conversation, Message } from '../../services/resourceService';
+import { useAuth } from '../../contexts/AuthContext';
+import { EmptyState } from '../../components/EmptyState';
+
+export function MessagesPage() {
+  const { user } = useAuth();
+  const [conversations, setConversations] = useState<Conversation[] | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [text, setText] = useState('');
+
+  useEffect(() => {
+    messagesService.listConversations().then((convos) => {
+      setConversations(convos);
+      if (convos.length > 0) setActiveId(convos[0]._id);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!activeId) return;
+    messagesService.listMessages(activeId).then(setMessages);
+  }, [activeId]);
+
+  async function handleSend(e: FormEvent) {
+    e.preventDefault();
+    if (!activeId || !text.trim()) return;
+    const message = await messagesService.sendMessage(activeId, text.trim());
+    setMessages((prev) => [...prev, message]);
+    setText('');
+  }
+
+  if (conversations === null) return <div className="text-center text-slate-400">Loading...</div>;
+
+  if (conversations.length === 0) {
+    return <EmptyState title="No conversations yet" description="Message an organizer from an activity page to get started." />;
+  }
+
+  const active = conversations.find((c) => c._id === activeId);
+  const otherParticipant = active?.participants.find((p) => p._id !== user?._id);
+
+  return (
+    <div className="card grid h-[75vh] grid-cols-1 overflow-hidden md:grid-cols-3">
+      <div className="border-b border-[var(--color-border)] md:border-b-0 md:border-r">
+        {conversations.map((c) => {
+          const other = c.participants.find((p) => p._id !== user?._id);
+          return (
+            <button
+              key={c._id}
+              onClick={() => setActiveId(c._id)}
+              className={`flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-slate-50 ${
+                activeId === c._id ? 'bg-slate-50' : ''
+              }`}
+            >
+              {other?.avatar && <img src={other.avatar} alt="" className="h-9 w-9 rounded-full object-cover" />}
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-slate-800">
+                  {other?.firstName} {other?.lastName}
+                </p>
+                <p className="truncate text-xs text-[var(--color-text-secondary)]">{c.lastMessage}</p>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="col-span-2 flex flex-col">
+        <div className="border-b border-[var(--color-border)] px-4 py-3 font-semibold text-slate-800">
+          {otherParticipant?.firstName} {otherParticipant?.lastName}
+        </div>
+        <div className="flex-1 space-y-2 overflow-y-auto p-4">
+          {messages.map((m) => (
+            <div
+              key={m._id}
+              className={`max-w-[75%] rounded-2xl px-4 py-2 text-sm ${
+                m.sender === user?._id
+                  ? 'ml-auto bg-[var(--color-primary)] text-white'
+                  : 'bg-slate-100 text-slate-800'
+              }`}
+            >
+              {m.text}
+            </div>
+          ))}
+        </div>
+        <form onSubmit={handleSend} className="flex gap-2 border-t border-[var(--color-border)] p-3">
+          <input
+            className="input"
+            placeholder="Type a message..."
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
+          <button type="submit" className="btn-primary">
+            Send
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}

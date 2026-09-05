@@ -1,0 +1,130 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
+import { useLocation } from '../../contexts/LocationContext';
+import { clubsService, facilitiesService, activitiesService, recommendationsService } from '../../services/resourceService';
+import type { Club, Facility, Activity } from '../../types';
+import { ClubCard } from '../../components/ClubCard';
+import { FacilityCard } from '../../components/FacilityCard';
+import { ActivityCard } from '../../components/ActivityCard';
+import { CardSkeletonGrid } from '../../components/Skeleton';
+import { SPORT_ICONS } from '../../theme/sports';
+
+export function HomePage() {
+  const { user } = useAuth();
+  const { coords } = useLocation();
+  const [clubs, setClubs] = useState<Club[] | null>(null);
+  const [facilities, setFacilities] = useState<Facility[] | null>(null);
+  const [activities, setActivities] = useState<Activity[] | null>(null);
+  const [recommendations, setRecommendations] = useState<Array<{ activity: Activity; matchPercent: number }> | null>(
+    null,
+  );
+
+  useEffect(() => {
+    clubsService.list({ lat: coords.lat, lng: coords.lng, distance: 25, limit: 4 }).then((r) => setClubs(r.data));
+    facilitiesService
+      .list({ lat: coords.lat, lng: coords.lng, distance: 25, limit: 4 })
+      .then((r) => setFacilities(r.data));
+    activitiesService
+      .list({ lat: coords.lat, lng: coords.lng, distance: 25, limit: 4 })
+      .then((r) => setActivities(r.data));
+    recommendationsService.list({ lat: coords.lat, lng: coords.lng }).then(setRecommendations);
+  }, [coords]);
+
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+
+  return (
+    <div className="space-y-8">
+      <section>
+        <h1 className="text-2xl font-bold text-slate-900">
+          {greeting}, {user?.firstName} 👋
+        </h1>
+        <p className="mt-1 text-[var(--color-text-secondary)]">Ready to play?</p>
+        <Link
+          to="/app/search"
+          className="input mt-4 flex max-w-xl items-center gap-2 text-[var(--color-text-secondary)]"
+        >
+          🔎 Search sports, clubs, activities...
+        </Link>
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-lg font-bold text-slate-900">Popular sports</h2>
+        <div className="flex gap-3 overflow-x-auto pb-2">
+          {Object.entries(SPORT_ICONS).map(([name, icon]) => (
+            <Link
+              key={name}
+              to={`/app/sports/${encodeURIComponent(name)}`}
+              className="card flex min-w-[90px] flex-col items-center gap-1 px-3 py-4 text-center transition hover:shadow-md"
+            >
+              <span className="text-2xl">{icon}</span>
+              <span className="text-xs font-medium text-slate-700">{name}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {recommendations && recommendations.length > 0 && (
+        <section>
+          <h2 className="mb-3 text-lg font-bold text-slate-900">Recommended for you</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {recommendations.slice(0, 3).map((r) => (
+              <div key={r.activity._id} className="relative">
+                <ActivityCard activity={r.activity} />
+                <span className="absolute right-3 top-3 rounded-full bg-slate-900/80 px-2 py-1 text-xs font-semibold text-white">
+                  {r.matchPercent}% match
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-lg font-bold text-slate-900">Near you</h2>
+          <Link to="/app/map" className="text-sm font-semibold text-[var(--color-primary)]">
+            View map
+          </Link>
+        </div>
+        {clubs === null ? <CardSkeletonGrid count={4} /> : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {clubs.map((c) => (
+              <ClubCard key={c._id} club={c} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-lg font-bold text-slate-900">Nearby facilities</h2>
+        </div>
+        {facilities === null ? <CardSkeletonGrid count={4} /> : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {facilities.map((f) => (
+              <FacilityCard key={f._id} facility={f} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-lg font-bold text-slate-900">Upcoming activities</h2>
+          <Link to="/app/activities" className="text-sm font-semibold text-[var(--color-primary)]">
+            See all
+          </Link>
+        </div>
+        {activities === null ? <CardSkeletonGrid count={4} /> : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {activities.map((a) => (
+              <ActivityCard key={a._id} activity={a} />
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

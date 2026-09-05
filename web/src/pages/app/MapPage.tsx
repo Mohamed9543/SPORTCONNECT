@@ -1,0 +1,146 @@
+import { useEffect, useMemo, useState } from 'react';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import { divIcon } from 'leaflet';
+import { Link } from 'react-router-dom';
+import 'leaflet/dist/leaflet.css';
+import { useLocation } from '../../contexts/LocationContext';
+import { clubsService, facilitiesService, activitiesService } from '../../services/resourceService';
+import type { Club, Facility, Activity } from '../../types';
+import { RatingStars } from '../../components/RatingStars';
+
+type Category = 'all' | 'clubs' | 'facilities' | 'activities';
+
+const CATEGORY_ICONS: Record<string, string> = { club: '🏟️', facility: '📍', activity: '🏃' };
+
+function makeIcon(emoji: string) {
+  return divIcon({
+    html: `<div style="font-size:26px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))">${emoji}</div>`,
+    className: '',
+    iconSize: [30, 30],
+    iconAnchor: [15, 28],
+  });
+}
+
+function RecenterButton({ lat, lng }: { lat: number; lng: number }) {
+  const map = useMap();
+  useEffect(() => {
+    map.setView([lat, lng], map.getZoom());
+  }, [lat, lng, map]);
+  return null;
+}
+
+export function MapPage() {
+  const { coords } = useLocation();
+  const [category, setCategory] = useState<Category>('all');
+  const [clubs, setClubs] = useState<Club[]>([]);
+  const [facilities, setFacilities] = useState<Facility[]>([]);
+  const [activities, setActivities] = useState<Activity[]>([]);
+
+  useEffect(() => {
+    const geo = { lat: coords.lat, lng: coords.lng, distance: 25, limit: 50 };
+    clubsService.list(geo).then((r) => setClubs(r.data));
+    facilitiesService.list(geo).then((r) => setFacilities(r.data));
+    activitiesService.list(geo).then((r) => setActivities(r.data));
+  }, [coords]);
+
+  const clubIcon = useMemo(() => makeIcon(CATEGORY_ICONS.club), []);
+  const facilityIcon = useMemo(() => makeIcon(CATEGORY_ICONS.facility), []);
+  const activityIcon = useMemo(() => makeIcon(CATEGORY_ICONS.activity), []);
+
+  const filters: Array<{ key: Category; label: string }> = [
+    { key: 'all', label: 'All' },
+    { key: 'clubs', label: 'Clubs' },
+    { key: 'facilities', label: 'Facilities' },
+    { key: 'activities', label: 'Activities' },
+  ];
+
+  return (
+    <div>
+      <div className="mb-4 flex gap-2 overflow-x-auto">
+        {filters.map((f) => (
+          <button
+            key={f.key}
+            onClick={() => setCategory(f.key)}
+            className={`whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold ${
+              category === f.key ? 'bg-[var(--color-primary)] text-white' : 'bg-slate-100 text-slate-600'
+            }`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="h-[70vh] w-full overflow-hidden rounded-2xl border border-[var(--color-border)]">
+        <MapContainer center={[coords.lat, coords.lng]} zoom={13} className="h-full w-full">
+          <TileLayer
+            attribution='&copy; OpenStreetMap contributors'
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          />
+          <RecenterButton lat={coords.lat} lng={coords.lng} />
+
+          {(category === 'all' || category === 'clubs') &&
+            clubs.map((c) => (
+              <Marker key={c._id} position={[c.location.coordinates[1], c.location.coordinates[0]]} icon={clubIcon}>
+                <Popup>
+                  <div className="w-48">
+                    <img src={c.coverImage} alt={c.name} className="mb-2 h-20 w-full rounded object-cover" />
+                    <p className="font-semibold">{c.name}</p>
+                    <p className="text-xs text-slate-500">{c.sports[0]}</p>
+                    <RatingStars rating={c.rating} />
+                    <Link to={`/app/clubs/${c._id}`} className="mt-2 block text-xs font-semibold text-green-700">
+                      View details
+                    </Link>
+                  </div>
+                </Popup>
+              </Marker>
+            ))}
+
+          {(category === 'all' || category === 'facilities') &&
+            facilities.map((f) => (
+              <Marker
+                key={f._id}
+                position={[f.location.coordinates[1], f.location.coordinates[0]]}
+                icon={facilityIcon}
+              >
+                <Popup>
+                  <div className="w-48">
+                    <img src={f.photos[0]} alt={f.name} className="mb-2 h-20 w-full rounded object-cover" />
+                    <p className="font-semibold">{f.name}</p>
+                    <p className="text-xs text-slate-500">{f.sport}</p>
+                    <RatingStars rating={f.rating} />
+                    <Link to={`/app/facilities/${f._id}`} className="mt-2 block text-xs font-semibold text-green-700">
+                      View details
+                    </Link>
+                  </div>
+                </Popup>
+              </Marker>
+            ))}
+
+          {(category === 'all' || category === 'activities') &&
+            activities.map((a) => (
+              <Marker
+                key={a._id}
+                position={[a.location.coordinates[1], a.location.coordinates[0]]}
+                icon={activityIcon}
+              >
+                <Popup>
+                  <div className="w-48">
+                    <p className="font-semibold">{a.title}</p>
+                    <p className="text-xs text-slate-500">
+                      {a.date} · {a.startTime}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      {a.participants.length} / {a.maxParticipants} players
+                    </p>
+                    <Link to={`/app/activities/${a._id}`} className="mt-2 block text-xs font-semibold text-green-700">
+                      View details
+                    </Link>
+                  </div>
+                </Popup>
+              </Marker>
+            ))}
+        </MapContainer>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,70 @@
+import { useEffect, useState } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import { eventsService, favoritesService } from '../../services/resourceService';
+import type { EventItem, Favorite } from '../../types';
+import { ErrorState } from '../../components/ErrorState';
+import { SPORT_ICONS } from '../../theme/sports';
+
+export function EventDetailPage() {
+  const { id = '' } = useParams();
+  const [event, setEvent] = useState<EventItem | null>(null);
+  const [favorites, setFavorites] = useState<Favorite[]>([]);
+  const [error, setError] = useState(false);
+
+  function load() {
+    setError(false);
+    eventsService.get(id).then(setEvent).catch(() => setError(true));
+    favoritesService.list().then(setFavorites);
+  }
+
+  useEffect(load, [id]);
+
+  if (error) return <ErrorState onRetry={load} />;
+  if (!event) return <div className="text-center text-slate-400">Loading...</div>;
+
+  const favorite = favorites.find((f) => f.targetType === 'Event' && f.targetId === id);
+
+  async function toggleFavorite() {
+    if (favorite) await favoritesService.remove(favorite._id);
+    else await favoritesService.add('Event', id);
+    favoritesService.list().then(setFavorites);
+  }
+
+  return (
+    <div className="space-y-6">
+      <Link to="/app/search" className="text-sm text-[var(--color-text-secondary)]">
+        ← Back
+      </Link>
+
+      <div className="overflow-hidden rounded-2xl">
+        <img src={event.image} alt={event.title} className="h-56 w-full object-cover sm:h-72" />
+      </div>
+
+      <div className="flex items-start justify-between">
+        <div>
+          <p className="text-sm text-[var(--color-text-secondary)]">
+            {SPORT_ICONS[event.sport]} {event.sport}
+          </p>
+          <h1 className="mt-1 text-2xl font-bold text-slate-900">{event.title}</h1>
+          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+            📅 {event.date} · 🕐 {event.startTime}
+          </p>
+          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">📍 {event.address}</p>
+        </div>
+        <button onClick={toggleFavorite} className="btn-secondary" aria-pressed={Boolean(favorite)}>
+          {favorite ? '❤️' : '🤍'}
+        </button>
+      </div>
+
+      <p className="text-sm text-[var(--color-text-secondary)]">
+        👥 {event.participants.length}
+        {event.maxParticipants ? ` / ${event.maxParticipants}` : ''} participants
+      </p>
+
+      <section>
+        <h2 className="mb-2 text-lg font-bold text-slate-900">About</h2>
+        <p className="text-sm text-[var(--color-text-secondary)]">{event.description}</p>
+      </section>
+    </div>
+  );
+}
