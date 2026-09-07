@@ -9,6 +9,7 @@ import { FacilityCard } from '../../components/FacilityCard';
 import { ActivityCard } from '../../components/ActivityCard';
 import { CardSkeletonGrid } from '../../components/Skeleton';
 import { SPORT_ICONS } from '../../theme/sports';
+import { getCached, setCached } from '../../utils/offlineCache';
 
 export function HomePage() {
   const { user } = useAuth();
@@ -21,14 +22,32 @@ export function HomePage() {
   );
 
   useEffect(() => {
-    clubsService.list({ lat: coords.lat, lng: coords.lng, distance: 25, limit: 4 }).then((r) => setClubs(r.data));
+    setClubs(getCached<Club[]>('home_clubs'));
+    setFacilities(getCached<Facility[]>('home_facilities'));
+    setActivities(getCached<Activity[]>('home_activities'));
+
+    clubsService
+      .list({ lat: coords.lat, lng: coords.lng, distance: 25, limit: 4 })
+      .then((r) => {
+        setClubs(r.data);
+        setCached('home_clubs', r.data);
+      })
+      .catch(() => undefined);
     facilitiesService
       .list({ lat: coords.lat, lng: coords.lng, distance: 25, limit: 4 })
-      .then((r) => setFacilities(r.data));
+      .then((r) => {
+        setFacilities(r.data);
+        setCached('home_facilities', r.data);
+      })
+      .catch(() => undefined);
     activitiesService
       .list({ lat: coords.lat, lng: coords.lng, distance: 25, limit: 4 })
-      .then((r) => setActivities(r.data));
-    recommendationsService.list({ lat: coords.lat, lng: coords.lng }).then(setRecommendations);
+      .then((r) => {
+        setActivities(r.data);
+        setCached('home_activities', r.data);
+      })
+      .catch(() => undefined);
+    recommendationsService.list({ lat: coords.lat, lng: coords.lng }).then(setRecommendations).catch(() => undefined);
   }, [coords]);
 
   const hour = new Date().getHours();

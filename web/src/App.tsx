@@ -38,6 +38,7 @@ import { AdminUsersPage } from './pages/admin/AdminUsersPage';
 import { AdminClubsPage } from './pages/admin/AdminClubsPage';
 import { AdminFacilitiesPage } from './pages/admin/AdminFacilitiesPage';
 import { AdminActivitiesPage } from './pages/admin/AdminActivitiesPage';
+import { AdminReportsPage } from './pages/admin/AdminReportsPage';
 
 export default function App() {
   return (
@@ -103,6 +104,7 @@ export default function App() {
               <Route path="clubs" element={<AdminClubsPage />} />
               <Route path="facilities" element={<AdminFacilitiesPage />} />
               <Route path="activities" element={<AdminActivitiesPage />} />
+              <Route path="reports" element={<AdminReportsPage />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />

@@ -7,6 +7,7 @@ const NAV_ITEMS = [
   { to: '/admin/clubs', label: 'Clubs' },
   { to: '/admin/facilities', label: 'Facilities' },
   { to: '/admin/activities', label: 'Activities' },
+  { to: '/admin/reports', label: 'Reports' },
 ];
 
 export function AdminLayout() {

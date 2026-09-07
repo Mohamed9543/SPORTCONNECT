@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, master]
+  push:
+    branches: [main, master]
+
+jobs:
+  server:
+    name: Server (lint, typecheck, test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm install
+      - run: npm run lint --workspace server
+      - run: npm run typecheck --workspace server
+      - run: npm run test --workspace server
+
+  web:
+    name: Web (typecheck, test, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm install
+      - run: npm run lint --workspace web
+      - run: npm run typecheck --workspace web
+      - run: npm run test --workspace web
+      - run: npm run build --workspace web
+
+  # Placeholder: this repo has no hosting/deploy target configured yet.
+  # Wire this up once a server host (e.g. Render/Fly/Railway) and a static
+  # host for the web build (e.g. Vercel/Netlify) are chosen, using
+  # repository secrets for credentials — never hardcode them here.
+  deploy:
+    name: Deploy (not configured)
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    needs: [server, web]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "No deploy target configured yet. Add one here when hosting is chosen."

@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { OfflineBanner } from '../components/OfflineBanner';
 
 const NAV_ITEMS = [
   { to: '/app/discover', label: 'Home', icon: '🏠' },
@@ -15,6 +16,13 @@ export function AppLayout() {
 
   return (
     <div className="min-h-screen bg-[var(--color-background)]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:shadow-lg"
+      >
+        Skip to content
+      </a>
+      <OfflineBanner />
       <header className="sticky top-0 z-30 border-b border-[var(--color-border)] bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <button onClick={() => navigate('/app/discover')} className="flex items-center gap-2 font-bold text-lg">
@@ -49,7 +57,7 @@ export function AppLayout() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6 pb-24 md:pb-6">
+      <main id="main-content" className="mx-auto max-w-6xl px-4 py-6 pb-24 md:pb-6">
         <Outlet />
       </main>
 
