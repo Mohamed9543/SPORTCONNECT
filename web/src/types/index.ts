@@ -15,6 +15,7 @@ export interface User {
   skillLevel: 'Beginner' | 'Intermediate' | 'Advanced' | 'Professional';
   role: 'USER' | 'ORGANIZER' | 'MODERATOR' | 'ADMIN';
   isSuspended: boolean;
+  points?: number;
   createdAt: string;
 }
 
@@ -139,6 +140,7 @@ export interface Favorite {
   _id: string;
   targetType: 'Club' | 'Facility' | 'Activity' | 'Event';
   targetId: string;
+  list?: string;
 }
 
 export interface Review {

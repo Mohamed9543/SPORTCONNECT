@@ -5,6 +5,7 @@ import type { Club, Facility, Review, Favorite } from '../../types';
 import { RatingStars } from '../../components/RatingStars';
 import { FacilityCard } from '../../components/FacilityCard';
 import { ErrorState } from '../../components/ErrorState';
+import { ReportButton } from '../../components/ReportButton';
 
 export function ClubDetailPage() {
   const { id = '' } = useParams();
@@ -58,6 +59,9 @@ export function ClubDetailPage() {
             <span>{club.sports.join(', ')}</span>
           </div>
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">📍 {club.address}</p>
+          <div className="mt-2">
+            <ReportButton targetType="Club" targetId={id} />
+          </div>
         </div>
         <button onClick={toggleFavorite} className="btn-secondary" aria-pressed={Boolean(favorite)}>
           {favorite ? '❤️ Saved' : '🤍 Save'}

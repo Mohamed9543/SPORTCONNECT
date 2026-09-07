@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { reservationsService, reviewsService } from '../../services/resourceService';
+import { reservationsService, reviewsService, calendarService } from '../../services/resourceService';
 import type { Reservation, Facility } from '../../types';
 import { EmptyState } from '../../components/EmptyState';
 import { getApiErrorMessage } from '../../services/api';
@@ -68,9 +68,18 @@ export function BookingsPage() {
                     </p>
                     <span className="pill mt-1">{r.status}</span>
                   </div>
-                  <button onClick={() => cancelReservation(r._id)} className="btn-secondary">
-                    Cancel
-                  </button>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => calendarService.downloadIcs('reservation', r._id)}
+                      className="btn-secondary"
+                      title="Add to calendar"
+                    >
+                      📅
+                    </button>
+                    <button onClick={() => cancelReservation(r._id)} className="btn-secondary">
+                      Cancel
+                    </button>
+                  </div>
                 </div>
               );
             })}

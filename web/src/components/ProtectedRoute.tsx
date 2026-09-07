@@ -1,8 +1,15 @@
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import type { User } from '../types';
 
-export function ProtectedRoute({ children, adminOnly = false }: { children: ReactNode; adminOnly?: boolean }) {
+interface Props {
+  children: ReactNode;
+  adminOnly?: boolean;
+  roles?: User['role'][];
+}
+
+export function ProtectedRoute({ children, adminOnly = false, roles }: Props) {
   const { user, loading } = useAuth();
 
   if (loading) {
@@ -12,6 +19,10 @@ export function ProtectedRoute({ children, adminOnly = false }: { children: Reac
   if (!user) return <Navigate to="/login" replace />;
 
   if (adminOnly && user.role !== 'ADMIN' && user.role !== 'MODERATOR') {
+    return <Navigate to="/app/discover" replace />;
+  }
+
+  if (roles && !roles.includes(user.role)) {
     return <Navigate to="/app/discover" replace />;
   }
 

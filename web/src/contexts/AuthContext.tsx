@@ -9,6 +9,8 @@ interface AuthContextValue {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (payload: authService.RegisterPayload) => Promise<void>;
+  loginWithTokens: (user: User, accessToken: string, refreshToken: string) => void;
+  updateUser: (patch: Partial<User>) => void;
   logout: () => void;
 }
 
@@ -43,6 +45,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(registeredUser);
   }
 
+  function loginWithTokens(loggedInUser: User, accessToken: string, refreshToken: string) {
+    storeTokens(accessToken, refreshToken);
+    setUser(loggedInUser);
+  }
+
+  function updateUser(patch: Partial<User>) {
+    setUser((prev) => (prev ? { ...prev, ...patch } : prev));
+  }
+
   function logout() {
     authService.logout().catch(() => undefined);
     clearTokens();
@@ -50,7 +61,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ user, loading, login, register, loginWithTokens, updateUser, logout }}>
+      {children}
+    </AuthContext.Provider>
   );
 }
 

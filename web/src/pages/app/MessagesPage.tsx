@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { messagesService } from '../../services/resourceService';
 import type { Conversation, Message } from '../../services/resourceService';
 import { useAuth } from '../../contexts/AuthContext';
 import { EmptyState } from '../../components/EmptyState';
+import { getSocket } from '../../services/socket';
 
 export function MessagesPage() {
   const { user } = useAuth();
@@ -11,24 +12,62 @@ export function MessagesPage() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState('');
+  const [typingUser, setTypingUser] = useState<string | null>(null);
+  const activeIdRef = useRef<string | null>(null);
+  const typingTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     messagesService.listConversations().then((convos) => {
       setConversations(convos);
       if (convos.length > 0) setActiveId(convos[0]._id);
     });
+
+    const socket = getSocket();
+    socket.on('message:new', (message: Message) => {
+      if (message.conversation === activeIdRef.current) {
+        setMessages((prev) => [...prev, message]);
+      }
+      messagesService.listConversations().then(setConversations);
+    });
+    socket.on('conversation:typing', ({ conversationId, userId, isTyping }: any) => {
+      if (conversationId === activeIdRef.current && userId !== user?._id) {
+        setTypingUser(isTyping ? userId : null);
+      }
+    });
+
+    return () => {
+      socket.off('message:new');
+      socket.off('conversation:typing');
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
+    activeIdRef.current = activeId;
     if (!activeId) return;
     messagesService.listMessages(activeId).then(setMessages);
+    getSocket().emit('conversation:join', activeId);
   }, [activeId]);
+
+  function handleTyping() {
+    if (!activeId) return;
+    getSocket().emit('conversation:typing', { conversationId: activeId, isTyping: true });
+    if (typingTimeout.current) clearTimeout(typingTimeout.current);
+    typingTimeout.current = setTimeout(() => {
+      getSocket().emit('conversation:typing', { conversationId: activeId, isTyping: false });
+    }, 1500);
+  }
 
   async function handleSend(e: FormEvent) {
     e.preventDefault();
     if (!activeId || !text.trim()) return;
-    const message = await messagesService.sendMessage(activeId, text.trim());
-    setMessages((prev) => [...prev, message]);
+    const socket = getSocket();
+    if (socket.connected) {
+      socket.emit('message:send', { conversationId: activeId, text: text.trim() });
+    } else {
+      const message = await messagesService.sendMessage(activeId, text.trim());
+      setMessages((prev) => [...prev, message]);
+    }
     setText('');
   }
 
@@ -67,8 +106,11 @@ export function MessagesPage() {
       </div>
 
       <div className="col-span-2 flex flex-col">
-        <div className="border-b border-[var(--color-border)] px-4 py-3 font-semibold text-slate-800">
-          {otherParticipant?.firstName} {otherParticipant?.lastName}
+        <div className="border-b border-[var(--color-border)] px-4 py-3">
+          <p className="font-semibold text-slate-800">
+            {otherParticipant?.firstName} {otherParticipant?.lastName}
+          </p>
+          {typingUser && <p className="text-xs text-[var(--color-primary)]">typing...</p>}
         </div>
         <div className="flex-1 space-y-2 overflow-y-auto p-4">
           {messages.map((m) => (
@@ -89,7 +131,10 @@ export function MessagesPage() {
             className="input"
             placeholder="Type a message..."
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => {
+              setText(e.target.value);
+              handleTyping();
+            }}
           />
           <button type="submit" className="btn-primary">
             Send

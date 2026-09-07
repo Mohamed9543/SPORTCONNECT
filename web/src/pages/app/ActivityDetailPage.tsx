@@ -4,7 +4,9 @@ import { activitiesService, favoritesService, reviewsService } from '../../servi
 import type { Activity, Favorite, Review } from '../../types';
 import { useAuth } from '../../contexts/AuthContext';
 import { ErrorState } from '../../components/ErrorState';
+import { ReportButton } from '../../components/ReportButton';
 import { getApiErrorMessage } from '../../services/api';
+import { calendarService } from '../../services/resourceService';
 import { SPORT_ICONS } from '../../theme/sports';
 
 export function ActivityDetailPage() {
@@ -82,6 +84,15 @@ export function ActivityDetailPage() {
             {SPORT_ICONS[activity.sport]} {activity.sport} · ⭐ {activity.skillLevel}
           </p>
           <h1 className="mt-1 text-2xl font-bold text-slate-900">{activity.title}</h1>
+          <div className="mt-2 flex items-center gap-3">
+            <button
+              onClick={() => calendarService.downloadIcs('activity', activity._id)}
+              className="text-xs font-medium text-[var(--color-primary)]"
+            >
+              📅 Add to calendar
+            </button>
+            <ReportButton targetType="Activity" targetId={activity._id} />
+          </div>
         </div>
         <button onClick={toggleFavorite} className="btn-secondary" aria-pressed={Boolean(favorite)}>
           {favorite ? '❤️' : '🤍'}

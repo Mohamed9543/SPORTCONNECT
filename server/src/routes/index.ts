@@ -21,6 +21,7 @@ import clubOwnerRoutes from './clubOwnerRoutes';
 import paymentRoutes from './paymentRoutes';
 import calendarRoutes from './calendarRoutes';
 import uploadRoutes from './uploadRoutes';
+import userRoutes from './userRoutes';
 
 const router = Router();
 
@@ -46,5 +47,6 @@ router.use('/club-owner', clubOwnerRoutes);
 router.use('/payments', paymentRoutes);
 router.use('/calendar', calendarRoutes);
 router.use('/uploads', uploadRoutes);
+router.use('/users', userRoutes);
 
 export default router;

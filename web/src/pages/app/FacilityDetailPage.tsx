@@ -9,6 +9,7 @@ import {
 import type { Facility, Slot, Review, Favorite } from '../../types';
 import { RatingStars } from '../../components/RatingStars';
 import { ErrorState } from '../../components/ErrorState';
+import { ReportButton } from '../../components/ReportButton';
 import { getApiErrorMessage } from '../../services/api';
 
 function nextDays(count: number): string[] {
@@ -91,6 +92,9 @@ export function FacilityDetailPage() {
           </div>
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">📍 {facility.address}</p>
           <p className="mt-1 text-sm font-semibold text-[var(--color-primary)]">{facility.pricePerHour} DT/hour</p>
+          <div className="mt-2">
+            <ReportButton targetType="Facility" targetId={id} />
+          </div>
         </div>
         <button onClick={toggleFavorite} className="btn-secondary" aria-pressed={Boolean(favorite)}>
           {favorite ? '❤️ Saved' : '🤍 Save'}

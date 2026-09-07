@@ -29,6 +29,9 @@ import { GroupsPage } from './pages/app/GroupsPage';
 import { GroupDetailPage } from './pages/app/GroupDetailPage';
 import { MessagesPage } from './pages/app/MessagesPage';
 import { NotificationsPage } from './pages/app/NotificationsPage';
+import { FriendsPage } from './pages/app/FriendsPage';
+import { LeaderboardPage } from './pages/app/LeaderboardPage';
+import { ClubOwnerDashboardPage } from './pages/app/ClubOwnerDashboardPage';
 
 import { DashboardPage } from './pages/admin/DashboardPage';
 import { AdminUsersPage } from './pages/admin/AdminUsersPage';
@@ -75,6 +78,16 @@ export default function App() {
               <Route path="messages" element={<MessagesPage />} />
               <Route path="notifications" element={<NotificationsPage />} />
               <Route path="profile" element={<ProfilePage />} />
+              <Route path="friends" element={<FriendsPage />} />
+              <Route path="leaderboard" element={<LeaderboardPage />} />
+              <Route
+                path="club-owner"
+                element={
+                  <ProtectedRoute roles={['ORGANIZER', 'ADMIN']}>
+                    <ClubOwnerDashboardPage />
+                  </ProtectedRoute>
+                }
+              />
             </Route>
 
             <Route

@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { PasswordInput } from '../../components/PasswordInput';
+import { GoogleSignInButton } from '../../components/GoogleSignInButton';
 import { getApiErrorMessage } from '../../services/api';
 
 export function LoginPage() {
@@ -68,6 +69,13 @@ export function LoginPage() {
             {loading ? 'Logging in...' : 'Log in'}
           </button>
         </form>
+
+        <div className="my-5 flex items-center gap-3 text-xs text-[var(--color-text-secondary)]">
+          <div className="h-px flex-1 bg-[var(--color-border)]" />
+          OR
+          <div className="h-px flex-1 bg-[var(--color-border)]" />
+        </div>
+        <GoogleSignInButton />
 
         <p className="mt-6 text-center text-sm text-[var(--color-text-secondary)]">
           Don't have an account?{' '}

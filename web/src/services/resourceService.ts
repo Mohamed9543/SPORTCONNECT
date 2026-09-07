@@ -73,10 +73,26 @@ export const reservationsService = {
 };
 
 export const favoritesService = {
-  list: async () => (await api.get<ApiListResponse<Favorite>>('/favorites')).data.data,
-  add: async (targetType: Favorite['targetType'], targetId: string) =>
-    (await api.post<ApiResponse<Favorite>>('/favorites', { targetType, targetId })).data.data,
+  list: async (listId?: string) =>
+    (await api.get<ApiListResponse<Favorite>>('/favorites', { params: { listId } })).data.data,
+  add: async (targetType: Favorite['targetType'], targetId: string, listId?: string) =>
+    (await api.post<ApiResponse<Favorite>>('/favorites', { targetType, targetId, listId })).data.data,
   remove: async (id: string) => api.delete(`/favorites/${id}`),
+  moveToList: async (id: string, listId: string | null) =>
+    (await api.patch<ApiResponse<Favorite>>(`/favorites/${id}/list`, { listId })).data.data,
+};
+
+export interface FavoriteList {
+  _id: string;
+  name: string;
+}
+
+export const favoriteListsService = {
+  list: async () => (await api.get<ApiListResponse<FavoriteList>>('/favorite-lists')).data.data,
+  create: async (name: string) => (await api.post<ApiResponse<FavoriteList>>('/favorite-lists', { name })).data.data,
+  rename: async (id: string, name: string) =>
+    (await api.put<ApiResponse<FavoriteList>>(`/favorite-lists/${id}`, { name })).data.data,
+  remove: async (id: string) => api.delete(`/favorite-lists/${id}`),
 };
 
 export const reviewsService = {
@@ -153,4 +169,140 @@ export const adminService = {
   activities: async (params: { page?: number }) =>
     (await api.get<ApiListResponse<Activity>>('/admin/activities', { params })).data,
   deleteActivity: async (id: string) => api.delete(`/admin/activities/${id}`),
+  reports: async (params: { status?: string; page?: number }) =>
+    (await api.get<ApiListResponse<ReportItem>>('/admin/reports', { params })).data,
+  updateReportStatus: async (id: string, status: string) => api.patch(`/admin/reports/${id}`, { status }),
+};
+
+export interface FriendUser {
+  _id: string;
+  firstName: string;
+  lastName: string;
+  avatar?: string;
+}
+
+export interface FriendRequestItem {
+  _id: string;
+  from: FriendUser;
+  to: string;
+  status: 'PENDING' | 'ACCEPTED' | 'DECLINED';
+}
+
+export const friendsService = {
+  list: async () => (await api.get<ApiListResponse<FriendUser>>('/friends')).data.data,
+  incoming: async () => (await api.get<ApiListResponse<FriendRequestItem>>('/friends/requests')).data.data,
+  send: async (userId: string) => (await api.post<ApiResponse<FriendRequestItem>>('/friends/requests', { userId })).data.data,
+  respond: async (id: string, accept: boolean) =>
+    (await api.patch<ApiResponse<FriendRequestItem>>(`/friends/requests/${id}`, { accept })).data.data,
+  remove: async (id: string) => api.delete(`/friends/${id}`),
+};
+
+export interface BadgeItem {
+  key: string;
+  title: string;
+  description: string;
+  icon: string;
+  earned: boolean;
+  awardedAt?: string;
+}
+
+export interface LeaderboardEntry {
+  _id: string;
+  firstName: string;
+  lastName: string;
+  avatar?: string;
+  points: number;
+}
+
+export const gamificationService = {
+  myBadges: async () => (await api.get<ApiListResponse<BadgeItem>>('/gamification/badges')).data.data,
+  leaderboard: async () => (await api.get<ApiListResponse<LeaderboardEntry>>('/gamification/leaderboard')).data.data,
+};
+
+export interface ReportItem {
+  _id: string;
+  reporter: { firstName: string; lastName: string; email: string };
+  targetType: string;
+  targetId: string;
+  reason: string;
+  description?: string;
+  status: 'PENDING' | 'REVIEWING' | 'RESOLVED' | 'REJECTED';
+  createdAt: string;
+}
+
+export const reportsService = {
+  create: async (payload: { targetType: string; targetId: string; reason: string; description?: string }) =>
+    (await api.post<ApiResponse<ReportItem>>('/reports', payload)).data.data,
+};
+
+export interface ClubOwnerDashboard {
+  totals: {
+    clubs: number;
+    facilities: number;
+    reservations: number;
+    revenue: number;
+    averageRating: number;
+  };
+  facilities: Array<{ _id: string; name: string; capacity: number; rating: number; reviewCount: number }>;
+  popularFacilities: Array<{ _id: string; bookings: number }>;
+}
+
+export const clubOwnerService = {
+  dashboard: async () => (await api.get<ApiResponse<ClubOwnerDashboard>>('/club-owner/dashboard')).data.data,
+  myClubs: async () => (await api.get<ApiListResponse<Club>>('/club-owner/clubs')).data.data,
+  myFacilities: async () => (await api.get<ApiListResponse<Facility>>('/club-owner/facilities')).data.data,
+  myReservations: async () => (await api.get<ApiListResponse<Reservation>>('/club-owner/reservations')).data.data,
+};
+
+export interface PaymentItem {
+  _id: string;
+  amount: number;
+  currency: string;
+  status: string;
+  transactionId: string;
+  createdAt: string;
+}
+
+export const paymentsService = {
+  list: async () => (await api.get<ApiListResponse<PaymentItem>>('/payments')).data.data,
+};
+
+export interface CalendarItem {
+  id: string;
+  type: 'reservation' | 'activity' | 'event';
+  title: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+}
+
+export const calendarService = {
+  list: async () => (await api.get<ApiResponse<CalendarItem[]>>('/calendar')).data.data,
+  downloadIcs: async (type: string, id: string) => {
+    const res = await api.get(`/calendar/${type}/${id}.ics`, { responseType: 'blob' });
+    const url = URL.createObjectURL(res.data);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `sportconnect-${type}-${id}.ics`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  },
+};
+
+export const uploadService = {
+  uploadImage: async (file: File, type: 'avatar' | 'cover' | 'photo') => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('type', type);
+    const res = await api.post<ApiResponse<{ url: string }>>('/uploads', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data.data.url;
+  },
+};
+
+export const googleAuthService = {
+  status: async () => (await api.get<ApiResponse<{ configured: boolean }>>('/auth/google/status')).data.data,
 };
