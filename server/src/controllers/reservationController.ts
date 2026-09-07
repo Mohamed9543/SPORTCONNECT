@@ -1,11 +1,14 @@
 import { Response } from 'express';
+import crypto from 'crypto';
 import { Reservation } from '../models/Reservation';
 import { Slot } from '../models/Slot';
 import { Facility } from '../models/Facility';
 import { Notification } from '../models/Notification';
+import { Payment } from '../models/Payment';
 import { ApiError } from '../utils/ApiError';
 import { AuthRequest } from '../middleware/auth';
 import { getPagination, buildPaginationMeta } from '../utils/pagination';
+import { evaluateBadgesForUser, awardPoints } from '../services/gamificationService';
 
 export async function listReservations(req: AuthRequest, res: Response) {
   const pagination = getPagination(req);
@@ -65,6 +68,20 @@ export async function createReservation(req: AuthRequest, res: Response) {
       status: 'CONFIRMED',
       paymentStatus: 'DEMO_PAID',
     });
+
+    // Demo payment provider: settles instantly so the booking flow stays a
+    // single step (per the MVP spec), but is modeled as a real Payment
+    // record so a real provider can be dropped in later behind this same
+    // shape (pending -> succeeded/failed, refundable, webhook-updatable).
+    await Payment.create({
+      user: req.user!.userId,
+      reservation: reservation._id,
+      amount: facility.pricePerHour,
+      currency: 'TND',
+      provider: 'demo',
+      transactionId: `demo_${crypto.randomBytes(12).toString('hex')}`,
+      status: 'SUCCEEDED',
+    });
   } catch (err) {
     // Roll back the slot hold if reservation creation failed for any reason,
     // so a transient error doesn't strand the slot as permanently BOOKED.
@@ -78,6 +95,9 @@ export async function createReservation(req: AuthRequest, res: Response) {
     title: 'Booking confirmed',
     body: `Your reservation at ${facility.name} on ${slot.date} at ${slot.startTime} is confirmed.`,
   });
+
+  await awardPoints(req.user!.userId, 10);
+  evaluateBadgesForUser(req.user!.userId).catch(() => undefined);
 
   res.status(201).json({ success: true, data: reservation });
 }
@@ -97,6 +117,10 @@ export async function cancelReservation(req: AuthRequest, res: Response) {
   if (!reservation) throw ApiError.conflict('Reservation already cancelled');
 
   await Slot.findByIdAndUpdate(reservation.slot, { status: 'AVAILABLE' });
+  await Payment.findOneAndUpdate(
+    { reservation: reservation._id, status: 'SUCCEEDED' },
+    { status: 'REFUNDED' },
+  );
 
   await Notification.create({
     user: reservation.user,

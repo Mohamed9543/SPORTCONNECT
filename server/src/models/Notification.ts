@@ -8,7 +8,11 @@ export type NotificationType =
   | 'NEW_MESSAGE'
   | 'NEW_EVENT'
   | 'ACTIVITY_REMINDER'
-  | 'REVIEW_PUBLISHED';
+  | 'REVIEW_PUBLISHED'
+  | 'BADGE_AWARDED'
+  | 'FRIEND_REQUEST'
+  | 'FRIEND_ACCEPTED'
+  | 'REPORT_RESOLVED';
 
 export interface INotification extends Document {
   user: Types.ObjectId;

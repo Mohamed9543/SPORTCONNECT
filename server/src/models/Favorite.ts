@@ -5,6 +5,7 @@ export interface IFavorite extends Document {
   user: Types.ObjectId;
   targetType: TargetType;
   targetId: Types.ObjectId;
+  list?: Types.ObjectId;
 }
 
 const favoriteSchema = new Schema<IFavorite>(
@@ -12,6 +13,7 @@ const favoriteSchema = new Schema<IFavorite>(
     user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     targetType: { type: String, enum: TARGET_TYPES, required: true },
     targetId: { type: Schema.Types.ObjectId, required: true },
+    list: { type: Schema.Types.ObjectId, ref: 'FavoriteList' },
   },
   { timestamps: true },
 );

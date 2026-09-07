@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { body } from 'express-validator';
 import { listFavorites, addFavorite, removeFavorite } from '../controllers/favoriteController';
+import { moveFavoriteToList } from '../controllers/favoriteListController';
 import { validate } from '../middleware/validate';
 import { requireAuth } from '../middleware/auth';
 
@@ -14,6 +15,7 @@ router.post(
   validate,
   addFavorite,
 );
+router.patch('/:id/list', requireAuth, moveFavoriteToList);
 router.delete('/:id', requireAuth, removeFavorite);
 
 export default router;

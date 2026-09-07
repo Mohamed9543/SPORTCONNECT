@@ -5,6 +5,7 @@ import { ApiError } from '../utils/ApiError';
 import { AuthRequest } from '../middleware/auth';
 import { getPagination, buildPaginationMeta } from '../utils/pagination';
 import { parseGeoQuery, buildNearFilter, buildGeoWithinFilter } from '../utils/geo';
+import { evaluateBadgesForUser, awardPoints } from '../services/gamificationService';
 
 export async function listActivities(req: AuthRequest, res: Response) {
   const pagination = getPagination(req);
@@ -70,20 +71,34 @@ export async function deleteActivity(req: AuthRequest, res: Response) {
 }
 
 export async function joinActivity(req: AuthRequest, res: Response) {
-  const activity = await Activity.findById(req.params.id);
-  if (!activity) throw ApiError.notFound('Activity not found');
-
   const userId = req.user!.userId;
-  if (activity.participants.some((p) => p.toString() === userId)) {
-    throw ApiError.conflict('You already joined this activity');
-  }
-  if (activity.participants.length >= activity.maxParticipants) {
+
+  // Atomic: the participants-not-containing-user and under-capacity checks
+  // are evaluated by MongoDB as part of the same operation as the $push, so
+  // two simultaneous joins can't both slip in past a capacity check that was
+  // only true for a moment (the same class of bug fixed in reservations).
+  const activity = await Activity.findOneAndUpdate(
+    {
+      _id: req.params.id,
+      participants: { $ne: userId },
+      $expr: { $lt: [{ $size: '$participants' }, '$maxParticipants'] },
+    },
+    { $push: { participants: userId } },
+    { new: true },
+  );
+
+  if (!activity) {
+    const existing = await Activity.findById(req.params.id);
+    if (!existing) throw ApiError.notFound('Activity not found');
+    if (existing.participants.some((p) => p.toString() === userId)) {
+      throw ApiError.conflict('You already joined this activity');
+    }
     throw ApiError.conflict('This activity is full');
   }
 
-  activity.participants.push(userId as any);
-  if (activity.participants.length >= activity.maxParticipants) {
+  if (activity.participants.length >= activity.maxParticipants && activity.status !== 'FULL') {
     activity.status = 'FULL';
+    await activity.save();
     await Notification.create({
       user: activity.organizer,
       type: 'ACTIVITY_FULL',
@@ -91,23 +106,32 @@ export async function joinActivity(req: AuthRequest, res: Response) {
       body: `${activity.title} has reached its max participants.`,
     });
   }
-  await activity.save();
+
+  await awardPoints(userId, 5);
+  evaluateBadgesForUser(userId).catch(() => undefined);
 
   res.json({ success: true, data: activity });
 }
 
 export async function leaveActivity(req: AuthRequest, res: Response) {
-  const activity = await Activity.findById(req.params.id);
-  if (!activity) throw ApiError.notFound('Activity not found');
-
   const userId = req.user!.userId;
-  if (!activity.participants.some((p) => p.toString() === userId)) {
+
+  const activity = await Activity.findOneAndUpdate(
+    { _id: req.params.id, participants: userId },
+    { $pull: { participants: userId } },
+    { new: true },
+  );
+
+  if (!activity) {
+    const existing = await Activity.findById(req.params.id);
+    if (!existing) throw ApiError.notFound('Activity not found');
     throw ApiError.badRequest('You are not part of this activity');
   }
 
-  activity.participants = activity.participants.filter((p) => p.toString() !== userId) as any;
-  if (activity.status === 'FULL') activity.status = 'OPEN';
-  await activity.save();
+  if (activity.status === 'FULL' && activity.participants.length < activity.maxParticipants) {
+    activity.status = 'OPEN';
+    await activity.save();
+  }
 
   res.json({ success: true, data: activity });
 }

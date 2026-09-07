@@ -13,3 +13,8 @@ export * from './Event';
 export * from './Conversation';
 export * from './Message';
 export * from './Notification';
+export * from './FriendRequest';
+export * from './UserBadge';
+export * from './Report';
+export * from './Payment';
+export * from './FavoriteList';

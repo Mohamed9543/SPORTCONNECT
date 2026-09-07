@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { body } from 'express-validator';
 import {
   getDashboardStats,
   listUsers,
@@ -9,6 +10,8 @@ import {
   listAdminActivities,
   deleteAdminActivity,
 } from '../controllers/adminController';
+import { listReports, updateReportStatus } from '../controllers/reportController';
+import { validate } from '../middleware/validate';
 import { requireAuth, requireRole } from '../middleware/auth';
 
 const router = Router();
@@ -26,5 +29,13 @@ router.patch('/facilities/:id/status', moderateFacility);
 
 router.get('/activities', listAdminActivities);
 router.delete('/activities/:id', deleteAdminActivity);
+
+router.get('/reports', listReports);
+router.patch(
+  '/reports/:id',
+  [body('status').isIn(['PENDING', 'REVIEWING', 'RESOLVED', 'REJECTED'])],
+  validate,
+  updateReportStatus,
+);
 
 export default router;

@@ -6,6 +6,8 @@ import { Facility } from '../models/Facility';
 import { ApiError } from '../utils/ApiError';
 import { AuthRequest } from '../middleware/auth';
 import { getPagination, buildPaginationMeta } from '../utils/pagination';
+import { evaluateBadgesForUser, awardPoints } from '../services/gamificationService';
+import { Notification } from '../models/Notification';
 
 async function recalculateRating(targetType: string, targetId: string) {
   const stats = await Review.aggregate([
@@ -54,6 +56,15 @@ export async function createReview(req: AuthRequest, res: Response) {
   });
 
   await recalculateRating(targetType, targetId);
+
+  await awardPoints(req.user!.userId, 5);
+  evaluateBadgesForUser(req.user!.userId).catch(() => undefined);
+  await Notification.create({
+    user: req.user!.userId,
+    type: 'REVIEW_PUBLISHED',
+    title: 'Review published',
+    body: 'Thanks for sharing your feedback!',
+  });
 
   res.status(201).json({ success: true, data: review });
 }

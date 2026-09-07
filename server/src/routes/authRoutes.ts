@@ -17,6 +17,7 @@ import {
   emailOnlyValidator,
   resetPasswordValidator,
 } from '../validators/authValidators';
+import { googleLogin, googleAuthStatus } from '../controllers/googleAuthController';
 import { validate } from '../middleware/validate';
 import { requireAuth } from '../middleware/auth';
 import { authLimiter } from '../middleware/authLimiter';
@@ -33,5 +34,8 @@ router.get('/verify-email/:token', verifyEmail);
 router.post('/resend-verification', authLimiter, emailOnlyValidator, validate, resendVerification);
 router.post('/forgot-password', authLimiter, emailOnlyValidator, validate, forgotPassword);
 router.post('/reset-password/:token', authLimiter, resetPasswordValidator, validate, resetPassword);
+
+router.get('/google/status', googleAuthStatus);
+router.post('/google', authLimiter, googleLogin);
 
 export default router;

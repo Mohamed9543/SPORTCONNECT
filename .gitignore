@@ -8,3 +8,6 @@ coverage/
 .DS_Store
 web/dist/
 server/dist/
+server/uploads/
+mobile/.expo/
+mobile/node_modules/

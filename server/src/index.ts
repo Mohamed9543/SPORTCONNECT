@@ -1,11 +1,24 @@
+import http from 'http';
 import app from './app';
 import { env } from './config/env';
 import { connectDatabase } from './config/database';
 import { logger } from './utils/logger';
+import { initSocket } from './realtime/socket';
+
+process.on('unhandledRejection', (reason) => {
+  logger.error('Unhandled promise rejection', reason);
+});
+
+process.on('uncaughtException', (err) => {
+  logger.error('Uncaught exception', err);
+  process.exit(1);
+});
 
 async function bootstrap() {
   await connectDatabase();
-  app.listen(env.port, () => {
+  const httpServer = http.createServer(app);
+  initSocket(httpServer);
+  httpServer.listen(env.port, () => {
     logger.info(`SportConnect API listening on port ${env.port}`);
   });
 }

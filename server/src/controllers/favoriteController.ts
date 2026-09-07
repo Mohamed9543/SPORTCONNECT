@@ -8,6 +8,7 @@ export async function listFavorites(req: AuthRequest, res: Response) {
   const pagination = getPagination(req, 50, 200);
   const filter: Record<string, unknown> = { user: req.user!.userId };
   if (req.query.targetType) filter.targetType = req.query.targetType;
+  if (req.query.listId) filter.list = req.query.listId;
 
   const [favorites, total] = await Promise.all([
     Favorite.find(filter).sort({ createdAt: -1 }).skip(pagination.skip).limit(pagination.limit),
@@ -18,10 +19,10 @@ export async function listFavorites(req: AuthRequest, res: Response) {
 }
 
 export async function addFavorite(req: AuthRequest, res: Response) {
-  const { targetType, targetId } = req.body;
+  const { targetType, targetId, listId } = req.body;
   const existing = await Favorite.findOne({ user: req.user!.userId, targetType, targetId });
   if (existing) throw ApiError.conflict('Already in favorites');
-  const favorite = await Favorite.create({ user: req.user!.userId, targetType, targetId });
+  const favorite = await Favorite.create({ user: req.user!.userId, targetType, targetId, list: listId || undefined });
   res.status(201).json({ success: true, data: favorite });
 }
 

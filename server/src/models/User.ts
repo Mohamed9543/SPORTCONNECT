@@ -22,6 +22,10 @@ export interface IUser extends Document {
   resetPasswordTokenHash?: string;
   resetPasswordExpires?: Date;
   refreshTokenHash?: string;
+  authProvider: 'local' | 'google';
+  googleId?: string;
+  points: number;
+  expoPushTokens: string[];
   comparePassword(candidate: string): Promise<boolean>;
   createdAt: Date;
   updatedAt: Date;
@@ -32,7 +36,14 @@ const userSchema = new Schema<IUser>(
     firstName: { type: String, required: true, trim: true, maxlength: 50 },
     lastName: { type: String, required: true, trim: true, maxlength: 50 },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    password: { type: String, required: true, minlength: 8, select: false },
+    password: {
+      type: String,
+      minlength: 8,
+      select: false,
+      required: function (this: IUser) {
+        return this.authProvider !== 'google';
+      },
+    },
     avatar: { type: String, default: '' },
     city: { type: String, default: '' },
     bio: { type: String, default: '', maxlength: 500 },
@@ -49,17 +60,22 @@ const userSchema = new Schema<IUser>(
     resetPasswordTokenHash: { type: String, select: false },
     resetPasswordExpires: { type: Date, select: false },
     refreshTokenHash: { type: String, select: false },
+    authProvider: { type: String, enum: ['local', 'google'], default: 'local' },
+    googleId: { type: String, select: false },
+    points: { type: Number, default: 0 },
+    expoPushTokens: { type: [String], default: [] },
   },
   { timestamps: true },
 );
 
 userSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
+  if (!this.password || !this.isModified('password')) return next();
   this.password = await bcrypt.hash(this.password, 10);
   next();
 });
 
 userSchema.methods.comparePassword = function (candidate: string) {
+  if (!this.password) return Promise.resolve(false);
   return bcrypt.compare(candidate, this.password);
 };
 
