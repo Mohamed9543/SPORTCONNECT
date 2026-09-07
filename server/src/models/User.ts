@@ -16,6 +16,12 @@ export interface IUser extends Document {
   availability?: string[];
   role: UserRole;
   isSuspended: boolean;
+  emailVerified: boolean;
+  verificationTokenHash?: string;
+  verificationTokenExpires?: Date;
+  resetPasswordTokenHash?: string;
+  resetPasswordExpires?: Date;
+  refreshTokenHash?: string;
   comparePassword(candidate: string): Promise<boolean>;
   createdAt: Date;
   updatedAt: Date;
@@ -35,6 +41,14 @@ const userSchema = new Schema<IUser>(
     availability: { type: [String], default: [] },
     role: { type: String, enum: USER_ROLES, default: 'USER' },
     isSuspended: { type: Boolean, default: false },
+    // Defaults to true so existing/seeded accounts aren't locked out; registration
+    // explicitly sets this false and sends a verification link.
+    emailVerified: { type: Boolean, default: true },
+    verificationTokenHash: { type: String, select: false },
+    verificationTokenExpires: { type: Date, select: false },
+    resetPasswordTokenHash: { type: String, select: false },
+    resetPasswordExpires: { type: Date, select: false },
+    refreshTokenHash: { type: String, select: false },
   },
   { timestamps: true },
 );

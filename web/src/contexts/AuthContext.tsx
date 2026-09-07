@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { User } from '../types';
 import * as authService from '../services/authService';
+import { storeTokens, clearTokens, ACCESS_TOKEN_KEY } from '../services/api';
 
 interface AuthContextValue {
   user: User | null;
@@ -13,14 +14,12 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-const TOKEN_KEY = 'sportconnect_token';
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem(TOKEN_KEY);
+    const token = localStorage.getItem(ACCESS_TOKEN_KEY);
     if (!token) {
       setLoading(false);
       return;
@@ -28,24 +27,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     authService
       .fetchMe()
       .then(setUser)
-      .catch(() => localStorage.removeItem(TOKEN_KEY))
+      .catch(() => clearTokens())
       .finally(() => setLoading(false));
   }, []);
 
   async function login(email: string, password: string) {
-    const { user: loggedInUser, token } = await authService.login({ email, password });
-    localStorage.setItem(TOKEN_KEY, token);
+    const { user: loggedInUser, accessToken, refreshToken } = await authService.login({ email, password });
+    storeTokens(accessToken, refreshToken);
     setUser(loggedInUser);
   }
 
   async function register(payload: authService.RegisterPayload) {
-    const { user: registeredUser, token } = await authService.register(payload);
-    localStorage.setItem(TOKEN_KEY, token);
+    const { user: registeredUser, accessToken, refreshToken } = await authService.register(payload);
+    storeTokens(accessToken, refreshToken);
     setUser(registeredUser);
   }
 
   function logout() {
-    localStorage.removeItem(TOKEN_KEY);
+    authService.logout().catch(() => undefined);
+    clearTokens();
     setUser(null);
   }
 

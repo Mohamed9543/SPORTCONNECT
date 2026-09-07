@@ -5,6 +5,7 @@ import { Club } from '../models/Club';
 import { Facility } from '../models/Facility';
 import { ApiError } from '../utils/ApiError';
 import { AuthRequest } from '../middleware/auth';
+import { getPagination, buildPaginationMeta } from '../utils/pagination';
 
 async function recalculateRating(targetType: string, targetId: string) {
   const stats = await Review.aggregate([
@@ -20,10 +21,19 @@ async function recalculateRating(targetType: string, targetId: string) {
 }
 
 export async function listReviewsForTarget(req: AuthRequest, res: Response) {
-  const reviews = await Review.find({ targetId: req.params.targetId })
-    .populate('user', 'firstName lastName avatar')
-    .sort({ createdAt: -1 });
-  res.json({ success: true, data: reviews });
+  const pagination = getPagination(req, 20, 100);
+  const filter = { targetId: req.params.targetId };
+
+  const [reviews, total] = await Promise.all([
+    Review.find(filter)
+      .populate('user', 'firstName lastName avatar')
+      .sort({ createdAt: -1 })
+      .skip(pagination.skip)
+      .limit(pagination.limit),
+    Review.countDocuments(filter),
+  ]);
+
+  res.json({ success: true, data: reviews, meta: buildPaginationMeta(total, pagination) });
 }
 
 export async function createReview(req: AuthRequest, res: Response) {

@@ -15,7 +15,11 @@ export async function registerUser(overrides: Partial<Record<string, string>> = 
       city: 'Tunis',
       ...overrides,
     });
-  return { token: res.body.data?.token as string, user: res.body.data?.user };
+  return {
+    token: res.body.data?.accessToken as string,
+    refreshToken: res.body.data?.refreshToken as string,
+    user: res.body.data?.user,
+  };
 }
 
 export async function makeAdmin(userId: string) {

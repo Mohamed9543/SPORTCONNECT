@@ -31,7 +31,7 @@ async function setupFacilityWithSlot() {
     status: 'AVAILABLE',
   });
 
-  return { facility, slot, ownerToken: login.body.data.token };
+  return { facility, slot, ownerToken: login.body.data.accessToken };
 }
 
 describe('Reservations', () => {

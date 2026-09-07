@@ -1,14 +1,37 @@
 import { Router } from 'express';
-import { register, login, me, logout } from '../controllers/authController';
-import { registerValidator, loginValidator } from '../validators/authValidators';
+import {
+  register,
+  login,
+  me,
+  logout,
+  refresh,
+  verifyEmail,
+  resendVerification,
+  forgotPassword,
+  resetPassword,
+} from '../controllers/authController';
+import {
+  registerValidator,
+  loginValidator,
+  refreshValidator,
+  emailOnlyValidator,
+  resetPasswordValidator,
+} from '../validators/authValidators';
 import { validate } from '../middleware/validate';
 import { requireAuth } from '../middleware/auth';
+import { authLimiter } from '../middleware/authLimiter';
 
 const router = Router();
 
-router.post('/register', registerValidator, validate, register);
-router.post('/login', loginValidator, validate, login);
+router.post('/register', authLimiter, registerValidator, validate, register);
+router.post('/login', authLimiter, loginValidator, validate, login);
+router.post('/refresh', authLimiter, refreshValidator, validate, refresh);
 router.get('/me', requireAuth, me);
 router.post('/logout', requireAuth, logout);
+
+router.get('/verify-email/:token', verifyEmail);
+router.post('/resend-verification', authLimiter, emailOnlyValidator, validate, resendVerification);
+router.post('/forgot-password', authLimiter, emailOnlyValidator, validate, forgotPassword);
+router.post('/reset-password/:token', authLimiter, resetPasswordValidator, validate, resetPassword);
 
 export default router;

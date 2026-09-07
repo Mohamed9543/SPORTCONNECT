@@ -18,7 +18,7 @@ describe('Admin authorization', () => {
 
     const res = await request(app)
       .get('/api/admin/stats')
-      .set('Authorization', `Bearer ${login.body.data.token}`);
+      .set('Authorization', `Bearer ${login.body.data.accessToken}`);
 
     expect(res.status).toBe(200);
     expect(res.body.data.totals).toHaveProperty('users');

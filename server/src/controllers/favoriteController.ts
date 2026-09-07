@@ -2,12 +2,19 @@ import { Response } from 'express';
 import { Favorite } from '../models/Favorite';
 import { ApiError } from '../utils/ApiError';
 import { AuthRequest } from '../middleware/auth';
+import { getPagination, buildPaginationMeta } from '../utils/pagination';
 
 export async function listFavorites(req: AuthRequest, res: Response) {
+  const pagination = getPagination(req, 50, 200);
   const filter: Record<string, unknown> = { user: req.user!.userId };
   if (req.query.targetType) filter.targetType = req.query.targetType;
-  const favorites = await Favorite.find(filter).sort({ createdAt: -1 });
-  res.json({ success: true, data: favorites });
+
+  const [favorites, total] = await Promise.all([
+    Favorite.find(filter).sort({ createdAt: -1 }).skip(pagination.skip).limit(pagination.limit),
+    Favorite.countDocuments(filter),
+  ]);
+
+  res.json({ success: true, data: favorites, meta: buildPaginationMeta(total, pagination) });
 }
 
 export async function addFavorite(req: AuthRequest, res: Response) {

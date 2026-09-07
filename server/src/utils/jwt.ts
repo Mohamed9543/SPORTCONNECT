@@ -6,10 +6,22 @@ export interface JwtPayload {
   role: string;
 }
 
-export function signToken(payload: JwtPayload): string {
+export function signAccessToken(payload: JwtPayload): string {
   return jwt.sign(payload, env.jwtSecret, { expiresIn: env.jwtExpiresIn } as jwt.SignOptions);
 }
 
-export function verifyToken(token: string): JwtPayload {
+export function verifyAccessToken(token: string): JwtPayload {
   return jwt.verify(token, env.jwtSecret) as JwtPayload;
 }
+
+export function signRefreshToken(payload: JwtPayload): string {
+  return jwt.sign(payload, env.jwtRefreshSecret, { expiresIn: env.jwtRefreshExpiresIn } as jwt.SignOptions);
+}
+
+export function verifyRefreshToken(token: string): JwtPayload {
+  return jwt.verify(token, env.jwtRefreshSecret) as JwtPayload;
+}
+
+// Backward-compatible aliases (pre-refresh-token API).
+export const signToken = signAccessToken;
+export const verifyToken = verifyAccessToken;

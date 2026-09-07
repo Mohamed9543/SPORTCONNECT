@@ -56,6 +56,11 @@ export function LoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
+          <div className="text-right">
+            <Link to="/forgot-password" className="text-xs font-semibold text-[var(--color-primary)]">
+              Forgot password?
+            </Link>
+          </div>
 
           {error && <p className="text-sm text-[var(--color-error)]">{error}</p>}
 

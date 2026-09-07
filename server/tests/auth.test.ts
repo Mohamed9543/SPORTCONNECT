@@ -15,7 +15,7 @@ describe('Auth', () => {
 
     expect(res.status).toBe(201);
     expect(res.body.data.user.email).toBe('sarah@sportconnect.test');
-    expect(res.body.data.token).toBeDefined();
+    expect(res.body.data.accessToken).toBeDefined();
     expect(res.body.data.user.password).toBeUndefined();
   });
 
@@ -26,7 +26,7 @@ describe('Auth', () => {
       .send({ email: 'login@sportconnect.test', password: 'DemoPassword123!' });
 
     expect(res.status).toBe(200);
-    expect(res.body.data.token).toBeDefined();
+    expect(res.body.data.accessToken).toBeDefined();
   });
 
   it('rejects an invalid password', async () => {

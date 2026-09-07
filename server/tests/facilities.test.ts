@@ -27,7 +27,7 @@ describe('Facilities', () => {
       .post('/api/auth/login')
       .send({ email: user.email, password: 'DemoPassword123!' });
 
-    const res = await createFacility(login.body.data.token, TUNIS);
+    const res = await createFacility(login.body.data.accessToken, TUNIS);
     expect(res.status).toBe(201);
     expect(res.body.data.name).toBe('City Football Arena');
   });
@@ -44,7 +44,7 @@ describe('Facilities', () => {
     const login = await request(app)
       .post('/api/auth/login')
       .send({ email: user.email, password: 'DemoPassword123!' });
-    const created = await createFacility(login.body.data.token, TUNIS);
+    const created = await createFacility(login.body.data.accessToken, TUNIS);
 
     const res = await request(app).get(`/api/facilities/${created.body.data._id}`);
     expect(res.status).toBe(200);
@@ -57,7 +57,7 @@ describe('Facilities', () => {
     const login = await request(app)
       .post('/api/auth/login')
       .send({ email: user.email, password: 'DemoPassword123!' });
-    const token = login.body.data.token;
+    const token = login.body.data.accessToken;
     const created = await createFacility(token, TUNIS);
 
     const updateRes = await request(app)
@@ -79,7 +79,7 @@ describe('Facilities', () => {
     const login = await request(app)
       .post('/api/auth/login')
       .send({ email: user.email, password: 'DemoPassword123!' });
-    const token = login.body.data.token;
+    const token = login.body.data.accessToken;
 
     await createFacility(token, TUNIS, 'Near Facility');
     await createFacility(token, FAR_AWAY, 'Far Facility');
