@@ -1,0 +1,79 @@
+import { useEffect, useState } from 'react';
+import { View, Text, Image, ScrollView, StyleSheet, Pressable } from 'react-native';
+import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { clubsService, favoritesService } from '../../services/resourceService';
+import type { Club, Favorite } from '../../types';
+import { colors, spacing, radius } from '../../constants/theme';
+
+export default function ClubDetailScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const [club, setClub] = useState<Club | null>(null);
+  const [favorites, setFavorites] = useState<Favorite[]>([]);
+
+  useEffect(() => {
+    clubsService.get(id).then(setClub);
+    favoritesService.list().then(setFavorites);
+  }, [id]);
+
+  if (!club) return null;
+
+  const favorite = favorites.find((f) => f.targetType === 'Club' && f.targetId === id);
+
+  async function toggleFavorite() {
+    if (favorite) await favoritesService.remove(favorite._id);
+    else await favoritesService.add('Club', id);
+    favoritesService.list().then(setFavorites);
+  }
+
+  return (
+    <SafeAreaView style={styles.flex} edges={['top']}>
+      <Stack.Screen options={{ headerShown: true, title: club.name }} />
+      <ScrollView>
+        <Image source={{ uri: club.coverImage }} style={styles.cover} />
+        <View style={styles.body}>
+          <View style={styles.headerRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.title}>{club.name}</Text>
+              <Text style={styles.meta}>
+                ⭐ {club.rating.toFixed(1)} · {club.reviewCount} reviews · {club.sports.join(', ')}
+              </Text>
+              <Text style={styles.address}>📍 {club.address}</Text>
+            </View>
+            <Pressable onPress={toggleFavorite} style={styles.favButton}>
+              <Text>{favorite ? '❤️' : '🤍'}</Text>
+            </Pressable>
+          </View>
+
+          <Text style={styles.sectionTitle}>About</Text>
+          <Text style={styles.description}>{club.description}</Text>
+
+          <Text style={styles.sectionTitle}>Amenities</Text>
+          <View style={styles.amenityRow}>
+            {club.amenities.map((a) => (
+              <Text key={a} style={styles.amenity}>
+                ✓ {a}
+              </Text>
+            ))}
+          </View>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1, backgroundColor: colors.background },
+  cover: { width: '100%', height: 220, backgroundColor: colors.border },
+  body: { padding: spacing.lg },
+  headerRow: { flexDirection: 'row', alignItems: 'flex-start' },
+  title: { fontSize: 22, fontWeight: '800', color: colors.text },
+  meta: { fontSize: 13, color: colors.textSecondary, marginTop: 4 },
+  address: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
+  favButton: { padding: spacing.sm, backgroundColor: colors.surface, borderRadius: radius.full, borderWidth: 1, borderColor: colors.border },
+  sectionTitle: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: spacing.lg, marginBottom: spacing.xs },
+  description: { fontSize: 14, color: colors.textSecondary, lineHeight: 20 },
+  amenityRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  amenity: { fontSize: 12, backgroundColor: '#f1f5f9', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, color: colors.text },
+});

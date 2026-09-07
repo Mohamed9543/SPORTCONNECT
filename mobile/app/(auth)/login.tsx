@@ -1,0 +1,92 @@
+import { useState } from 'react';
+import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { Link } from 'expo-router';
+import { useAuth } from '../../contexts/AuthContext';
+import { PasswordInput } from '../../components/PasswordInput';
+import { Button } from '../../components/Button';
+import { getApiErrorMessage } from '../../services/api';
+import { colors, spacing } from '../../constants/theme';
+
+export default function LoginScreen() {
+  const { login } = useAuth();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit() {
+    setError('');
+    setLoading(true);
+    try {
+      await login(email, password);
+    } catch (err) {
+      setError(getApiErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
+      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+        <Text style={styles.logo}>⚡ SportConnect</Text>
+        <Text style={styles.title}>Welcome back</Text>
+        <Text style={styles.subtitle}>Log in to keep playing.</Text>
+
+        <View style={styles.field}>
+          <Text style={styles.label}>Email</Text>
+          <TextInput
+            style={styles.input}
+            autoCapitalize="none"
+            keyboardType="email-address"
+            value={email}
+            onChangeText={setEmail}
+            accessibilityLabel="Email"
+          />
+        </View>
+
+        <View style={styles.field}>
+          <PasswordInput label="Password" value={password} onChangeText={setPassword} />
+        </View>
+
+        {error ? <Text style={styles.error}>{error}</Text> : null}
+
+        <Button label={loading ? 'Logging in...' : 'Log in'} onPress={handleSubmit} loading={loading} />
+
+        <Link href="/(auth)/register" style={styles.link}>
+          <Text>
+            Don't have an account? <Text style={styles.linkStrong}>Sign up</Text>
+          </Text>
+        </Link>
+
+        <View style={styles.demoBox}>
+          <Text style={styles.demoText}>Demo: user@sportconnect.demo / DemoPassword123!</Text>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1, backgroundColor: colors.background },
+  container: { padding: spacing.xl, paddingTop: 80, flexGrow: 1 },
+  logo: { fontSize: 20, fontWeight: '700', color: colors.text, marginBottom: spacing.xl },
+  title: { fontSize: 26, fontWeight: '800', color: colors.text },
+  subtitle: { fontSize: 14, color: colors.textSecondary, marginTop: 4, marginBottom: spacing.xl },
+  field: { marginBottom: spacing.md },
+  label: { fontSize: 14, fontWeight: '500', color: colors.text, marginBottom: spacing.xs },
+  input: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 12,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
+    fontSize: 15,
+    backgroundColor: colors.surface,
+  },
+  error: { color: colors.error, marginBottom: spacing.md, fontSize: 13 },
+  link: { marginTop: spacing.xl, alignSelf: 'center' },
+  linkStrong: { color: colors.primary, fontWeight: '700' },
+  demoBox: { marginTop: spacing.xl, backgroundColor: '#f1f5f9', padding: spacing.md, borderRadius: 12 },
+  demoText: { fontSize: 12, color: colors.textSecondary },
+});

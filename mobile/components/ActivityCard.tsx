@@ -1,0 +1,41 @@
+import { View, Text, Image, Pressable, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import type { Activity } from '../types';
+import { colors, radius, spacing, SPORT_ICONS } from '../constants/theme';
+
+export function ActivityCard({ activity }: { activity: Activity }) {
+  const router = useRouter();
+  return (
+    <Pressable style={styles.card} onPress={() => router.push(`/activity/${activity._id}`)}>
+      <Image source={{ uri: activity.image }} style={styles.image} />
+      <View style={styles.body}>
+        <Text style={styles.meta}>
+          {SPORT_ICONS[activity.sport]} {activity.skillLevel}
+        </Text>
+        <Text style={styles.title} numberOfLines={1}>
+          {activity.title}
+        </Text>
+        <Text style={styles.meta}>
+          👥 {activity.participants.length} / {activity.maxParticipants} · 📅 {activity.date}
+        </Text>
+        {activity.status === 'FULL' && <Text style={styles.full}>FULL</Text>}
+      </View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    overflow: 'hidden',
+    marginBottom: spacing.md,
+  },
+  image: { width: '100%', height: 130, backgroundColor: colors.border },
+  body: { padding: spacing.md },
+  title: { fontWeight: '700', fontSize: 16, color: colors.text, marginVertical: 2 },
+  meta: { fontSize: 12, color: colors.textSecondary },
+  full: { marginTop: spacing.xs, alignSelf: 'flex-start', backgroundColor: colors.text, color: '#fff', fontSize: 11, fontWeight: '700', paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.full },
+});

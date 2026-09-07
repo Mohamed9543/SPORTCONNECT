@@ -1,0 +1,89 @@
+import { View, Text, StyleSheet, Pressable, Image } from 'react-native';
+import { useRouter } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuth } from '../../contexts/AuthContext';
+import { Button } from '../../components/Button';
+import { colors, spacing, radius } from '../../constants/theme';
+
+const LINKS = [
+  { href: '/messages', label: 'Messages', icon: '💬' },
+  { href: '/notifications', label: 'Notifications', icon: '🔔' },
+  { href: '/settings', label: 'Settings', icon: '⚙️' },
+];
+
+export default function ProfileScreen() {
+  const { user, logout } = useAuth();
+  const router = useRouter();
+  if (!user) return null;
+
+  return (
+    <SafeAreaView style={styles.flex} edges={['top']}>
+      <View style={styles.container}>
+        <View style={styles.headerCard}>
+          {user.avatar ? (
+            <Image source={{ uri: user.avatar }} style={styles.avatar} />
+          ) : (
+            <View style={styles.avatarPlaceholder}>
+              <Text style={styles.avatarInitial}>{user.firstName[0]}</Text>
+            </View>
+          )}
+          <View style={styles.headerText}>
+            <Text style={styles.name}>
+              {user.firstName} {user.lastName}
+            </Text>
+            <Text style={styles.sports}>{user.favoriteSports.join(' • ') || 'No favorite sports yet'}</Text>
+            <View style={styles.badgeRow}>
+              <Text style={styles.pill}>{user.skillLevel}</Text>
+              <Text style={styles.pill}>🏅 {user.points ?? 0} pts</Text>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.linkList}>
+          {LINKS.map((link) => (
+            <Pressable key={link.href} style={styles.linkRow} onPress={() => router.push(link.href as any)}>
+              <Text style={styles.linkIcon}>{link.icon}</Text>
+              <Text style={styles.linkLabel}>{link.label}</Text>
+            </Pressable>
+          ))}
+        </View>
+
+        <Button label="Log out" variant="secondary" onPress={logout} />
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1, backgroundColor: colors.background },
+  container: { padding: spacing.lg, gap: spacing.lg },
+  headerCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.lg,
+  },
+  avatar: { width: 64, height: 64, borderRadius: 32 },
+  avatarPlaceholder: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: '#e2e8f0',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarInitial: { fontSize: 22, fontWeight: '700', color: colors.textSecondary },
+  headerText: { flex: 1 },
+  name: { fontSize: 18, fontWeight: '800', color: colors.text },
+  sports: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
+  badgeRow: { flexDirection: 'row', gap: 6, marginTop: 6 },
+  pill: { fontSize: 12, backgroundColor: '#f1f5f9', color: colors.text, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
+  linkList: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+  linkRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
+  linkIcon: { fontSize: 18 },
+  linkLabel: { fontSize: 15, fontWeight: '500', color: colors.text },
+});
