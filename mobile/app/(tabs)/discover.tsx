@@ -130,5 +130,12 @@ const getStyles = (colors: ThemeColors) =>
     tabActive: { color: colors.primary, fontWeight: '700', textTransform: 'capitalize' },
     tabInactive: { color: colors.textSecondary, textTransform: 'capitalize' },
     grid: { padding: spacing.lg, paddingTop: 0 },
-    column: { justifyContent: 'space-between' },
+    // ClubCard/FacilityCard have a fixed width (sized for the horizontal
+    // lists on the Home screen) and already carry their own marginRight for
+    // spacing. `justifyContent: 'space-between'` here would stretch those
+    // two fixed-width cards to the far edges of the row - fine on a narrow
+    // phone screen, but on a wide web/tablet viewport it leaves a huge empty
+    // gap between them. Left-aligning keeps the cards adjacent regardless of
+    // row width.
+    column: { justifyContent: 'flex-start' },
   });
