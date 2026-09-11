@@ -1,10 +1,10 @@
 export function CardSkeleton() {
   return (
     <div className="card animate-pulse overflow-hidden">
-      <div className="h-36 w-full bg-slate-200" />
+      <div className="h-36 w-full bg-black/10 dark:bg-white/10" />
       <div className="space-y-2 p-4">
-        <div className="h-4 w-3/4 rounded bg-slate-200" />
-        <div className="h-3 w-1/2 rounded bg-slate-200" />
+        <div className="h-4 w-3/4 rounded bg-black/10 dark:bg-white/10" />
+        <div className="h-3 w-1/2 rounded bg-black/10 dark:bg-white/10" />
       </div>
     </div>
   );

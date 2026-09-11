@@ -11,7 +11,7 @@ export function PasswordInput({ label, ...props }: Props) {
 
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium text-slate-700">
+      <label htmlFor={id} className="mb-1 block text-sm font-medium text-[var(--color-text)]">
         {label}
       </label>
       <div className="relative">
@@ -27,7 +27,7 @@ export function PasswordInput({ label, ...props }: Props) {
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? 'Hide password' : 'Show password'}
           aria-pressed={visible}
-          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-400 hover:text-slate-600"
+          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-text-secondary)]"
         >
           {visible ? '🙈' : '👁️'}
         </button>

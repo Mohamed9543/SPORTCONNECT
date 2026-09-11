@@ -20,7 +20,7 @@ export function AdminFacilitiesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-slate-900">Facilities</h1>
+      <h1 className="text-2xl font-bold text-[var(--color-text)]">Facilities</h1>
 
       <div className="card mt-4 overflow-x-auto">
         <table className="w-full text-left text-sm">
@@ -36,8 +36,8 @@ export function AdminFacilitiesPage() {
           <tbody>
             {facilities.map((f) => (
               <tr key={f._id} className="border-b border-[var(--color-border)] last:border-0">
-                <td className="px-4 py-3 font-medium text-slate-800">{f.name}</td>
-                <td className="px-4 py-3 text-slate-600">{f.sport}</td>
+                <td className="px-4 py-3 font-medium text-[var(--color-text)]">{f.name}</td>
+                <td className="px-4 py-3 text-[var(--color-text-secondary)]">{f.sport}</td>
                 <td className="px-4 py-3">{f.pricePerHour} DT</td>
                 <td className="px-4 py-3">
                   <span className="pill">{f.status}</span>

@@ -172,7 +172,23 @@ export const adminService = {
   reports: async (params: { status?: string; page?: number }) =>
     (await api.get<ApiListResponse<ReportItem>>('/admin/reports', { params })).data,
   updateReportStatus: async (id: string, status: string) => api.patch(`/admin/reports/${id}`, { status }),
+  reviews: async (params: { page?: number }) => (await api.get<ApiListResponse<Review>>('/admin/reviews', { params })).data,
+  deleteReview: async (id: string) => api.delete(`/admin/reviews/${id}`),
+  reservations: async (params: { status?: string; page?: number }) =>
+    (await api.get<ApiListResponse<Reservation>>('/admin/reservations', { params })).data,
+  auditLogs: async (params: { page?: number }) =>
+    (await api.get<ApiListResponse<AuditLogItem>>('/admin/audit-logs', { params })).data,
 };
+
+export interface AuditLogItem {
+  _id: string;
+  actor: { firstName: string; lastName: string; email: string };
+  action: string;
+  targetType?: string;
+  targetId?: string;
+  metadata?: Record<string, unknown>;
+  createdAt: string;
+}
 
 export interface FriendUser {
   _id: string;

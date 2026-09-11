@@ -35,10 +35,10 @@ export function FriendsPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold text-slate-900">Friends</h1>
+      <h1 className="text-2xl font-bold text-[var(--color-text)]">Friends</h1>
 
       <section className="card p-5">
-        <h2 className="mb-2 font-bold text-slate-900">Add a friend</h2>
+        <h2 className="mb-2 font-bold text-[var(--color-text)]">Add a friend</h2>
         <p className="mb-3 text-xs text-[var(--color-text-secondary)]">
           Paste a user's ID to send them a friend request (find it via the admin users list or their profile).
         </p>
@@ -52,9 +52,9 @@ export function FriendsPage() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-lg font-bold text-slate-900">Incoming requests</h2>
+        <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">Incoming requests</h2>
         {incoming === null ? (
-          <p className="text-slate-400">Loading...</p>
+          <p className="text-[var(--color-text-secondary)]">Loading...</p>
         ) : incoming.length === 0 ? (
           <EmptyState title="No pending requests" />
         ) : (
@@ -63,7 +63,7 @@ export function FriendsPage() {
               <div key={r._id} className="card flex items-center justify-between p-4">
                 <div className="flex items-center gap-3">
                   {r.from.avatar && <img src={r.from.avatar} alt="" className="h-9 w-9 rounded-full object-cover" />}
-                  <span className="font-medium text-slate-800">
+                  <span className="font-medium text-[var(--color-text)]">
                     {r.from.firstName} {r.from.lastName}
                   </span>
                 </div>
@@ -82,9 +82,9 @@ export function FriendsPage() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-lg font-bold text-slate-900">My friends</h2>
+        <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">My friends</h2>
         {friends === null ? (
-          <p className="text-slate-400">Loading...</p>
+          <p className="text-[var(--color-text-secondary)]">Loading...</p>
         ) : friends.length === 0 ? (
           <EmptyState title="No friends yet" description="Send a friend request to get started." />
         ) : (
@@ -92,7 +92,7 @@ export function FriendsPage() {
             {friends.map((f) => (
               <div key={f._id} className="card flex items-center gap-3 p-4">
                 {f.avatar && <img src={f.avatar} alt="" className="h-9 w-9 rounded-full object-cover" />}
-                <span className="font-medium text-slate-800">
+                <span className="font-medium text-[var(--color-text)]">
                   {f.firstName} {f.lastName}
                 </span>
               </div>

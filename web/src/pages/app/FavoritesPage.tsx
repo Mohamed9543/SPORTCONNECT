@@ -44,7 +44,7 @@ export function FavoritesPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold text-slate-900">Favorites</h1>
+      <h1 className="text-2xl font-bold text-[var(--color-text)]">Favorites</h1>
 
       {isEmpty && (
         <EmptyState
@@ -95,7 +95,7 @@ export function FavoritesPage() {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="mb-3 text-lg font-bold text-slate-900">{title}</h2>
+      <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">{title}</h2>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
     </section>
   );

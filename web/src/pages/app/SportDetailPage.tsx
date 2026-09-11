@@ -36,7 +36,7 @@ export function SportDetailPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="flex items-center gap-3 text-2xl font-bold text-slate-900">
+      <h1 className="flex items-center gap-3 text-2xl font-bold text-[var(--color-text)]">
         <span className="text-3xl">{SPORT_ICONS[sport]}</span> {sport}
       </h1>
 
@@ -78,7 +78,7 @@ export function SportDetailPage() {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="mb-3 text-lg font-bold text-slate-900">{title}</h2>
+      <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">{title}</h2>
       {children}
     </section>
   );

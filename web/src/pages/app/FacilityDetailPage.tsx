@@ -47,7 +47,7 @@ export function FacilityDetailPage() {
   }, [id, date]);
 
   if (error) return <ErrorState onRetry={load} />;
-  if (!facility) return <div className="text-center text-slate-400">Loading...</div>;
+  if (!facility) return <div className="text-center text-[var(--color-text-secondary)]">Loading...</div>;
 
   const favorite = favorites.find((f) => f.targetType === 'Facility' && f.targetId === id);
 
@@ -83,7 +83,7 @@ export function FacilityDetailPage() {
 
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">{facility.name}</h1>
+          <h1 className="text-2xl font-bold text-[var(--color-text)]">{facility.name}</h1>
           <div className="mt-2 flex items-center gap-3 text-sm text-[var(--color-text-secondary)]">
             <RatingStars rating={facility.rating} size="md" />
             <span>{facility.reviewCount} reviews</span>
@@ -102,12 +102,12 @@ export function FacilityDetailPage() {
       </div>
 
       <section>
-        <h2 className="mb-2 text-lg font-bold text-slate-900">About</h2>
+        <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">About</h2>
         <p className="text-sm text-[var(--color-text-secondary)]">{facility.description}</p>
       </section>
 
       <section>
-        <h2 className="mb-2 text-lg font-bold text-slate-900">Amenities</h2>
+        <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">Amenities</h2>
         <div className="flex flex-wrap gap-2">
           {facility.amenities.map((a) => (
             <span key={a} className="pill">
@@ -119,7 +119,7 @@ export function FacilityDetailPage() {
 
       {facility.photos.length > 1 && (
         <section>
-          <h2 className="mb-2 text-lg font-bold text-slate-900">Photos</h2>
+          <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">Photos</h2>
           <div className="grid grid-cols-3 gap-2">
             {facility.photos.map((p, i) => (
               <img key={i} src={p} alt="" className="h-28 w-full rounded-xl object-cover" />
@@ -129,14 +129,14 @@ export function FacilityDetailPage() {
       )}
 
       <section className="card p-5">
-        <h2 className="mb-3 text-lg font-bold text-slate-900">Available slots</h2>
+        <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">Available slots</h2>
         <div className="mb-4 flex gap-2 overflow-x-auto">
           {nextDays(7).map((d) => (
             <button
               key={d}
               onClick={() => setDate(d)}
               className={`whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium ${
-                d === date ? 'bg-[var(--color-primary)] text-white' : 'bg-slate-100 text-slate-600'
+                d === date ? 'bg-[var(--color-primary)] text-white' : 'bg-black/5 dark:bg-white/10 text-[var(--color-text-secondary)]'
               }`}
             >
               {new Date(d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
@@ -147,7 +147,7 @@ export function FacilityDetailPage() {
         {message && <p className="mb-3 text-sm font-medium text-[var(--color-primary)]">{message}</p>}
 
         {slots === null ? (
-          <p className="text-sm text-slate-400">Loading slots...</p>
+          <p className="text-sm text-[var(--color-text-secondary)]">Loading slots...</p>
         ) : slots.length === 0 ? (
           <p className="text-sm text-[var(--color-text-secondary)]">No slots configured for this day.</p>
         ) : (
@@ -160,7 +160,7 @@ export function FacilityDetailPage() {
                 className={`rounded-xl px-2 py-2 text-sm font-medium transition ${
                   s.status === 'AVAILABLE'
                     ? 'bg-[var(--color-primary-light)]/40 text-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] hover:text-white'
-                    : 'cursor-not-allowed bg-slate-100 text-slate-400 line-through'
+                    : 'cursor-not-allowed bg-black/5 dark:bg-white/10 text-[var(--color-text-secondary)] line-through'
                 }`}
               >
                 {s.startTime}
@@ -171,7 +171,7 @@ export function FacilityDetailPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-lg font-bold text-slate-900">Reviews</h2>
+        <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">Reviews</h2>
         {reviews.length === 0 ? (
           <p className="text-sm text-[var(--color-text-secondary)]">No reviews yet.</p>
         ) : (
@@ -179,7 +179,7 @@ export function FacilityDetailPage() {
             {reviews.map((r) => (
               <div key={r._id} className="card p-4">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-800">
+                  <span className="font-semibold text-[var(--color-text)]">
                     {r.user.firstName} {r.user.lastName}
                   </span>
                   <RatingStars rating={r.rating} />

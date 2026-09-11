@@ -39,7 +39,7 @@ export function ResetPasswordPage() {
         <Link to="/" className="mb-6 flex items-center gap-2 text-lg font-bold">
           <span>⚡</span> SportConnect
         </Link>
-        <h1 className="text-2xl font-bold text-slate-900">Reset your password</h1>
+        <h1 className="text-2xl font-bold text-[var(--color-text)]">Reset your password</h1>
 
         {done ? (
           <p className="mt-6 text-sm font-medium text-[var(--color-primary)]">

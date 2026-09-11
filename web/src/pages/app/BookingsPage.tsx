@@ -21,7 +21,7 @@ export function BookingsPage() {
 
   useEffect(load, []);
 
-  if (reservations === null) return <div className="text-center text-slate-400">Loading...</div>;
+  if (reservations === null) return <div className="text-center text-[var(--color-text-secondary)]">Loading...</div>;
 
   const upcoming = reservations.filter((r) => !isPast(r) && r.status !== 'CANCELLED');
   const past = reservations.filter((r) => isPast(r) || r.status === 'CANCELLED');
@@ -48,11 +48,11 @@ export function BookingsPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold text-slate-900">My Bookings</h1>
+      <h1 className="text-2xl font-bold text-[var(--color-text)]">My Bookings</h1>
       {message && <p className="text-sm font-medium text-[var(--color-primary)]">{message}</p>}
 
       <section>
-        <h2 className="mb-3 text-lg font-bold text-slate-900">Upcoming</h2>
+        <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">Upcoming</h2>
         {upcoming.length === 0 ? (
           <EmptyState title="No upcoming bookings" description="Book a facility to see it here." />
         ) : (
@@ -62,7 +62,7 @@ export function BookingsPage() {
               return (
                 <div key={r._id} className="card flex items-center justify-between gap-4 p-4">
                   <div>
-                    <p className="font-semibold text-slate-800">{facility?.name || 'Facility'}</p>
+                    <p className="font-semibold text-[var(--color-text)]">{facility?.name || 'Facility'}</p>
                     <p className="text-sm text-[var(--color-text-secondary)]">
                       {r.date} · {r.startTime} - {r.endTime}
                     </p>
@@ -88,7 +88,7 @@ export function BookingsPage() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-lg font-bold text-slate-900">Past</h2>
+        <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">Past</h2>
         {past.length === 0 ? (
           <EmptyState title="No past bookings" />
         ) : (
@@ -99,7 +99,7 @@ export function BookingsPage() {
                 <div key={r._id} className="card space-y-3 p-4">
                   <div className="flex items-center justify-between gap-4">
                     <div>
-                      <p className="font-semibold text-slate-800">{facility?.name || 'Facility'}</p>
+                      <p className="font-semibold text-[var(--color-text)]">{facility?.name || 'Facility'}</p>
                       <p className="text-sm text-[var(--color-text-secondary)]">
                         {r.date} · {r.startTime} - {r.endTime}
                       </p>

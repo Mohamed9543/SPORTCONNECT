@@ -23,7 +23,7 @@ export function AdminReportsPage() {
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-900">Reports</h1>
+        <h1 className="text-2xl font-bold text-[var(--color-text)]">Reports</h1>
         <select className="input w-auto" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
           <option value="">All statuses</option>
           {STATUSES.map((s) => (
@@ -51,13 +51,13 @@ export function AdminReportsPage() {
             <tbody>
               {reports.map((r) => (
                 <tr key={r._id} className="border-b border-[var(--color-border)] last:border-0">
-                  <td className="px-4 py-3 text-slate-600">
+                  <td className="px-4 py-3 text-[var(--color-text-secondary)]">
                     {r.reporter.firstName} {r.reporter.lastName}
                   </td>
                   <td className="px-4 py-3">
                     <span className="pill">{r.targetType}</span>
                   </td>
-                  <td className="px-4 py-3 font-medium text-slate-800">
+                  <td className="px-4 py-3 font-medium text-[var(--color-text)]">
                     {r.reason}
                     {r.description && <p className="text-xs text-[var(--color-text-secondary)]">{r.description}</p>}
                   </td>

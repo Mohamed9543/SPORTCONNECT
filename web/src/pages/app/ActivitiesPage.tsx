@@ -30,7 +30,7 @@ export function ActivitiesPage() {
     <div>
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Activities</h1>
+          <h1 className="text-2xl font-bold text-[var(--color-text)]">Activities</h1>
           <p className="mt-1 text-[var(--color-text-secondary)]">Join a pickup game or organize your own.</p>
         </div>
         <button className="btn-primary" onClick={() => setShowCreate(true)}>

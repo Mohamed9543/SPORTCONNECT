@@ -20,7 +20,7 @@ export function AdminClubsPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-slate-900">Clubs</h1>
+      <h1 className="text-2xl font-bold text-[var(--color-text)]">Clubs</h1>
 
       <div className="card mt-4 overflow-x-auto">
         <table className="w-full text-left text-sm">
@@ -36,8 +36,8 @@ export function AdminClubsPage() {
           <tbody>
             {clubs.map((c) => (
               <tr key={c._id} className="border-b border-[var(--color-border)] last:border-0">
-                <td className="px-4 py-3 font-medium text-slate-800">{c.name}</td>
-                <td className="px-4 py-3 text-slate-600">{c.sports.join(', ')}</td>
+                <td className="px-4 py-3 font-medium text-[var(--color-text)]">{c.name}</td>
+                <td className="px-4 py-3 text-[var(--color-text-secondary)]">{c.sports.join(', ')}</td>
                 <td className="px-4 py-3">{c.rating.toFixed(1)}</td>
                 <td className="px-4 py-3">
                   <span className="pill">{c.status}</span>

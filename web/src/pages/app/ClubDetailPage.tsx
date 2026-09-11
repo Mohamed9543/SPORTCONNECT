@@ -26,7 +26,7 @@ export function ClubDetailPage() {
   useEffect(load, [id]);
 
   if (error) return <ErrorState onRetry={load} />;
-  if (!club) return <div className="text-center text-slate-400">Loading...</div>;
+  if (!club) return <div className="text-center text-[var(--color-text-secondary)]">Loading...</div>;
 
   const favorite = favorites.find((f) => f.targetType === 'Club' && f.targetId === id);
 
@@ -51,7 +51,7 @@ export function ClubDetailPage() {
 
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">{club.name}</h1>
+          <h1 className="text-2xl font-bold text-[var(--color-text)]">{club.name}</h1>
           <div className="mt-2 flex items-center gap-3 text-sm text-[var(--color-text-secondary)]">
             <RatingStars rating={club.rating} size="md" />
             <span>{club.reviewCount} reviews</span>
@@ -69,12 +69,12 @@ export function ClubDetailPage() {
       </div>
 
       <section>
-        <h2 className="mb-2 text-lg font-bold text-slate-900">About</h2>
+        <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">About</h2>
         <p className="text-sm text-[var(--color-text-secondary)]">{club.description}</p>
       </section>
 
       <section>
-        <h2 className="mb-2 text-lg font-bold text-slate-900">Amenities</h2>
+        <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">Amenities</h2>
         <div className="flex flex-wrap gap-2">
           {club.amenities.map((a) => (
             <span key={a} className="pill">
@@ -86,7 +86,7 @@ export function ClubDetailPage() {
 
       {club.photos.length > 0 && (
         <section>
-          <h2 className="mb-2 text-lg font-bold text-slate-900">Photos</h2>
+          <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">Photos</h2>
           <div className="grid grid-cols-3 gap-2">
             {club.photos.map((p, i) => (
               <img key={i} src={p} alt="" className="h-28 w-full rounded-xl object-cover" />
@@ -97,7 +97,7 @@ export function ClubDetailPage() {
 
       {facilities.length > 0 && (
         <section>
-          <h2 className="mb-2 text-lg font-bold text-slate-900">Facilities</h2>
+          <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">Facilities</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {facilities.map((f) => (
               <FacilityCard key={f._id} facility={f} />
@@ -107,7 +107,7 @@ export function ClubDetailPage() {
       )}
 
       <section>
-        <h2 className="mb-2 text-lg font-bold text-slate-900">Reviews</h2>
+        <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">Reviews</h2>
         {reviews.length === 0 ? (
           <p className="text-sm text-[var(--color-text-secondary)]">No reviews yet.</p>
         ) : (
@@ -115,7 +115,7 @@ export function ClubDetailPage() {
             {reviews.map((r) => (
               <div key={r._id} className="card p-4">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-800">
+                  <span className="font-semibold text-[var(--color-text)]">
                     {r.user.firstName} {r.user.lastName}
                   </span>
                   <RatingStars rating={r.rating} />

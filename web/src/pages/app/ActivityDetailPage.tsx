@@ -29,7 +29,7 @@ export function ActivityDetailPage() {
   useEffect(load, [id]);
 
   if (error) return <ErrorState onRetry={load} />;
-  if (!activity) return <div className="text-center text-slate-400">Loading...</div>;
+  if (!activity) return <div className="text-center text-[var(--color-text-secondary)]">Loading...</div>;
 
   const organizer = typeof activity.organizer === 'string' ? null : activity.organizer;
   const isParticipant = activity.participants.includes(user?._id || '');
@@ -83,7 +83,7 @@ export function ActivityDetailPage() {
           <p className="flex items-center gap-2 text-sm text-[var(--color-text-secondary)]">
             {SPORT_ICONS[activity.sport]} {activity.sport} · ⭐ {activity.skillLevel}
           </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">{activity.title}</h1>
+          <h1 className="mt-1 text-2xl font-bold text-[var(--color-text)]">{activity.title}</h1>
           <div className="mt-2 flex items-center gap-3">
             <button
               onClick={() => calendarService.downloadIcs('activity', activity._id)}
@@ -108,10 +108,10 @@ export function ActivityDetailPage() {
 
       {organizer && (
         <section>
-          <h2 className="mb-2 text-lg font-bold text-slate-900">Organizer</h2>
+          <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">Organizer</h2>
           <div className="flex items-center gap-3">
             {organizer.avatar && <img src={organizer.avatar} alt="" className="h-10 w-10 rounded-full object-cover" />}
-            <span className="font-medium text-slate-800">
+            <span className="font-medium text-[var(--color-text)]">
               {organizer.firstName} {organizer.lastName}
             </span>
           </div>
@@ -120,7 +120,7 @@ export function ActivityDetailPage() {
 
       {activity.description && (
         <section>
-          <h2 className="mb-2 text-lg font-bold text-slate-900">About</h2>
+          <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">About</h2>
           <p className="text-sm text-[var(--color-text-secondary)]">{activity.description}</p>
         </section>
       )}
@@ -144,14 +144,14 @@ export function ActivityDetailPage() {
       )}
 
       <section>
-        <h2 className="mb-2 text-lg font-bold text-slate-900">Reviews</h2>
+        <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">Reviews</h2>
         {reviews.length === 0 ? (
           <p className="text-sm text-[var(--color-text-secondary)]">No reviews yet.</p>
         ) : (
           <div className="space-y-3">
             {reviews.map((r) => (
               <div key={r._id} className="card p-4">
-                <span className="font-semibold text-slate-800">
+                <span className="font-semibold text-[var(--color-text)]">
                   {r.user.firstName} {r.user.lastName}
                 </span>
                 {r.comment && <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{r.comment}</p>}
@@ -168,7 +168,7 @@ function Info({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <p className="text-xs text-[var(--color-text-secondary)]">{label}</p>
-      <p className="font-semibold text-slate-800">{value}</p>
+      <p className="font-semibold text-[var(--color-text)]">{value}</p>
     </div>
   );
 }

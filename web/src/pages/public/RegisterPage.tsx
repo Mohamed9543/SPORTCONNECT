@@ -2,12 +2,14 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { PasswordInput } from '../../components/PasswordInput';
 import { GoogleSignInButton } from '../../components/GoogleSignInButton';
 import { getApiErrorMessage } from '../../services/api';
 
 export function RegisterPage() {
   const { register } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [form, setForm] = useState({
     firstName: '',
@@ -34,7 +36,7 @@ export function RegisterPage() {
     setLoading(true);
     try {
       await register(form);
-      navigate('/app/discover');
+      navigate('/onboarding');
     } catch (err) {
       setError(getApiErrorMessage(err));
     } finally {
@@ -45,16 +47,16 @@ export function RegisterPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[var(--color-background)] px-4 py-10">
       <div className="card w-full max-w-md p-8">
-        <Link to="/" className="mb-6 flex items-center gap-2 text-lg font-bold">
+        <Link to="/" className="mb-6 flex items-center gap-2 text-lg font-bold text-[var(--color-text)]">
           <span>⚡</span> SportConnect
         </Link>
-        <h1 className="text-2xl font-bold text-slate-900">Create your account</h1>
-        <p className="mt-1 text-sm text-[var(--color-text-secondary)]">Find. Play. Connect.</p>
+        <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('auth.createAccount')}</h1>
+        <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{t('auth.registerSubtitle')}</p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">First name</label>
+              <label className="mb-1 block text-sm font-medium text-[var(--color-text)]">First name</label>
               <input
                 required
                 className="input"
@@ -63,7 +65,7 @@ export function RegisterPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Last name</label>
+              <label className="mb-1 block text-sm font-medium text-[var(--color-text)]">Last name</label>
               <input
                 required
                 className="input"
@@ -73,7 +75,7 @@ export function RegisterPage() {
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Email</label>
+            <label className="mb-1 block text-sm font-medium text-[var(--color-text)]">{t('auth.email')}</label>
             <input
               type="email"
               required
@@ -83,11 +85,11 @@ export function RegisterPage() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">City</label>
+            <label className="mb-1 block text-sm font-medium text-[var(--color-text)]">City</label>
             <input className="input" value={form.city} onChange={(e) => update('city', e.target.value)} />
           </div>
           <PasswordInput
-            label="Password"
+            label={t('auth.password')}
             required
             minLength={8}
             value={form.password}
@@ -103,7 +105,7 @@ export function RegisterPage() {
           {error && <p className="text-sm text-[var(--color-error)]">{error}</p>}
 
           <button type="submit" disabled={loading} className="btn-primary w-full">
-            {loading ? 'Creating account...' : 'Create account'}
+            {loading ? 'Creating account...' : t('auth.createAccount')}
           </button>
         </form>
 
@@ -115,9 +117,9 @@ export function RegisterPage() {
         <GoogleSignInButton />
 
         <p className="mt-6 text-center text-sm text-[var(--color-text-secondary)]">
-          Already have an account?{' '}
+          {t('auth.alreadyHaveAccount')}{' '}
           <Link to="/login" className="font-semibold text-[var(--color-primary)]">
-            Log in
+            {t('auth.login')}
           </Link>
         </p>
       </div>

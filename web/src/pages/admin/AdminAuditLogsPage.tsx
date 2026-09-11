@@ -1,0 +1,47 @@
+import { useEffect, useState } from 'react';
+import { adminService } from '../../services/resourceService';
+import type { AuditLogItem } from '../../services/resourceService';
+import { EmptyState } from '../../components/EmptyState';
+
+export function AdminAuditLogsPage() {
+  const [logs, setLogs] = useState<AuditLogItem[]>([]);
+
+  useEffect(() => {
+    adminService.auditLogs({}).then((r) => setLogs(r.data));
+  }, []);
+
+  return (
+    <div>
+      <h1 className="text-2xl font-bold text-[var(--color-text)]">Audit Logs</h1>
+      <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+        Every sensitive admin action (suspensions, deletions, moderation) is recorded here.
+      </p>
+
+      {logs.length === 0 ? (
+        <div className="mt-6">
+          <EmptyState title="No audit entries yet" />
+        </div>
+      ) : (
+        <div className="card mt-4 divide-y divide-[var(--color-border)]">
+          {logs.map((l) => (
+            <div key={l._id} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+              <div>
+                <p className="font-medium text-[var(--color-text)]">
+                  {l.actor.firstName} {l.actor.lastName}{' '}
+                  <span className="font-normal text-[var(--color-text-secondary)]">— {l.action}</span>
+                  {l.targetType && <span className="pill ml-2">{l.targetType}</span>}
+                </p>
+                {l.metadata && Object.keys(l.metadata).length > 0 && (
+                  <p className="mt-0.5 text-xs text-[var(--color-text-secondary)]">{JSON.stringify(l.metadata)}</p>
+                )}
+              </div>
+              <span className="whitespace-nowrap text-xs text-[var(--color-text-secondary)]">
+                {new Date(l.createdAt).toLocaleString()}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

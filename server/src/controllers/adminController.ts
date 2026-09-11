@@ -5,11 +5,21 @@ import { Facility } from '../models/Facility';
 import { Activity } from '../models/Activity';
 import { Reservation } from '../models/Reservation';
 import { Event } from '../models/Event';
+import { Review } from '../models/Review';
+import { AuditLog } from '../models/AuditLog';
 import { ApiError } from '../utils/ApiError';
 import { AuthRequest } from '../middleware/auth';
 import { getPagination, buildPaginationMeta } from '../utils/pagination';
+import { logAudit } from '../services/auditService';
 
-export async function getDashboardStats(_req: AuthRequest, res: Response) {
+const RANGE_TO_DAYS: Record<string, number> = { today: 1, '7d': 7, '30d': 30, '3m': 90, '12m': 365 };
+
+export async function getDashboardStats(req: AuthRequest, res: Response) {
+  const range = String(req.query.range || '30d');
+  const days = RANGE_TO_DAYS[range] || 30;
+  const since = new Date();
+  since.setDate(since.getDate() - days);
+
   const [users, clubs, facilities, activities, reservations, events, revenueAgg] = await Promise.all([
     User.countDocuments(),
     Club.countDocuments(),
@@ -27,14 +37,16 @@ export async function getDashboardStats(_req: AuthRequest, res: Response) {
 
   const [usersGrowth, bookingsPerDay, popularSports, activeCities] = await Promise.all([
     User.aggregate([
+      { $match: { createdAt: { $gte: since } } },
       { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } }, count: { $sum: 1 } } },
       { $sort: { _id: 1 } },
-      { $limit: 30 },
+      { $limit: 60 },
     ]),
     Reservation.aggregate([
+      { $match: { createdAt: { $gte: since } } },
       { $group: { _id: '$date', count: { $sum: 1 } } },
       { $sort: { _id: 1 } },
-      { $limit: 30 },
+      { $limit: 60 },
     ]),
     Activity.aggregate([{ $group: { _id: '$sport', count: { $sum: 1 } } }, { $sort: { count: -1 } }, { $limit: 8 }]),
     Club.aggregate([{ $group: { _id: '$address', count: { $sum: 1 } } }, { $sort: { count: -1 } }, { $limit: 8 }]),
@@ -72,6 +84,7 @@ export async function setUserSuspension(req: AuthRequest, res: Response) {
   if (!user) throw ApiError.notFound('User not found');
   user.isSuspended = Boolean(suspended);
   await user.save();
+  await logAudit(req.user!.userId, suspended ? 'user.suspend' : 'user.reactivate', { type: 'User', id: user._id.toString() });
   res.json({ success: true, data: user });
 }
 
@@ -79,6 +92,7 @@ export async function deleteUser(req: AuthRequest, res: Response) {
   const user = await User.findById(req.params.id);
   if (!user) throw ApiError.notFound('User not found');
   await user.deleteOne();
+  await logAudit(req.user!.userId, 'user.delete', { type: 'User', id: user._id.toString() }, { email: user.email });
   res.json({ success: true, message: 'User deleted' });
 }
 
@@ -92,11 +106,13 @@ async function moderateStatus(Model: any, id: string, status: string) {
 
 export async function moderateClub(req: AuthRequest, res: Response) {
   const club = await moderateStatus(Club, req.params.id, req.body.status);
+  await logAudit(req.user!.userId, 'club.moderate', { type: 'Club', id: club._id.toString() }, { status: req.body.status });
   res.json({ success: true, data: club });
 }
 
 export async function moderateFacility(req: AuthRequest, res: Response) {
   const facility = await moderateStatus(Facility, req.params.id, req.body.status);
+  await logAudit(req.user!.userId, 'facility.moderate', { type: 'Facility', id: facility._id.toString() }, { status: req.body.status });
   res.json({ success: true, data: facility });
 }
 
@@ -117,5 +133,57 @@ export async function deleteAdminActivity(req: AuthRequest, res: Response) {
   const activity = await Activity.findById(req.params.id);
   if (!activity) throw ApiError.notFound('Activity not found');
   await activity.deleteOne();
+  await logAudit(req.user!.userId, 'activity.delete', { type: 'Activity', id: activity._id.toString() }, { title: activity.title });
   res.json({ success: true, message: 'Activity removed' });
+}
+
+export async function listAdminReviews(req: AuthRequest, res: Response) {
+  const pagination = getPagination(req);
+  const [reviews, total] = await Promise.all([
+    Review.find()
+      .populate('user', 'firstName lastName email')
+      .sort({ createdAt: -1 })
+      .skip(pagination.skip)
+      .limit(pagination.limit),
+    Review.countDocuments(),
+  ]);
+  res.json({ success: true, data: reviews, meta: buildPaginationMeta(total, pagination) });
+}
+
+export async function deleteAdminReview(req: AuthRequest, res: Response) {
+  const review = await Review.findById(req.params.id);
+  if (!review) throw ApiError.notFound('Review not found');
+  await review.deleteOne();
+  await logAudit(req.user!.userId, 'review.delete', { type: 'Review', id: review._id.toString() });
+  res.json({ success: true, message: 'Review removed' });
+}
+
+export async function listAdminReservations(req: AuthRequest, res: Response) {
+  const pagination = getPagination(req);
+  const filter: Record<string, unknown> = {};
+  if (req.query.status) filter.status = req.query.status;
+
+  const [reservations, total] = await Promise.all([
+    Reservation.find(filter)
+      .populate('user', 'firstName lastName email')
+      .populate('facility', 'name')
+      .sort({ createdAt: -1 })
+      .skip(pagination.skip)
+      .limit(pagination.limit),
+    Reservation.countDocuments(filter),
+  ]);
+  res.json({ success: true, data: reservations, meta: buildPaginationMeta(total, pagination) });
+}
+
+export async function listAuditLogs(req: AuthRequest, res: Response) {
+  const pagination = getPagination(req, 30, 100);
+  const [logs, total] = await Promise.all([
+    AuditLog.find()
+      .populate('actor', 'firstName lastName email')
+      .sort({ createdAt: -1 })
+      .skip(pagination.skip)
+      .limit(pagination.limit),
+    AuditLog.countDocuments(),
+  ]);
+  res.json({ success: true, data: logs, meta: buildPaginationMeta(total, pagination) });
 }

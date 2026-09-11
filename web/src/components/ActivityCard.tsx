@@ -11,7 +11,7 @@ export function ActivityCard({ activity }: { activity: Activity }) {
 
   return (
     <Link to={`/app/activities/${activity._id}`} className="card group overflow-hidden transition hover:shadow-md">
-      <div className="relative h-32 w-full overflow-hidden bg-slate-100">
+      <div className="relative h-32 w-full overflow-hidden bg-black/5 dark:bg-white/10">
         <img
           src={activity.image}
           alt={activity.title}
@@ -28,7 +28,7 @@ export function ActivityCard({ activity }: { activity: Activity }) {
           <span>{SPORT_ICONS[activity.sport]}</span>
           <span>{activity.skillLevel}</span>
         </div>
-        <h3 className="font-semibold text-slate-900">{activity.title}</h3>
+        <h3 className="font-semibold text-[var(--color-text)]">{activity.title}</h3>
         <p className="text-sm text-[var(--color-text-secondary)]">
           👥 {activity.participants.length} / {activity.maxParticipants} players
         </p>

@@ -29,7 +29,7 @@ export function AdminUsersPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-slate-900">Users</h1>
+      <h1 className="text-2xl font-bold text-[var(--color-text)]">Users</h1>
       <input
         className="input mt-4 max-w-sm"
         placeholder="Search by name or email..."
@@ -51,10 +51,10 @@ export function AdminUsersPage() {
           <tbody>
             {users.map((u) => (
               <tr key={u._id} className="border-b border-[var(--color-border)] last:border-0">
-                <td className="px-4 py-3 font-medium text-slate-800">
+                <td className="px-4 py-3 font-medium text-[var(--color-text)]">
                   {u.firstName} {u.lastName}
                 </td>
-                <td className="px-4 py-3 text-slate-600">{u.email}</td>
+                <td className="px-4 py-3 text-[var(--color-text-secondary)]">{u.email}</td>
                 <td className="px-4 py-3">
                   <span className="pill">{u.role}</span>
                 </td>

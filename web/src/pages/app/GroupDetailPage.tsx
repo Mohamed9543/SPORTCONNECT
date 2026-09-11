@@ -27,7 +27,7 @@ export function GroupDetailPage() {
 
   useEffect(load, [id]);
 
-  if (!group) return <div className="text-center text-slate-400">Loading...</div>;
+  if (!group) return <div className="text-center text-[var(--color-text-secondary)]">Loading...</div>;
 
   const isMember = members.some((m) => m.user?._id === user?._id);
 
@@ -54,7 +54,7 @@ export function GroupDetailPage() {
 
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">{group.name}</h1>
+          <h1 className="text-2xl font-bold text-[var(--color-text)]">{group.name}</h1>
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">👥 {group.memberCount} members · {group.city}</p>
         </div>
         <button onClick={handleToggleMembership} className={isMember ? 'btn-secondary' : 'btn-primary'}>
@@ -67,12 +67,12 @@ export function GroupDetailPage() {
       <p className="text-sm text-[var(--color-text-secondary)]">{group.description}</p>
 
       <section>
-        <h2 className="mb-2 text-lg font-bold text-slate-900">Members</h2>
+        <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">Members</h2>
         <div className="flex flex-wrap gap-3">
           {members.map((m) => (
-            <div key={m._id} className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 shadow-sm">
+            <div key={m._id} className="flex items-center gap-2 rounded-xl bg-[var(--color-surface)] px-3 py-2 shadow-sm">
               {m.user?.avatar && <img src={m.user.avatar} alt="" className="h-6 w-6 rounded-full object-cover" />}
-              <span className="text-sm font-medium text-slate-700">
+              <span className="text-sm font-medium text-[var(--color-text)]">
                 {m.user?.firstName} {m.user?.lastName}
               </span>
             </div>

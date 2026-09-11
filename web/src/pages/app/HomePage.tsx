@@ -56,7 +56,7 @@ export function HomePage() {
   return (
     <div className="space-y-8">
       <section>
-        <h1 className="text-2xl font-bold text-slate-900">
+        <h1 className="text-2xl font-bold text-[var(--color-text)]">
           {greeting}, {user?.firstName} 👋
         </h1>
         <p className="mt-1 text-[var(--color-text-secondary)]">Ready to play?</p>
@@ -69,7 +69,7 @@ export function HomePage() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-lg font-bold text-slate-900">Popular sports</h2>
+        <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">Popular sports</h2>
         <div className="flex gap-3 overflow-x-auto pb-2">
           {Object.entries(SPORT_ICONS).map(([name, icon]) => (
             <Link
@@ -78,7 +78,7 @@ export function HomePage() {
               className="card flex min-w-[90px] flex-col items-center gap-1 px-3 py-4 text-center transition hover:shadow-md"
             >
               <span className="text-2xl">{icon}</span>
-              <span className="text-xs font-medium text-slate-700">{name}</span>
+              <span className="text-xs font-medium text-[var(--color-text)]">{name}</span>
             </Link>
           ))}
         </div>
@@ -86,7 +86,7 @@ export function HomePage() {
 
       {recommendations && recommendations.length > 0 && (
         <section>
-          <h2 className="mb-3 text-lg font-bold text-slate-900">Recommended for you</h2>
+          <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">Recommended for you</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {recommendations.slice(0, 3).map((r) => (
               <div key={r.activity._id} className="relative">
@@ -102,7 +102,7 @@ export function HomePage() {
 
       <section>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-slate-900">Near you</h2>
+          <h2 className="text-lg font-bold text-[var(--color-text)]">Near you</h2>
           <Link to="/app/map" className="text-sm font-semibold text-[var(--color-primary)]">
             View map
           </Link>
@@ -118,7 +118,7 @@ export function HomePage() {
 
       <section>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-slate-900">Nearby facilities</h2>
+          <h2 className="text-lg font-bold text-[var(--color-text)]">Nearby facilities</h2>
         </div>
         {facilities === null ? <CardSkeletonGrid count={4} /> : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -131,7 +131,7 @@ export function HomePage() {
 
       <section>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-slate-900">Upcoming activities</h2>
+          <h2 className="text-lg font-bold text-[var(--color-text)]">Upcoming activities</h2>
           <Link to="/app/activities" className="text-sm font-semibold text-[var(--color-primary)]">
             See all
           </Link>

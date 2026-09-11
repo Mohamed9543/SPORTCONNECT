@@ -20,7 +20,7 @@ export function EventDetailPage() {
   useEffect(load, [id]);
 
   if (error) return <ErrorState onRetry={load} />;
-  if (!event) return <div className="text-center text-slate-400">Loading...</div>;
+  if (!event) return <div className="text-center text-[var(--color-text-secondary)]">Loading...</div>;
 
   const favorite = favorites.find((f) => f.targetType === 'Event' && f.targetId === id);
 
@@ -45,7 +45,7 @@ export function EventDetailPage() {
           <p className="text-sm text-[var(--color-text-secondary)]">
             {SPORT_ICONS[event.sport]} {event.sport}
           </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">{event.title}</h1>
+          <h1 className="mt-1 text-2xl font-bold text-[var(--color-text)]">{event.title}</h1>
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
             📅 {event.date} · 🕐 {event.startTime}
           </p>
@@ -62,7 +62,7 @@ export function EventDetailPage() {
       </p>
 
       <section>
-        <h2 className="mb-2 text-lg font-bold text-slate-900">About</h2>
+        <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">About</h2>
         <p className="text-sm text-[var(--color-text-secondary)]">{event.description}</p>
       </section>
     </div>

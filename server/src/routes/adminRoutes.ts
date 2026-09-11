@@ -9,6 +9,10 @@ import {
   moderateFacility,
   listAdminActivities,
   deleteAdminActivity,
+  listAdminReviews,
+  deleteAdminReview,
+  listAdminReservations,
+  listAuditLogs,
 } from '../controllers/adminController';
 import { listReports, updateReportStatus } from '../controllers/reportController';
 import { validate } from '../middleware/validate';
@@ -29,6 +33,13 @@ router.patch('/facilities/:id/status', moderateFacility);
 
 router.get('/activities', listAdminActivities);
 router.delete('/activities/:id', deleteAdminActivity);
+
+router.get('/reviews', listAdminReviews);
+router.delete('/reviews/:id', deleteAdminReview);
+
+router.get('/reservations', listAdminReservations);
+
+router.get('/audit-logs', listAuditLogs);
 
 router.get('/reports', listReports);
 router.patch(

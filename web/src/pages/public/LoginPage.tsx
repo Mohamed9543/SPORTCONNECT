@@ -2,12 +2,14 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { PasswordInput } from '../../components/PasswordInput';
 import { GoogleSignInButton } from '../../components/GoogleSignInButton';
 import { getApiErrorMessage } from '../../services/api';
 
 export function LoginPage() {
   const { login } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -31,16 +33,16 @@ export function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[var(--color-background)] px-4">
       <div className="card w-full max-w-md p-8">
-        <Link to="/" className="mb-6 flex items-center gap-2 text-lg font-bold">
+        <Link to="/" className="mb-6 flex items-center gap-2 text-lg font-bold text-[var(--color-text)]">
           <span>⚡</span> SportConnect
         </Link>
-        <h1 className="text-2xl font-bold text-slate-900">Welcome back</h1>
-        <p className="mt-1 text-sm text-[var(--color-text-secondary)]">Log in to keep playing.</p>
+        <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('auth.welcomeBack')}</h1>
+        <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{t('auth.loginSubtitle')}</p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label htmlFor="email" className="mb-1 block text-sm font-medium text-slate-700">
-              Email
+            <label htmlFor="email" className="mb-1 block text-sm font-medium text-[var(--color-text)]">
+              {t('auth.email')}
             </label>
             <input
               id="email"
@@ -52,21 +54,21 @@ export function LoginPage() {
             />
           </div>
           <PasswordInput
-            label="Password"
+            label={t('auth.password')}
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
           <div className="text-right">
             <Link to="/forgot-password" className="text-xs font-semibold text-[var(--color-primary)]">
-              Forgot password?
+              {t('auth.forgotPassword')}
             </Link>
           </div>
 
           {error && <p className="text-sm text-[var(--color-error)]">{error}</p>}
 
           <button type="submit" disabled={loading} className="btn-primary w-full">
-            {loading ? 'Logging in...' : 'Log in'}
+            {loading ? t('auth.loggingIn') : t('auth.login')}
           </button>
         </form>
 
@@ -78,13 +80,13 @@ export function LoginPage() {
         <GoogleSignInButton />
 
         <p className="mt-6 text-center text-sm text-[var(--color-text-secondary)]">
-          Don't have an account?{' '}
+          {t('auth.noAccount')}{' '}
           <Link to="/register" className="font-semibold text-[var(--color-primary)]">
-            Sign up
+            {t('auth.signUp')}
           </Link>
         </p>
 
-        <div className="mt-6 rounded-xl bg-slate-50 p-3 text-xs text-[var(--color-text-secondary)]">
+        <div className="mt-6 rounded-xl bg-black/5 p-3 text-xs text-[var(--color-text-secondary)] dark:bg-white/10">
           Demo: user@sportconnect.demo / DemoPassword123!
         </div>
       </div>

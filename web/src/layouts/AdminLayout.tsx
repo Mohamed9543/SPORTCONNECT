@@ -7,7 +7,10 @@ const NAV_ITEMS = [
   { to: '/admin/clubs', label: 'Clubs' },
   { to: '/admin/facilities', label: 'Facilities' },
   { to: '/admin/activities', label: 'Activities' },
+  { to: '/admin/reviews', label: 'Reviews' },
+  { to: '/admin/reservations', label: 'Reservations' },
   { to: '/admin/reports', label: 'Reports' },
+  { to: '/admin/audit-logs', label: 'Audit Logs' },
 ];
 
 export function AdminLayout() {
@@ -16,8 +19,8 @@ export function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-[var(--color-background)] md:flex">
-      <aside className="border-b border-[var(--color-border)] bg-white p-4 md:w-56 md:border-b-0 md:border-r md:p-6">
-        <button onClick={() => navigate('/app/discover')} className="mb-6 flex items-center gap-2 font-bold">
+      <aside className="border-b border-[var(--color-border)] bg-[var(--color-surface)] p-4 md:w-56 md:border-b-0 md:border-r md:p-6">
+        <button onClick={() => navigate('/app/discover')} className="mb-6 flex items-center gap-2 font-bold text-[var(--color-text)]">
           <span>⚡</span> SportConnect
         </button>
         <nav className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible">
@@ -28,7 +31,9 @@ export function AdminLayout() {
               end={item.end}
               className={({ isActive }) =>
                 `whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition ${
-                  isActive ? 'bg-[var(--color-primary)] text-white' : 'text-slate-600 hover:bg-slate-100'
+                  isActive
+                    ? 'bg-[var(--color-primary)] text-white'
+                    : 'text-[var(--color-text-secondary)] hover:bg-black/5 dark:hover:bg-white/5'
                 }`
               }
             >

@@ -39,14 +39,14 @@ export function ReportButton({ targetType, targetId }: Props) {
           <div className="card w-full max-w-sm p-6">
             {done ? (
               <>
-                <p className="font-semibold text-slate-800">Thanks — we've received your report.</p>
+                <p className="font-semibold text-[var(--color-text)]">Thanks — we've received your report.</p>
                 <button onClick={() => setOpen(false)} className="btn-secondary mt-4 w-full">
                   Close
                 </button>
               </>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-3">
-                <h2 className="font-bold text-slate-900">Report this {targetType.toLowerCase()}</h2>
+                <h2 className="font-bold text-[var(--color-text)]">Report this {targetType.toLowerCase()}</h2>
                 <select className="input" value={reason} onChange={(e) => setReason(e.target.value)}>
                   {REASONS.map((r) => (
                     <option key={r} value={r}>

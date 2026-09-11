@@ -71,7 +71,7 @@ export function MessagesPage() {
     setText('');
   }
 
-  if (conversations === null) return <div className="text-center text-slate-400">Loading...</div>;
+  if (conversations === null) return <div className="text-center text-[var(--color-text-secondary)]">Loading...</div>;
 
   if (conversations.length === 0) {
     return <EmptyState title="No conversations yet" description="Message an organizer from an activity page to get started." />;
@@ -89,13 +89,13 @@ export function MessagesPage() {
             <button
               key={c._id}
               onClick={() => setActiveId(c._id)}
-              className={`flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-slate-50 ${
-                activeId === c._id ? 'bg-slate-50' : ''
+              className={`flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-black/5 dark:hover:bg-white/5 ${
+                activeId === c._id ? 'bg-black/5 dark:bg-white/10' : ''
               }`}
             >
               {other?.avatar && <img src={other.avatar} alt="" className="h-9 w-9 rounded-full object-cover" />}
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-slate-800">
+                <p className="truncate text-sm font-semibold text-[var(--color-text)]">
                   {other?.firstName} {other?.lastName}
                 </p>
                 <p className="truncate text-xs text-[var(--color-text-secondary)]">{c.lastMessage}</p>
@@ -107,7 +107,7 @@ export function MessagesPage() {
 
       <div className="col-span-2 flex flex-col">
         <div className="border-b border-[var(--color-border)] px-4 py-3">
-          <p className="font-semibold text-slate-800">
+          <p className="font-semibold text-[var(--color-text)]">
             {otherParticipant?.firstName} {otherParticipant?.lastName}
           </p>
           {typingUser && <p className="text-xs text-[var(--color-primary)]">typing...</p>}
@@ -119,7 +119,7 @@ export function MessagesPage() {
               className={`max-w-[75%] rounded-2xl px-4 py-2 text-sm ${
                 m.sender === user?._id
                   ? 'ml-auto bg-[var(--color-primary)] text-white'
-                  : 'bg-slate-100 text-slate-800'
+                  : 'bg-black/5 dark:bg-white/10 text-[var(--color-text)]'
               }`}
             >
               {m.text}

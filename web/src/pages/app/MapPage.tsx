@@ -62,7 +62,7 @@ export function MapPage() {
             key={f.key}
             onClick={() => setCategory(f.key)}
             className={`whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold ${
-              category === f.key ? 'bg-[var(--color-primary)] text-white' : 'bg-slate-100 text-slate-600'
+              category === f.key ? 'bg-[var(--color-primary)] text-white' : 'bg-black/5 dark:bg-white/10 text-[var(--color-text-secondary)]'
             }`}
           >
             {f.label}
@@ -85,7 +85,7 @@ export function MapPage() {
                   <div className="w-48">
                     <img src={c.coverImage} alt={c.name} className="mb-2 h-20 w-full rounded object-cover" />
                     <p className="font-semibold">{c.name}</p>
-                    <p className="text-xs text-slate-500">{c.sports[0]}</p>
+                    <p className="text-xs text-[var(--color-text-secondary)]">{c.sports[0]}</p>
                     <RatingStars rating={c.rating} />
                     <Link to={`/app/clubs/${c._id}`} className="mt-2 block text-xs font-semibold text-green-700">
                       View details
@@ -106,7 +106,7 @@ export function MapPage() {
                   <div className="w-48">
                     <img src={f.photos[0]} alt={f.name} className="mb-2 h-20 w-full rounded object-cover" />
                     <p className="font-semibold">{f.name}</p>
-                    <p className="text-xs text-slate-500">{f.sport}</p>
+                    <p className="text-xs text-[var(--color-text-secondary)]">{f.sport}</p>
                     <RatingStars rating={f.rating} />
                     <Link to={`/app/facilities/${f._id}`} className="mt-2 block text-xs font-semibold text-green-700">
                       View details
@@ -126,10 +126,10 @@ export function MapPage() {
                 <Popup>
                   <div className="w-48">
                     <p className="font-semibold">{a.title}</p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-[var(--color-text-secondary)]">
                       {a.date} · {a.startTime}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-[var(--color-text-secondary)]">
                       {a.participants.length} / {a.maxParticipants} players
                     </p>
                     <Link to={`/app/activities/${a._id}`} className="mt-2 block text-xs font-semibold text-green-700">

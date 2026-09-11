@@ -51,20 +51,20 @@ export function CreateActivityModal({ onClose, onCreated }: Props) {
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center">
       <div className="card max-h-[90vh] w-full max-w-lg overflow-y-auto p-6">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-slate-900">Create activity</h2>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600" aria-label="Close">
+          <h2 className="text-lg font-bold text-[var(--color-text)]">Create activity</h2>
+          <button onClick={onClose} className="text-[var(--color-text-secondary)] hover:text-[var(--color-text-secondary)]" aria-label="Close">
             ✕
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Title</label>
+            <label className="mb-1 block text-sm font-medium text-[var(--color-text)]">Title</label>
             <input required className="input" value={form.title} onChange={(e) => update('title', e.target.value)} />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Sport</label>
+              <label className="mb-1 block text-sm font-medium text-[var(--color-text)]">Sport</label>
               <select className="input" value={form.sport} onChange={(e) => update('sport', e.target.value)}>
                 {SPORTS.map((s) => (
                   <option key={s} value={s}>
@@ -74,7 +74,7 @@ export function CreateActivityModal({ onClose, onCreated }: Props) {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Max participants</label>
+              <label className="mb-1 block text-sm font-medium text-[var(--color-text)]">Max participants</label>
               <input
                 type="number"
                 min={1}
@@ -86,7 +86,7 @@ export function CreateActivityModal({ onClose, onCreated }: Props) {
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Date</label>
+              <label className="mb-1 block text-sm font-medium text-[var(--color-text)]">Date</label>
               <input
                 type="date"
                 required
@@ -96,7 +96,7 @@ export function CreateActivityModal({ onClose, onCreated }: Props) {
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Start</label>
+              <label className="mb-1 block text-sm font-medium text-[var(--color-text)]">Start</label>
               <input
                 type="time"
                 required
@@ -106,7 +106,7 @@ export function CreateActivityModal({ onClose, onCreated }: Props) {
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">End</label>
+              <label className="mb-1 block text-sm font-medium text-[var(--color-text)]">End</label>
               <input
                 type="time"
                 required
@@ -117,11 +117,11 @@ export function CreateActivityModal({ onClose, onCreated }: Props) {
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Address</label>
+            <label className="mb-1 block text-sm font-medium text-[var(--color-text)]">Address</label>
             <input className="input" value={form.address} onChange={(e) => update('address', e.target.value)} />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Description</label>
+            <label className="mb-1 block text-sm font-medium text-[var(--color-text)]">Description</label>
             <textarea
               className="input"
               rows={3}

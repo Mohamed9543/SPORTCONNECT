@@ -30,20 +30,20 @@ export function ForgotPasswordPage() {
         <Link to="/" className="mb-6 flex items-center gap-2 text-lg font-bold">
           <span>⚡</span> SportConnect
         </Link>
-        <h1 className="text-2xl font-bold text-slate-900">Forgot your password?</h1>
+        <h1 className="text-2xl font-bold text-[var(--color-text)]">Forgot your password?</h1>
         <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
           Enter your email and we'll send you a reset link.
         </p>
 
         {sent ? (
-          <p className="mt-6 rounded-xl bg-slate-50 p-4 text-sm text-[var(--color-text-secondary)]">
+          <p className="mt-6 rounded-xl bg-black/5 dark:bg-white/10 p-4 text-sm text-[var(--color-text-secondary)]">
             If an account exists for <strong>{email}</strong>, a password reset email was sent. In this local/demo
             environment without SMTP configured, the reset link is printed to the server console instead.
           </p>
         ) : (
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
-              <label htmlFor="email" className="mb-1 block text-sm font-medium text-slate-700">
+              <label htmlFor="email" className="mb-1 block text-sm font-medium text-[var(--color-text)]">
                 Email
               </label>
               <input

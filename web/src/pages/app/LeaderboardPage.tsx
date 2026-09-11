@@ -15,11 +15,11 @@ export function LeaderboardPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-slate-900">Leaderboard</h1>
+      <h1 className="text-2xl font-bold text-[var(--color-text)]">Leaderboard</h1>
       <p className="mt-1 text-[var(--color-text-secondary)]">Top SportConnect players by points.</p>
 
       {entries === null ? (
-        <p className="mt-6 text-slate-400">Loading...</p>
+        <p className="mt-6 text-[var(--color-text-secondary)]">Loading...</p>
       ) : (
         <div className="card mt-6 divide-y divide-[var(--color-border)]">
           {entries.map((e, i) => (
@@ -27,9 +27,9 @@ export function LeaderboardPage() {
               key={e._id}
               className={`flex items-center gap-4 px-5 py-3 ${e._id === user?._id ? 'bg-[var(--color-primary-light)]/20' : ''}`}
             >
-              <span className="w-8 text-center text-lg font-bold text-slate-500">{MEDALS[i] || i + 1}</span>
+              <span className="w-8 text-center text-lg font-bold text-[var(--color-text-secondary)]">{MEDALS[i] || i + 1}</span>
               {e.avatar && <img src={e.avatar} alt="" className="h-9 w-9 rounded-full object-cover" />}
-              <span className="flex-1 font-medium text-slate-800">
+              <span className="flex-1 font-medium text-[var(--color-text)]">
                 {e.firstName} {e.lastName}
               </span>
               <span className="pill">🏅 {e.points} pts</span>

@@ -33,12 +33,12 @@ export function NotificationsPage() {
     load();
   }
 
-  if (notifications === null) return <div className="text-center text-slate-400">Loading...</div>;
+  if (notifications === null) return <div className="text-center text-[var(--color-text-secondary)]">Loading...</div>;
 
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-900">Notifications</h1>
+        <h1 className="text-2xl font-bold text-[var(--color-text)]">Notifications</h1>
         {notifications.some((n) => !n.read) && (
           <button onClick={markAllRead} className="text-sm font-semibold text-[var(--color-primary)]">
             Mark all as read
@@ -55,12 +55,12 @@ export function NotificationsPage() {
               key={n._id}
               onClick={() => !n.read && markRead(n._id)}
               className={`flex w-full items-start gap-3 rounded-xl p-4 text-left transition ${
-                n.read ? 'bg-white' : 'bg-[var(--color-primary-light)]/20'
+                n.read ? 'bg-[var(--color-surface)]' : 'bg-[var(--color-primary-light)]/20'
               }`}
             >
               <span className="text-xl">{ICONS[n.type] || '🔔'}</span>
               <div>
-                <p className="font-semibold text-slate-800">{n.title}</p>
+                <p className="font-semibold text-[var(--color-text)]">{n.title}</p>
                 <p className="text-sm text-[var(--color-text-secondary)]">{n.body}</p>
               </div>
             </button>
