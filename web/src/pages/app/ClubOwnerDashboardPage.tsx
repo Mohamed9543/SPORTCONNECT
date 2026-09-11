@@ -1,27 +1,29 @@
 import { useEffect, useState } from 'react';
 import { clubOwnerService } from '../../services/resourceService';
 import type { ClubOwnerDashboard } from '../../services/resourceService';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 export function ClubOwnerDashboardPage() {
+  const { t } = useLanguage();
   const [data, setData] = useState<ClubOwnerDashboard | null>(null);
 
   useEffect(() => {
     clubOwnerService.dashboard().then(setData);
   }, []);
 
-  if (!data) return <div className="text-center text-[var(--color-text-secondary)]">Loading...</div>;
+  if (!data) return <div className="text-center text-[var(--color-text-secondary)]">{t('common.loading')}</div>;
 
   const stats = [
-    { label: 'Clubs', value: data.totals.clubs, icon: '🏟️' },
-    { label: 'Facilities', value: data.totals.facilities, icon: '📍' },
-    { label: 'Reservations', value: data.totals.reservations, icon: '📅' },
-    { label: 'Revenue (DT)', value: data.totals.revenue, icon: '💰' },
-    { label: 'Avg rating', value: data.totals.averageRating || '—', icon: '⭐' },
+    { label: t('common.clubs'), value: data.totals.clubs, icon: '🏟️' },
+    { label: t('common.facilities'), value: data.totals.facilities, icon: '📍' },
+    { label: t('dashboard.reservations'), value: data.totals.reservations, icon: '📅' },
+    { label: t('dashboard.revenue'), value: data.totals.revenue, icon: '💰' },
+    { label: t('dashboard.avgRating'), value: data.totals.averageRating || '—', icon: '⭐' },
   ];
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold text-[var(--color-text)]">Club Owner Dashboard</h1>
+      <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('dashboard.title')}</h1>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
         {stats.map((s) => (
@@ -34,15 +36,15 @@ export function ClubOwnerDashboardPage() {
       </div>
 
       <section>
-        <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">My facilities</h2>
+        <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">{t('dashboard.myFacilities')}</h2>
         <div className="card overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-[var(--color-border)] text-xs uppercase text-[var(--color-text-secondary)]">
               <tr>
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Capacity</th>
-                <th className="px-4 py-3">Rating</th>
-                <th className="px-4 py-3">Reviews</th>
+                <th className="px-4 py-3">{t('common.name')}</th>
+                <th className="px-4 py-3">{t('dashboard.capacity')}</th>
+                <th className="px-4 py-3">{t('common.rating')}</th>
+                <th className="px-4 py-3">{t('common.reviews')}</th>
               </tr>
             </thead>
             <tbody>
@@ -57,7 +59,7 @@ export function ClubOwnerDashboardPage() {
               {data.facilities.length === 0 && (
                 <tr>
                   <td colSpan={4} className="px-4 py-6 text-center text-[var(--color-text-secondary)]">
-                    You don't own any facilities yet.
+                    {t('dashboard.noFacilitiesOwned')}
                   </td>
                 </tr>
               )}

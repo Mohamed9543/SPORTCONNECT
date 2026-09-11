@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { eventsService, favoritesService } from '../../services/resourceService';
 import type { EventItem, Favorite } from '../../types';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { ErrorState } from '../../components/ErrorState';
 import { ShareButton } from '../../components/ShareButton';
 import { SPORT_ICONS } from '../../theme/sports';
 
 export function EventDetailPage() {
   const { id = '' } = useParams();
+  const { t } = useLanguage();
   const [event, setEvent] = useState<EventItem | null>(null);
   const [favorites, setFavorites] = useState<Favorite[]>([]);
   const [error, setError] = useState(false);
@@ -21,7 +23,7 @@ export function EventDetailPage() {
   useEffect(load, [id]);
 
   if (error) return <ErrorState onRetry={load} />;
-  if (!event) return <div className="text-center text-[var(--color-text-secondary)]">Loading...</div>;
+  if (!event) return <div className="text-center text-[var(--color-text-secondary)]">{t('common.loading')}</div>;
 
   const favorite = favorites.find((f) => f.targetType === 'Event' && f.targetId === id);
 
@@ -34,7 +36,7 @@ export function EventDetailPage() {
   return (
     <div className="space-y-6">
       <Link to="/app/search" className="text-sm text-[var(--color-text-secondary)]">
-        ← Back
+        ← {t('common.back')}
       </Link>
 
       <div className="overflow-hidden rounded-2xl">
@@ -62,11 +64,11 @@ export function EventDetailPage() {
 
       <p className="text-sm text-[var(--color-text-secondary)]">
         👥 {event.participants.length}
-        {event.maxParticipants ? ` / ${event.maxParticipants}` : ''} participants
+        {event.maxParticipants ? ` / ${event.maxParticipants}` : ''} {t('event.participants')}
       </p>
 
       <section>
-        <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">About</h2>
+        <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">{t('common.about')}</h2>
         <p className="text-sm text-[var(--color-text-secondary)]">{event.description}</p>
       </section>
     </div>

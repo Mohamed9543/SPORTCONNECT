@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { favoritesService, clubsService, facilitiesService, activitiesService, eventsService } from '../../services/resourceService';
 import type { Favorite, Club, Facility, Activity, EventItem } from '../../types';
 import { ClubCard } from '../../components/ClubCard';
@@ -10,6 +11,7 @@ import { EventCard } from '../../components/EventCard';
 import { EmptyState } from '../../components/EmptyState';
 
 export function FavoritesPage() {
+  const { t } = useLanguage();
   const [favorites, setFavorites] = useState<Favorite[]>([]);
   const [clubs, setClubs] = useState<Club[]>([]);
   const [facilities, setFacilities] = useState<Facility[]>([]);
@@ -44,39 +46,38 @@ export function FavoritesPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold text-[var(--color-text)]">Favorites</h1>
+      <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('favorites.title')}</h1>
 
       {isEmpty && (
         <EmptyState
-          title="No favorites yet"
-          description="Save clubs, facilities, activities and events to find them here."
-          action={{ label: 'Explore nearby', onClick: () => {} }}
+          title={t('favorites.emptyTitle')}
+          description={t('favorites.emptyDescription')}
         />
       )}
 
       {clubs.length > 0 && (
-        <Section title="Clubs">
+        <Section title={t('common.clubs')}>
           {clubs.map((c) => (
             <ClubCard key={c._id} club={c} />
           ))}
         </Section>
       )}
       {facilities.length > 0 && (
-        <Section title="Facilities">
+        <Section title={t('common.facilities')}>
           {facilities.map((f) => (
             <FacilityCard key={f._id} facility={f} />
           ))}
         </Section>
       )}
       {activities.length > 0 && (
-        <Section title="Activities">
+        <Section title={t('nav.activities')}>
           {activities.map((a) => (
             <ActivityCard key={a._id} activity={a} />
           ))}
         </Section>
       )}
       {events.length > 0 && (
-        <Section title="Events">
+        <Section title={t('common.events')}>
           {events.map((e) => (
             <EventCard key={e._id} event={e} />
           ))}

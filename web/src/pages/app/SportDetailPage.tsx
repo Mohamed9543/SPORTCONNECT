@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { useLocation } from '../../contexts/LocationContext';
 import { clubsService, facilitiesService, activitiesService, eventsService } from '../../services/resourceService';
 import type { Club, Facility, Activity, EventItem } from '../../types';
@@ -15,6 +16,7 @@ import { SPORT_ICONS } from '../../theme/sports';
 export function SportDetailPage() {
   const { name = '' } = useParams();
   const sport = decodeURIComponent(name);
+  const { t } = useLanguage();
   const { coords } = useLocation();
 
   const [clubs, setClubs] = useState<Club[] | null>(null);
@@ -40,33 +42,33 @@ export function SportDetailPage() {
         <span className="text-3xl">{SPORT_ICONS[sport]}</span> {sport}
       </h1>
 
-      <Section title="Clubs">
+      <Section title={t('common.clubs')}>
         {clubs === null ? <CardSkeletonGrid count={3} /> : clubs.length === 0 ? (
-          <EmptyState title="No clubs found" description="Try another sport or location." />
+          <EmptyState title={t('common.noClubsFound')} description={t('common.tryAnotherSport')} />
         ) : (
           <Grid>{clubs.map((c) => <ClubCard key={c._id} club={c} />)}</Grid>
         )}
       </Section>
 
-      <Section title="Facilities">
+      <Section title={t('common.facilities')}>
         {facilities === null ? <CardSkeletonGrid count={3} /> : facilities.length === 0 ? (
-          <EmptyState title="No facilities found" description="Try another sport or location." />
+          <EmptyState title={t('common.noFacilitiesFound')} description={t('common.tryAnotherSport')} />
         ) : (
           <Grid>{facilities.map((f) => <FacilityCard key={f._id} facility={f} />)}</Grid>
         )}
       </Section>
 
-      <Section title="Activities">
+      <Section title={t('nav.activities')}>
         {activities === null ? <CardSkeletonGrid count={3} /> : activities.length === 0 ? (
-          <EmptyState title="No activities found" description="Try another sport or location." />
+          <EmptyState title={t('common.noActivitiesFound')} description={t('common.tryAnotherSport')} />
         ) : (
           <Grid>{activities.map((a) => <ActivityCard key={a._id} activity={a} />)}</Grid>
         )}
       </Section>
 
-      <Section title="Events">
+      <Section title={t('common.events')}>
         {events === null ? <CardSkeletonGrid count={3} /> : events.length === 0 ? (
-          <EmptyState title="No events found" description="Try another sport or location." />
+          <EmptyState title={t('common.noEventsFound')} description={t('common.tryAnotherSport')} />
         ) : (
           <Grid>{events.map((e) => <EventCard key={e._id} event={e} />)}</Grid>
         )}

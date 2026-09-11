@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, getApiErrorMessage } from '../../services/api';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 export function VerifyEmailPage() {
   const { token = '' } = useParams();
+  const { t } = useLanguage();
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
   const [error, setError] = useState('');
 
@@ -24,18 +26,18 @@ export function VerifyEmailPage() {
           <span>⚡</span> SportConnect
         </Link>
 
-        {status === 'loading' && <p className="text-[var(--color-text-secondary)]">Verifying your email...</p>}
+        {status === 'loading' && <p className="text-[var(--color-text-secondary)]">{t('verifyEmail.verifying')}</p>}
         {status === 'success' && (
           <>
-            <p className="text-lg font-semibold text-[var(--color-primary)]">Email verified!</p>
+            <p className="text-lg font-semibold text-[var(--color-primary)]">{t('verifyEmail.success')}</p>
             <Link to="/login" className="btn-primary mt-4 inline-flex">
-              Go to login
+              {t('verifyEmail.goToLogin')}
             </Link>
           </>
         )}
         {status === 'error' && (
           <>
-            <p className="text-lg font-semibold text-[var(--color-error)]">Verification failed</p>
+            <p className="text-lg font-semibold text-[var(--color-error)]">{t('verifyEmail.failed')}</p>
             <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{error}</p>
           </>
         )}

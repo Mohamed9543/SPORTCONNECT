@@ -1,16 +1,24 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { useLocation } from '../../contexts/LocationContext';
 import { api } from '../../services/api';
 import { SPORTS } from '../../theme/sports';
 
 const SKILL_LEVELS = ['Beginner', 'Intermediate', 'Advanced', 'Professional'];
+const SKILL_LEVEL_KEYS: Record<string, string> = {
+  Beginner: 'onboarding.beginner',
+  Intermediate: 'onboarding.intermediate',
+  Advanced: 'onboarding.advanced',
+  Professional: 'onboarding.professional',
+};
 
 export function OnboardingPage() {
   const { user, updateUser } = useAuth();
   const { requestLocation, permission } = useLocation();
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [step, setStep] = useState(0);
   const [sports, setSports] = useState<string[]>(user?.favoriteSports || []);
   const [level, setLevel] = useState(user?.skillLevel || 'Beginner');
@@ -54,8 +62,8 @@ export function OnboardingPage() {
 
         {current === 'sports' && (
           <>
-            <h1 className="text-xl font-bold text-[var(--color-text)]">What do you like to play?</h1>
-            <p className="mt-1 text-sm text-[var(--color-text-secondary)]">Pick a few — you can change this later.</p>
+            <h1 className="text-xl font-bold text-[var(--color-text)]">{t('onboarding.sportsQuestion')}</h1>
+            <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{t('onboarding.sportsHint')}</p>
             <div className="mt-5 flex flex-wrap gap-2">
               {SPORTS.map((s) => (
                 <button
@@ -74,7 +82,7 @@ export function OnboardingPage() {
 
         {current === 'level' && (
           <>
-            <h1 className="text-xl font-bold text-[var(--color-text)]">What's your level?</h1>
+            <h1 className="text-xl font-bold text-[var(--color-text)]">{t('onboarding.levelQuestion')}</h1>
             <div className="mt-5 space-y-2">
               {SKILL_LEVELS.map((l) => (
                 <button
@@ -84,7 +92,7 @@ export function OnboardingPage() {
                     level === l ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/10 text-[var(--color-text)]' : 'border-[var(--color-border)] text-[var(--color-text)]'
                   }`}
                 >
-                  {l}
+                  {t(SKILL_LEVEL_KEYS[l])}
                 </button>
               ))}
             </div>
@@ -93,10 +101,10 @@ export function OnboardingPage() {
 
         {current === 'city' && (
           <>
-            <h1 className="text-xl font-bold text-[var(--color-text)]">Which city are you in?</h1>
+            <h1 className="text-xl font-bold text-[var(--color-text)]">{t('onboarding.cityQuestion')}</h1>
             <input
               className="input mt-5"
-              placeholder="e.g. Tunis"
+              placeholder={t('onboarding.cityPlaceholder')}
               value={city}
               onChange={(e) => setCity(e.target.value)}
             />
@@ -105,21 +113,21 @@ export function OnboardingPage() {
 
         {current === 'location' && (
           <>
-            <h1 className="text-xl font-bold text-[var(--color-text)]">Enable your location</h1>
+            <h1 className="text-xl font-bold text-[var(--color-text)]">{t('onboarding.locationQuestion')}</h1>
             <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-              So we can show you clubs, facilities and activities near you.
+              {t('onboarding.locationHint')}
             </p>
             <button onClick={requestLocation} className="btn-primary mt-5 w-full">
-              {permission === 'granted' ? '✅ Location enabled' : 'Allow location access'}
+              {permission === 'granted' ? `✅ ${t('onboarding.locationEnabled')}` : t('onboarding.allowLocation')}
             </button>
           </>
         )}
 
         {current === 'finish' && (
           <>
-            <h1 className="text-xl font-bold text-[var(--color-text)]">You're all set! 🎉</h1>
+            <h1 className="text-xl font-bold text-[var(--color-text)]">{t('onboarding.finishTitle')} 🎉</h1>
             <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-              Let's find your first activity.
+              {t('onboarding.finishSubtitle')}
             </p>
           </>
         )}
@@ -128,15 +136,15 @@ export function OnboardingPage() {
           {step < STEPS.length - 1 ? (
             <>
               <button onClick={skip} className="btn-secondary flex-1">
-                Skip
+                {t('common.skip')}
               </button>
               <button onClick={() => setStep((s) => s + 1)} className="btn-primary flex-1">
-                Next
+                {t('common.next')}
               </button>
             </>
           ) : (
             <button onClick={finish} disabled={saving} className="btn-primary w-full">
-              {saving ? 'Saving...' : 'Discover activities'}
+              {saving ? t('common.saving') : t('onboarding.discoverActivities')}
             </button>
           )}
         </div>

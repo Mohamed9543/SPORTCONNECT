@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useLanguage } from '../../contexts/LanguageContext';
 import {
   facilitiesService,
   favoritesService,
@@ -25,6 +26,7 @@ function nextDays(count: number): string[] {
 export function FacilityDetailPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [facility, setFacility] = useState<Facility | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [favorites, setFavorites] = useState<Favorite[]>([]);
@@ -49,7 +51,7 @@ export function FacilityDetailPage() {
   }, [id, date]);
 
   if (error) return <ErrorState onRetry={load} />;
-  if (!facility) return <div className="text-center text-[var(--color-text-secondary)]">Loading...</div>;
+  if (!facility) return <div className="text-center text-[var(--color-text-secondary)]">{t('common.loading')}</div>;
 
   const favorite = favorites.find((f) => f.targetType === 'Facility' && f.targetId === id);
 
@@ -64,7 +66,7 @@ export function FacilityDetailPage() {
     setMessage('');
     try {
       await reservationsService.create(id, slotId);
-      setMessage('Booking confirmed! Check My Bookings.');
+      setMessage(t('facility.bookingConfirmed'));
       facilitiesService.slots(id, date).then(setSlots);
     } catch (err) {
       setMessage(getApiErrorMessage(err));
@@ -76,7 +78,7 @@ export function FacilityDetailPage() {
   return (
     <div className="space-y-6">
       <Link to="/app/search" className="text-sm text-[var(--color-text-secondary)]">
-        ← Back
+        ← {t('common.back')}
       </Link>
 
       <div className="overflow-hidden rounded-2xl">
@@ -91,29 +93,29 @@ export function FacilityDetailPage() {
           </div>
           <div className="mt-2 flex items-center gap-3 text-sm text-[var(--color-text-secondary)]">
             <RatingStars rating={facility.rating} size="md" />
-            <span>{facility.reviewCount} reviews</span>
+            <span>{facility.reviewCount} {t('common.reviewsCount')}</span>
             <span>·</span>
             <span>{facility.sport}</span>
           </div>
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">📍 {facility.address}</p>
-          <p className="mt-1 text-sm font-semibold text-[var(--color-primary)]">{facility.pricePerHour} DT/hour</p>
+          <p className="mt-1 text-sm font-semibold text-[var(--color-primary)]">{facility.pricePerHour} {t('facility.dtPerHour')}</p>
           <div className="mt-2 flex items-center gap-3">
             <ReportButton targetType="Facility" targetId={id} />
             <ShareButton title={facility.name} text={`Check out ${facility.name} on SportConnect`} />
           </div>
         </div>
         <button onClick={toggleFavorite} className="btn-secondary" aria-pressed={Boolean(favorite)}>
-          {favorite ? '❤️ Saved' : '🤍 Save'}
+          {favorite ? `❤️ ${t('common.saved')}` : `🤍 ${t('common.save')}`}
         </button>
       </div>
 
       <section>
-        <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">About</h2>
+        <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">{t('common.about')}</h2>
         <p className="text-sm text-[var(--color-text-secondary)]">{facility.description}</p>
       </section>
 
       <section>
-        <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">Amenities</h2>
+        <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">{t('common.amenities')}</h2>
         <div className="flex flex-wrap gap-2">
           {facility.amenities.map((a) => (
             <span key={a} className="pill">
@@ -125,7 +127,7 @@ export function FacilityDetailPage() {
 
       {facility.photos.length > 1 && (
         <section>
-          <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">Photos</h2>
+          <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">{t('common.photos')}</h2>
           <div className="grid grid-cols-3 gap-2">
             {facility.photos.map((p, i) => (
               <img key={i} src={p} alt="" className="h-28 w-full rounded-xl object-cover" />
@@ -135,7 +137,7 @@ export function FacilityDetailPage() {
       )}
 
       <section className="card p-5">
-        <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">Available slots</h2>
+        <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">{t('facility.availableSlots')}</h2>
         <div className="mb-4 flex gap-2 overflow-x-auto">
           {nextDays(7).map((d) => (
             <button
@@ -153,9 +155,9 @@ export function FacilityDetailPage() {
         {message && <p className="mb-3 text-sm font-medium text-[var(--color-primary)]">{message}</p>}
 
         {slots === null ? (
-          <p className="text-sm text-[var(--color-text-secondary)]">Loading slots...</p>
+          <p className="text-sm text-[var(--color-text-secondary)]">{t('facility.loadingSlots')}</p>
         ) : slots.length === 0 ? (
-          <p className="text-sm text-[var(--color-text-secondary)]">No slots configured for this day.</p>
+          <p className="text-sm text-[var(--color-text-secondary)]">{t('facility.noSlotsForDay')}</p>
         ) : (
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
             {slots.map((s) => (
@@ -177,9 +179,9 @@ export function FacilityDetailPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">Reviews</h2>
+        <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">{t('common.reviews')}</h2>
         {reviews.length === 0 ? (
-          <p className="text-sm text-[var(--color-text-secondary)]">No reviews yet.</p>
+          <p className="text-sm text-[var(--color-text-secondary)]">{t('common.noReviewsYet')}</p>
         ) : (
           <div className="space-y-3">
             {reviews.map((r) => (
@@ -198,7 +200,7 @@ export function FacilityDetailPage() {
       </section>
 
       <button onClick={() => navigate('/app/bookings')} className="btn-primary w-full sm:w-auto">
-        View my bookings
+        {t('facility.viewMyBookings')}
       </button>
     </div>
   );

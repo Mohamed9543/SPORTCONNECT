@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { groupsService } from '../../services/resourceService';
 import type { GroupItem, User } from '../../types';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { getApiErrorMessage } from '../../services/api';
 
 interface Member {
@@ -14,6 +15,7 @@ interface Member {
 export function GroupDetailPage() {
   const { id = '' } = useParams();
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [group, setGroup] = useState<GroupItem | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [error, setError] = useState('');
@@ -27,7 +29,7 @@ export function GroupDetailPage() {
 
   useEffect(load, [id]);
 
-  if (!group) return <div className="text-center text-[var(--color-text-secondary)]">Loading...</div>;
+  if (!group) return <div className="text-center text-[var(--color-text-secondary)]">{t('common.loading')}</div>;
 
   const isMember = members.some((m) => m.user?._id === user?._id);
 
@@ -45,7 +47,7 @@ export function GroupDetailPage() {
   return (
     <div className="space-y-6">
       <Link to="/app/groups" className="text-sm text-[var(--color-text-secondary)]">
-        ← Back
+        ← {t('common.back')}
       </Link>
 
       <div className="overflow-hidden rounded-2xl">
@@ -55,10 +57,10 @@ export function GroupDetailPage() {
       <div className="flex items-start justify-between">
         <div>
           <h1 className="text-2xl font-bold text-[var(--color-text)]">{group.name}</h1>
-          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">👥 {group.memberCount} members · {group.city}</p>
+          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">👥 {group.memberCount} {t('groups.membersCount')} · {group.city}</p>
         </div>
         <button onClick={handleToggleMembership} className={isMember ? 'btn-secondary' : 'btn-primary'}>
-          {isMember ? 'Leave group' : 'Join group'}
+          {isMember ? t('groups.leave') : t('groups.join')}
         </button>
       </div>
 
@@ -67,7 +69,7 @@ export function GroupDetailPage() {
       <p className="text-sm text-[var(--color-text-secondary)]">{group.description}</p>
 
       <section>
-        <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">Members</h2>
+        <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">{t('groups.membersHeading')}</h2>
         <div className="flex flex-wrap gap-3">
           {members.map((m) => (
             <div key={m._id} className="flex items-center gap-2 rounded-xl bg-[var(--color-surface)] px-3 py-2 shadow-sm">

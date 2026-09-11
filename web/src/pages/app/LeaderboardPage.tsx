@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { gamificationService } from '../../services/resourceService';
 import type { LeaderboardEntry } from '../../services/resourceService';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 
 export function LeaderboardPage() {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [entries, setEntries] = useState<LeaderboardEntry[] | null>(null);
 
   useEffect(() => {
@@ -15,11 +17,11 @@ export function LeaderboardPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-[var(--color-text)]">Leaderboard</h1>
-      <p className="mt-1 text-[var(--color-text-secondary)]">Top SportConnect players by points.</p>
+      <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('leaderboard.title')}</h1>
+      <p className="mt-1 text-[var(--color-text-secondary)]">{t('leaderboard.subtitle')}</p>
 
       {entries === null ? (
-        <p className="mt-6 text-[var(--color-text-secondary)]">Loading...</p>
+        <p className="mt-6 text-[var(--color-text-secondary)]">{t('common.loading')}</p>
       ) : (
         <div className="card mt-6 divide-y divide-[var(--color-border)]">
           {entries.map((e, i) => (
@@ -32,7 +34,7 @@ export function LeaderboardPage() {
               <span className="flex-1 font-medium text-[var(--color-text)]">
                 {e.firstName} {e.lastName}
               </span>
-              <span className="pill">🏅 {e.points} pts</span>
+              <span className="pill">🏅 {e.points} {t('leaderboard.pts')}</span>
             </div>
           ))}
         </div>

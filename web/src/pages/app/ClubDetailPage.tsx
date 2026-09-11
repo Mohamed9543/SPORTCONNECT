@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { clubsService, facilitiesService, favoritesService, reviewsService } from '../../services/resourceService';
 import type { Club, Facility, Review, Favorite } from '../../types';
 import { RatingStars } from '../../components/RatingStars';
@@ -11,6 +12,7 @@ import { VerifiedBadge } from '../../components/VerifiedBadge';
 
 export function ClubDetailPage() {
   const { id = '' } = useParams();
+  const { t } = useLanguage();
   const [club, setClub] = useState<Club | null>(null);
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
@@ -28,7 +30,7 @@ export function ClubDetailPage() {
   useEffect(load, [id]);
 
   if (error) return <ErrorState onRetry={load} />;
-  if (!club) return <div className="text-center text-[var(--color-text-secondary)]">Loading...</div>;
+  if (!club) return <div className="text-center text-[var(--color-text-secondary)]">{t('common.loading')}</div>;
 
   const favorite = favorites.find((f) => f.targetType === 'Club' && f.targetId === id);
 
@@ -44,7 +46,7 @@ export function ClubDetailPage() {
   return (
     <div className="space-y-6">
       <Link to="/app/search" className="text-sm text-[var(--color-text-secondary)]">
-        ← Back
+        ← {t('common.back')}
       </Link>
 
       <div className="overflow-hidden rounded-2xl">
@@ -59,7 +61,7 @@ export function ClubDetailPage() {
           </div>
           <div className="mt-2 flex items-center gap-3 text-sm text-[var(--color-text-secondary)]">
             <RatingStars rating={club.rating} size="md" />
-            <span>{club.reviewCount} reviews</span>
+            <span>{club.reviewCount} {t('common.reviewsCount')}</span>
             <span>·</span>
             <span>{club.sports.join(', ')}</span>
           </div>
@@ -70,17 +72,17 @@ export function ClubDetailPage() {
           </div>
         </div>
         <button onClick={toggleFavorite} className="btn-secondary" aria-pressed={Boolean(favorite)}>
-          {favorite ? '❤️ Saved' : '🤍 Save'}
+          {favorite ? `❤️ ${t('common.saved')}` : `🤍 ${t('common.save')}`}
         </button>
       </div>
 
       <section>
-        <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">About</h2>
+        <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">{t('common.about')}</h2>
         <p className="text-sm text-[var(--color-text-secondary)]">{club.description}</p>
       </section>
 
       <section>
-        <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">Amenities</h2>
+        <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">{t('common.amenities')}</h2>
         <div className="flex flex-wrap gap-2">
           {club.amenities.map((a) => (
             <span key={a} className="pill">
@@ -92,7 +94,7 @@ export function ClubDetailPage() {
 
       {club.photos.length > 0 && (
         <section>
-          <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">Photos</h2>
+          <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">{t('common.photos')}</h2>
           <div className="grid grid-cols-3 gap-2">
             {club.photos.map((p, i) => (
               <img key={i} src={p} alt="" className="h-28 w-full rounded-xl object-cover" />
@@ -103,7 +105,7 @@ export function ClubDetailPage() {
 
       {facilities.length > 0 && (
         <section>
-          <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">Facilities</h2>
+          <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">{t('common.facilities')}</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {facilities.map((f) => (
               <FacilityCard key={f._id} facility={f} />
@@ -113,9 +115,9 @@ export function ClubDetailPage() {
       )}
 
       <section>
-        <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">Reviews</h2>
+        <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">{t('common.reviews')}</h2>
         {reviews.length === 0 ? (
-          <p className="text-sm text-[var(--color-text-secondary)]">No reviews yet.</p>
+          <p className="text-sm text-[var(--color-text-secondary)]">{t('common.noReviewsYet')}</p>
         ) : (
           <div className="space-y-3">
             {reviews.map((r) => (

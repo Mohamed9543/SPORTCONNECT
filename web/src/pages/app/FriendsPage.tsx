@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { friendsService } from '../../services/resourceService';
 import type { FriendUser, FriendRequestItem, FriendSuggestion } from '../../services/resourceService';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { EmptyState } from '../../components/EmptyState';
 import { getApiErrorMessage } from '../../services/api';
 
 export function FriendsPage() {
+  const { t } = useLanguage();
   const [friends, setFriends] = useState<FriendUser[] | null>(null);
   const [incoming, setIncoming] = useState<FriendRequestItem[] | null>(null);
   const [suggestions, setSuggestions] = useState<FriendSuggestion[] | null>(null);
@@ -25,7 +27,7 @@ export function FriendsPage() {
     try {
       await friendsService.send(target);
       setUserId('');
-      setMessage('Friend request sent!');
+      setMessage(t('friends.requestSent'));
       friendsService.suggestions().then(setSuggestions);
     } catch (err) {
       setMessage(getApiErrorMessage(err));
@@ -39,28 +41,28 @@ export function FriendsPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold text-[var(--color-text)]">Friends</h1>
+      <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('friends.title')}</h1>
 
       <section className="card p-5">
-        <h2 className="mb-2 font-bold text-[var(--color-text)]">Add a friend</h2>
+        <h2 className="mb-2 font-bold text-[var(--color-text)]">{t('friends.addFriendHeading')}</h2>
         <p className="mb-3 text-xs text-[var(--color-text-secondary)]">
-          Paste a user's ID to send them a friend request (find it via the admin users list or their profile).
+          {t('friends.addFriendHint')}
         </p>
         <div className="flex gap-2">
-          <input className="input" placeholder="User ID" value={userId} onChange={(e) => setUserId(e.target.value)} />
+          <input className="input" placeholder={t('friends.userIdPlaceholder')} value={userId} onChange={(e) => setUserId(e.target.value)} />
           <button onClick={() => sendRequest()} className="btn-primary whitespace-nowrap">
-            Send request
+            {t('friends.sendRequest')}
           </button>
         </div>
         {message && <p className="mt-2 text-sm text-[var(--color-text-secondary)]">{message}</p>}
       </section>
 
       <section>
-        <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">People you may know</h2>
+        <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">{t('friends.suggestionsHeading')}</h2>
         {suggestions === null ? (
-          <p className="text-[var(--color-text-secondary)]">Loading...</p>
+          <p className="text-[var(--color-text-secondary)]">{t('common.loading')}</p>
         ) : suggestions.length === 0 ? (
-          <EmptyState title="No suggestions right now" description="Add your favorite sports and city to your profile to get better matches." />
+          <EmptyState title={t('friends.noSuggestions')} description={t('friends.noSuggestionsDesc')} />
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {suggestions.map((s) => (
@@ -81,7 +83,7 @@ export function FriendsPage() {
                   </p>
                 </div>
                 <button onClick={() => sendRequest(s._id)} className="btn-secondary w-full text-xs">
-                  Add friend
+                  {t('friends.add')}
                 </button>
               </div>
             ))}
@@ -90,11 +92,11 @@ export function FriendsPage() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">Incoming requests</h2>
+        <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">{t('friends.incomingRequests')}</h2>
         {incoming === null ? (
-          <p className="text-[var(--color-text-secondary)]">Loading...</p>
+          <p className="text-[var(--color-text-secondary)]">{t('common.loading')}</p>
         ) : incoming.length === 0 ? (
-          <EmptyState title="No pending requests" />
+          <EmptyState title={t('friends.noPendingRequests')} />
         ) : (
           <div className="space-y-2">
             {incoming.map((r) => (
@@ -107,10 +109,10 @@ export function FriendsPage() {
                 </div>
                 <div className="flex gap-2">
                   <button onClick={() => respond(r._id, true)} className="btn-primary">
-                    Accept
+                    {t('common.accept')}
                   </button>
                   <button onClick={() => respond(r._id, false)} className="btn-secondary">
-                    Decline
+                    {t('common.decline')}
                   </button>
                 </div>
               </div>
@@ -120,11 +122,11 @@ export function FriendsPage() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">My friends</h2>
+        <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">{t('friends.myFriends')}</h2>
         {friends === null ? (
-          <p className="text-[var(--color-text-secondary)]">Loading...</p>
+          <p className="text-[var(--color-text-secondary)]">{t('common.loading')}</p>
         ) : friends.length === 0 ? (
-          <EmptyState title="No friends yet" description="Send a friend request to get started." />
+          <EmptyState title={t('friends.noFriendsYet')} description={t('friends.noFriendsDesc')} />
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {friends.map((f) => (

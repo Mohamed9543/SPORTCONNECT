@@ -3,11 +3,13 @@ import type { FormEvent } from 'react';
 import { messagesService } from '../../services/resourceService';
 import type { Conversation, Message } from '../../services/resourceService';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { EmptyState } from '../../components/EmptyState';
 import { getSocket } from '../../services/socket';
 
 export function MessagesPage() {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [conversations, setConversations] = useState<Conversation[] | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -71,10 +73,10 @@ export function MessagesPage() {
     setText('');
   }
 
-  if (conversations === null) return <div className="text-center text-[var(--color-text-secondary)]">Loading...</div>;
+  if (conversations === null) return <div className="text-center text-[var(--color-text-secondary)]">{t('common.loading')}</div>;
 
   if (conversations.length === 0) {
-    return <EmptyState title="No conversations yet" description="Message an organizer from an activity page to get started." />;
+    return <EmptyState title={t('messages.emptyTitle')} description={t('messages.emptyDescription')} />;
   }
 
   const active = conversations.find((c) => c._id === activeId);
@@ -110,7 +112,7 @@ export function MessagesPage() {
           <p className="font-semibold text-[var(--color-text)]">
             {otherParticipant?.firstName} {otherParticipant?.lastName}
           </p>
-          {typingUser && <p className="text-xs text-[var(--color-primary)]">typing...</p>}
+          {typingUser && <p className="text-xs text-[var(--color-primary)]">{t('messages.typing')}</p>}
         </div>
         <div className="flex-1 space-y-2 overflow-y-auto p-4">
           {messages.map((m) => (
@@ -129,7 +131,7 @@ export function MessagesPage() {
         <form onSubmit={handleSend} className="flex gap-2 border-t border-[var(--color-border)] p-3">
           <input
             className="input"
-            placeholder="Type a message..."
+            placeholder={t('messages.placeholder')}
             value={text}
             onChange={(e) => {
               setText(e.target.value);
@@ -137,7 +139,7 @@ export function MessagesPage() {
             }}
           />
           <button type="submit" className="btn-primary">
-            Send
+            {t('common.send')}
           </button>
         </form>
       </div>

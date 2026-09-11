@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import { divIcon } from 'leaflet';
 import { Link } from 'react-router-dom';
 import 'leaflet/dist/leaflet.css';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { useLocation } from '../../contexts/LocationContext';
 import { clubsService, facilitiesService, activitiesService } from '../../services/resourceService';
 import type { Club, Facility, Activity } from '../../types';
@@ -30,6 +31,7 @@ function RecenterButton({ lat, lng }: { lat: number; lng: number }) {
 }
 
 export function MapPage() {
+  const { t } = useLanguage();
   const { coords } = useLocation();
   const [category, setCategory] = useState<Category>('all');
   const [clubs, setClubs] = useState<Club[]>([]);
@@ -48,10 +50,10 @@ export function MapPage() {
   const activityIcon = useMemo(() => makeIcon(CATEGORY_ICONS.activity), []);
 
   const filters: Array<{ key: Category; label: string }> = [
-    { key: 'all', label: 'All' },
-    { key: 'clubs', label: 'Clubs' },
-    { key: 'facilities', label: 'Facilities' },
-    { key: 'activities', label: 'Activities' },
+    { key: 'all', label: t('common.all') },
+    { key: 'clubs', label: t('common.clubs') },
+    { key: 'facilities', label: t('common.facilities') },
+    { key: 'activities', label: t('nav.activities') },
   ];
 
   return (
@@ -88,7 +90,7 @@ export function MapPage() {
                     <p className="text-xs text-[var(--color-text-secondary)]">{c.sports[0]}</p>
                     <RatingStars rating={c.rating} />
                     <Link to={`/app/clubs/${c._id}`} className="mt-2 block text-xs font-semibold text-green-700">
-                      View details
+                      {t('common.viewDetails')}
                     </Link>
                   </div>
                 </Popup>
@@ -109,7 +111,7 @@ export function MapPage() {
                     <p className="text-xs text-[var(--color-text-secondary)]">{f.sport}</p>
                     <RatingStars rating={f.rating} />
                     <Link to={`/app/facilities/${f._id}`} className="mt-2 block text-xs font-semibold text-green-700">
-                      View details
+                      {t('common.viewDetails')}
                     </Link>
                   </div>
                 </Popup>
@@ -133,7 +135,7 @@ export function MapPage() {
                       {a.participants.length} / {a.maxParticipants} players
                     </p>
                     <Link to={`/app/activities/${a._id}`} className="mt-2 block text-xs font-semibold text-green-700">
-                      View details
+                      {t('common.viewDetails')}
                     </Link>
                   </div>
                 </Popup>

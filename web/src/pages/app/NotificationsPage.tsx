@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { notificationsService } from '../../services/resourceService';
 import type { NotificationItem } from '../../types';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { EmptyState } from '../../components/EmptyState';
 
 const ICONS: Record<string, string> = {
@@ -15,6 +16,7 @@ const ICONS: Record<string, string> = {
 };
 
 export function NotificationsPage() {
+  const { t } = useLanguage();
   const [notifications, setNotifications] = useState<NotificationItem[] | null>(null);
 
   function load() {
@@ -33,21 +35,21 @@ export function NotificationsPage() {
     load();
   }
 
-  if (notifications === null) return <div className="text-center text-[var(--color-text-secondary)]">Loading...</div>;
+  if (notifications === null) return <div className="text-center text-[var(--color-text-secondary)]">{t('common.loading')}</div>;
 
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-[var(--color-text)]">Notifications</h1>
+        <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('notifications.title')}</h1>
         {notifications.some((n) => !n.read) && (
           <button onClick={markAllRead} className="text-sm font-semibold text-[var(--color-primary)]">
-            Mark all as read
+            {t('notifications.markAllRead')}
           </button>
         )}
       </div>
 
       {notifications.length === 0 ? (
-        <EmptyState title="No notifications yet" />
+        <EmptyState title={t('notifications.emptyTitle')} />
       ) : (
         <div className="space-y-2">
           {notifications.map((n) => (

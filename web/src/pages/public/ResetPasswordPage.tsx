@@ -4,10 +4,12 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { resetPassword } from '../../services/authService';
 import { PasswordInput } from '../../components/PasswordInput';
 import { getApiErrorMessage } from '../../services/api';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 export function ResetPasswordPage() {
   const { token = '' } = useParams();
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
@@ -18,7 +20,7 @@ export function ResetPasswordPage() {
     e.preventDefault();
     setError('');
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      setError(t('resetPassword.passwordMismatch'));
       return;
     }
     setLoading(true);
@@ -39,23 +41,23 @@ export function ResetPasswordPage() {
         <Link to="/" className="mb-6 flex items-center gap-2 text-lg font-bold">
           <span>⚡</span> SportConnect
         </Link>
-        <h1 className="text-2xl font-bold text-[var(--color-text)]">Reset your password</h1>
+        <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('resetPassword.title')}</h1>
 
         {done ? (
           <p className="mt-6 text-sm font-medium text-[var(--color-primary)]">
-            Password reset! Redirecting you to login...
+            {t('resetPassword.successMessage')}
           </p>
         ) : (
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <PasswordInput
-              label="New password"
+              label={t('resetPassword.newPassword')}
               required
               minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
             <PasswordInput
-              label="Confirm new password"
+              label={t('resetPassword.confirmNewPassword')}
               required
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
@@ -64,7 +66,7 @@ export function ResetPasswordPage() {
             {error && <p className="text-sm text-[var(--color-error)]">{error}</p>}
 
             <button type="submit" disabled={loading} className="btn-primary w-full">
-              {loading ? 'Resetting...' : 'Reset password'}
+              {loading ? t('resetPassword.resetting') : t('resetPassword.submit')}
             </button>
           </form>
         )}

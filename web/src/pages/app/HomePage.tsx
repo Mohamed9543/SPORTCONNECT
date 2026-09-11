@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { useLocation } from '../../contexts/LocationContext';
 import { clubsService, facilitiesService, activitiesService, recommendationsService } from '../../services/resourceService';
 import type { Club, Facility, Activity } from '../../types';
@@ -13,6 +14,7 @@ import { getCached, setCached } from '../../utils/offlineCache';
 
 export function HomePage() {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const { coords } = useLocation();
   const [clubs, setClubs] = useState<Club[] | null>(null);
   const [facilities, setFacilities] = useState<Facility[] | null>(null);
@@ -51,7 +53,7 @@ export function HomePage() {
   }, [coords]);
 
   const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const greeting = hour < 12 ? t('home.greetingMorning') : hour < 18 ? t('home.greetingAfternoon') : t('home.greetingEvening');
 
   return (
     <div className="space-y-8">
@@ -59,17 +61,17 @@ export function HomePage() {
         <h1 className="text-2xl font-bold text-[var(--color-text)]">
           {greeting}, {user?.firstName} 👋
         </h1>
-        <p className="mt-1 text-[var(--color-text-secondary)]">Ready to play?</p>
+        <p className="mt-1 text-[var(--color-text-secondary)]">{t('home.readyToPlay')}</p>
         <Link
           to="/app/search"
           className="input mt-4 flex max-w-xl items-center gap-2 text-[var(--color-text-secondary)]"
         >
-          🔎 Search sports, clubs, activities...
+          🔎 {t('home.searchPlaceholder')}
         </Link>
       </section>
 
       <section>
-        <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">Popular sports</h2>
+        <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">{t('landing.popularSports')}</h2>
         <div className="flex gap-3 overflow-x-auto pb-2">
           {Object.entries(SPORT_ICONS).map(([name, icon]) => (
             <Link
@@ -86,13 +88,13 @@ export function HomePage() {
 
       {recommendations && recommendations.length > 0 && (
         <section>
-          <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">Recommended for you</h2>
+          <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">{t('home.recommendedForYou')}</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {recommendations.slice(0, 3).map((r) => (
               <div key={r.activity._id} className="relative">
                 <ActivityCard activity={r.activity} />
                 <span className="absolute right-3 top-3 rounded-full bg-slate-900/80 px-2 py-1 text-xs font-semibold text-white">
-                  {r.matchPercent}% match
+                  {r.matchPercent}% {t('home.match')}
                 </span>
               </div>
             ))}
@@ -102,9 +104,9 @@ export function HomePage() {
 
       <section>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-[var(--color-text)]">Near you</h2>
+          <h2 className="text-lg font-bold text-[var(--color-text)]">{t('home.nearYou')}</h2>
           <Link to="/app/map" className="text-sm font-semibold text-[var(--color-primary)]">
-            View map
+            {t('home.viewMap')}
           </Link>
         </div>
         {clubs === null ? <CardSkeletonGrid count={4} /> : (
@@ -118,7 +120,7 @@ export function HomePage() {
 
       <section>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-[var(--color-text)]">Nearby facilities</h2>
+          <h2 className="text-lg font-bold text-[var(--color-text)]">{t('home.nearbyFacilities')}</h2>
         </div>
         {facilities === null ? <CardSkeletonGrid count={4} /> : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -131,9 +133,9 @@ export function HomePage() {
 
       <section>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-[var(--color-text)]">Upcoming activities</h2>
+          <h2 className="text-lg font-bold text-[var(--color-text)]">{t('home.upcomingActivities')}</h2>
           <Link to="/app/activities" className="text-sm font-semibold text-[var(--color-primary)]">
-            See all
+            {t('common.seeAll')}
           </Link>
         </div>
         {activities === null ? <CardSkeletonGrid count={4} /> : (

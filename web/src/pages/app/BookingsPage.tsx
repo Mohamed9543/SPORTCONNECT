@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { reservationsService, reviewsService, calendarService } from '../../services/resourceService';
 import type { Reservation, Facility } from '../../types';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { EmptyState } from '../../components/EmptyState';
 import { getApiErrorMessage } from '../../services/api';
 
@@ -9,6 +10,7 @@ function isPast(reservation: Reservation): boolean {
 }
 
 export function BookingsPage() {
+  const { t } = useLanguage();
   const [reservations, setReservations] = useState<Reservation[] | null>(null);
   const [reviewFor, setReviewFor] = useState<string | null>(null);
   const [rating, setRating] = useState(5);
@@ -21,7 +23,7 @@ export function BookingsPage() {
 
   useEffect(load, []);
 
-  if (reservations === null) return <div className="text-center text-[var(--color-text-secondary)]">Loading...</div>;
+  if (reservations === null) return <div className="text-center text-[var(--color-text-secondary)]">{t('common.loading')}</div>;
 
   const upcoming = reservations.filter((r) => !isPast(r) && r.status !== 'CANCELLED');
   const past = reservations.filter((r) => isPast(r) || r.status === 'CANCELLED');
@@ -40,7 +42,7 @@ export function BookingsPage() {
       await reviewsService.create({ targetType: 'Facility', targetId: facilityId, reservation: reservationId, rating, comment });
       setReviewFor(null);
       setComment('');
-      setMessage('Thanks for your review!');
+      setMessage(t('bookings.reviewThanks'));
     } catch (err) {
       setMessage(getApiErrorMessage(err));
     }
@@ -48,13 +50,13 @@ export function BookingsPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold text-[var(--color-text)]">My Bookings</h1>
+      <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('bookings.title')}</h1>
       {message && <p className="text-sm font-medium text-[var(--color-primary)]">{message}</p>}
 
       <section>
-        <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">Upcoming</h2>
+        <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">{t('common.upcoming')}</h2>
         {upcoming.length === 0 ? (
-          <EmptyState title="No upcoming bookings" description="Book a facility to see it here." />
+          <EmptyState title={t('bookings.noUpcoming')} description={t('bookings.noUpcomingDesc')} />
         ) : (
           <div className="space-y-3">
             {upcoming.map((r) => {
@@ -62,7 +64,7 @@ export function BookingsPage() {
               return (
                 <div key={r._id} className="card flex items-center justify-between gap-4 p-4">
                   <div>
-                    <p className="font-semibold text-[var(--color-text)]">{facility?.name || 'Facility'}</p>
+                    <p className="font-semibold text-[var(--color-text)]">{facility?.name || t('common.facility')}</p>
                     <p className="text-sm text-[var(--color-text-secondary)]">
                       {r.date} · {r.startTime} - {r.endTime}
                     </p>
@@ -73,12 +75,12 @@ export function BookingsPage() {
                     <button
                       onClick={() => calendarService.downloadIcs('reservation', r._id)}
                       className="btn-secondary"
-                      title="Add to calendar"
+                      title={t('common.addToCalendar')}
                     >
                       📅
                     </button>
                     <button onClick={() => cancelReservation(r._id)} className="btn-secondary">
-                      Cancel
+                      {t('common.cancel')}
                     </button>
                   </div>
                 </div>
@@ -89,9 +91,9 @@ export function BookingsPage() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">Past</h2>
+        <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">{t('common.past')}</h2>
         {past.length === 0 ? (
-          <EmptyState title="No past bookings" />
+          <EmptyState title={t('bookings.noPast')} />
         ) : (
           <div className="space-y-3">
             {past.map((r) => {
@@ -100,7 +102,7 @@ export function BookingsPage() {
                 <div key={r._id} className="card space-y-3 p-4">
                   <div className="flex items-center justify-between gap-4">
                     <div>
-                      <p className="font-semibold text-[var(--color-text)]">{facility?.name || 'Facility'}</p>
+                      <p className="font-semibold text-[var(--color-text)]">{facility?.name || t('common.facility')}</p>
                       <p className="text-sm text-[var(--color-text-secondary)]">
                         {r.date} · {r.startTime} - {r.endTime}
                       </p>
@@ -111,7 +113,7 @@ export function BookingsPage() {
                         onClick={() => setReviewFor(reviewFor === r._id ? null : r._id)}
                         className="btn-secondary"
                       >
-                        Leave a review
+                        {t('bookings.leaveReview')}
                       </button>
                     )}
                   </div>
@@ -133,12 +135,12 @@ export function BookingsPage() {
                       <textarea
                         className="input"
                         rows={2}
-                        placeholder="How was it?"
+                        placeholder={t('bookings.reviewPlaceholder')}
                         value={comment}
                         onChange={(e) => setComment(e.target.value)}
                       />
                       <button onClick={() => submitReview(r._id, facility._id)} className="btn-primary">
-                        Submit review
+                        {t('bookings.submitReview')}
                       </button>
                     </div>
                   )}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { useLocation } from '../../contexts/LocationContext';
 import { clubsService, facilitiesService, activitiesService, eventsService } from '../../services/resourceService';
 import type { Club, Facility, Activity, EventItem } from '../../types';
@@ -29,6 +30,7 @@ function pushRecentSearch(term: string) {
 }
 
 export function SearchPage() {
+  const { t } = useLanguage();
   const { coords } = useLocation();
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState(params.get('q') || '');
@@ -71,10 +73,10 @@ export function SearchPage() {
   }
 
   const tabs: Array<{ key: Tab; label: string; data: unknown[] | null }> = [
-    { key: 'clubs', label: 'Clubs', data: clubs },
-    { key: 'facilities', label: 'Facilities', data: facilities },
-    { key: 'activities', label: 'Activities', data: activities },
-    { key: 'events', label: 'Events', data: events },
+    { key: 'clubs', label: t('common.clubs'), data: clubs },
+    { key: 'facilities', label: t('common.facilities'), data: facilities },
+    { key: 'activities', label: t('nav.activities'), data: activities },
+    { key: 'events', label: t('common.events'), data: events },
   ];
 
   return (
@@ -82,13 +84,13 @@ export function SearchPage() {
       <div>
         <input
           className="input"
-          placeholder="Search clubs, fields, activities..."
+          placeholder={t('search.placeholder')}
           value={query}
           onChange={(e) => handleSubmitSearch(e.target.value)}
         />
         {!query && recent.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-2">
-            <span className="text-xs text-[var(--color-text-secondary)]">Recent:</span>
+            <span className="text-xs text-[var(--color-text-secondary)]">{t('search.recent')}</span>
             {recent.map((r) => (
               <button key={r} onClick={() => handleSubmitSearch(r)} className="pill">
                 {r}
@@ -100,7 +102,7 @@ export function SearchPage() {
 
       <div className="card flex flex-wrap items-center gap-3 p-4">
         <select className="input w-auto" value={sport} onChange={(e) => setSport(e.target.value)}>
-          <option value="">All sports</option>
+          <option value="">{t('search.allSports')}</option>
           {SPORTS.map((s) => (
             <option key={s} value={s}>
               {s}
@@ -110,7 +112,7 @@ export function SearchPage() {
         <select className="input w-auto" value={distance} onChange={(e) => setDistance(Number(e.target.value))}>
           {DISTANCES.map((d) => (
             <option key={d} value={d}>
-              Within {d} km
+              {t('search.within')} {d} km
             </option>
           ))}
         </select>
@@ -122,7 +124,7 @@ export function SearchPage() {
               handleSubmitSearch('');
             }}
           >
-            Clear filters
+            {t('search.clearFilters')}
           </button>
         )}
       </div>
@@ -144,7 +146,7 @@ export function SearchPage() {
       </div>
 
       {tab === 'clubs' && (clubs === null ? <CardSkeletonGrid /> : clubs.length === 0 ? (
-        <EmptyState title="No clubs found" description="Try another sport or location." action={{ label: 'Clear filters', onClick: () => { setSport(''); handleSubmitSearch(''); } }} />
+        <EmptyState title={t('common.noClubsFound')} description={t('common.tryAnotherSport')} action={{ label: t('search.clearFilters'), onClick: () => { setSport(''); handleSubmitSearch(''); } }} />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {clubs.map((c) => <ClubCard key={c._id} club={c} />)}
@@ -152,7 +154,7 @@ export function SearchPage() {
       ))}
 
       {tab === 'facilities' && (facilities === null ? <CardSkeletonGrid /> : facilities.length === 0 ? (
-        <EmptyState title="No facilities found" description="Try another sport or location." />
+        <EmptyState title={t('common.noFacilitiesFound')} description={t('common.tryAnotherSport')} />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {facilities.map((f) => <FacilityCard key={f._id} facility={f} />)}
@@ -160,7 +162,7 @@ export function SearchPage() {
       ))}
 
       {tab === 'activities' && (activities === null ? <CardSkeletonGrid /> : activities.length === 0 ? (
-        <EmptyState title="No activities found" description="Try another sport or location." />
+        <EmptyState title={t('common.noActivitiesFound')} description={t('common.tryAnotherSport')} />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {activities.map((a) => <ActivityCard key={a._id} activity={a} />)}
@@ -168,7 +170,7 @@ export function SearchPage() {
       ))}
 
       {tab === 'events' && (events === null ? <CardSkeletonGrid /> : events.length === 0 ? (
-        <EmptyState title="No events found" description="Try another sport or location." />
+        <EmptyState title={t('common.noEventsFound')} description={t('common.tryAnotherSport')} />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {events.map((e) => <EventCard key={e._id} event={e} />)}
