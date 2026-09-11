@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import type { Facility } from '../types';
 import { RatingStars } from './RatingStars';
 import { DistanceBadge } from './DistanceBadge';
+import { VerifiedBadge } from './VerifiedBadge';
 import { useLocation } from '../contexts/LocationContext';
 import { SPORT_ICONS } from '../theme/sports';
 
@@ -18,6 +19,11 @@ export function FacilityCard({ facility }: { facility: Facility }) {
         <span className="absolute left-3 top-3 pill bg-[var(--color-surface)]/90">
           {SPORT_ICONS[facility.sport]} {facility.sport}
         </span>
+        {facility.verified && (
+          <span className="absolute right-3 top-3">
+            <VerifiedBadge />
+          </span>
+        )}
       </div>
       <div className="space-y-1.5 p-4">
         <h3 className="font-semibold text-[var(--color-text)]">{facility.name}</h3>

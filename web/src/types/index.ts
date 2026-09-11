@@ -38,6 +38,7 @@ export interface Club {
   amenities: string[];
   priceRange: 'FREE' | '$' | '$$' | '$$$';
   status: string;
+  verified: boolean;
 }
 
 export interface Facility {
@@ -57,6 +58,7 @@ export interface Facility {
   openingHours: Record<string, { open: string; close: string } | null>;
   club?: string;
   status: string;
+  verified: boolean;
 }
 
 export interface Slot {
@@ -108,6 +110,7 @@ export interface Reservation {
   price: number;
   status: 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'COMPLETED';
   paymentStatus: string;
+  bookingCode: string;
 }
 
 export interface EventItem {

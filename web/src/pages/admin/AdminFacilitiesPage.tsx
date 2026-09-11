@@ -18,6 +18,11 @@ export function AdminFacilitiesPage() {
     load();
   }
 
+  async function toggleVerified(id: string, verified: boolean) {
+    await adminService.setFacilityVerified(id, verified);
+    load();
+  }
+
   return (
     <div>
       <h1 className="text-2xl font-bold text-[var(--color-text)]">Facilities</h1>
@@ -31,6 +36,7 @@ export function AdminFacilitiesPage() {
               <th className="px-4 py-3">Price/h</th>
               <th className="px-4 py-3">Status</th>
               <th className="px-4 py-3">Change status</th>
+              <th className="px-4 py-3">Verified</th>
             </tr>
           </thead>
           <tbody>
@@ -54,6 +60,14 @@ export function AdminFacilitiesPage() {
                       </option>
                     ))}
                   </select>
+                </td>
+                <td className="px-4 py-3">
+                  <button
+                    onClick={() => toggleVerified(f._id, !f.verified)}
+                    className={`pill ${f.verified ? 'bg-[var(--color-primary)] text-white' : ''}`}
+                  >
+                    {f.verified ? '✓ Verified' : 'Mark verified'}
+                  </button>
                 </td>
               </tr>
             ))}

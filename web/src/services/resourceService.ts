@@ -178,6 +178,42 @@ export const adminService = {
     (await api.get<ApiListResponse<Reservation>>('/admin/reservations', { params })).data,
   auditLogs: async (params: { page?: number }) =>
     (await api.get<ApiListResponse<AuditLogItem>>('/admin/audit-logs', { params })).data,
+  analytics: async () => (await api.get<ApiResponse<AdminAnalytics>>('/admin/analytics')).data.data,
+  setClubVerified: async (id: string, verified: boolean) =>
+    (await api.patch<ApiResponse<Club>>(`/admin/clubs/${id}/verified`, { verified })).data.data,
+  setFacilityVerified: async (id: string, verified: boolean) =>
+    (await api.patch<ApiResponse<Facility>>(`/admin/facilities/${id}/verified`, { verified })).data.data,
+  events: async (params: { page?: number }) =>
+    (await api.get<ApiListResponse<EventItem>>('/admin/events', { params })).data,
+  deleteEvent: async (id: string) => api.delete(`/admin/events/${id}`),
+  groups: async (params: { page?: number }) =>
+    (await api.get<ApiListResponse<GroupItem>>('/admin/groups', { params })).data,
+  deleteGroup: async (id: string) => api.delete(`/admin/groups/${id}`),
+  featureFlags: async () => (await api.get<ApiListResponse<FeatureFlagItem>>('/admin/feature-flags')).data.data,
+  setFeatureFlag: async (key: string, enabled: boolean) =>
+    (await api.patch<ApiResponse<FeatureFlagItem>>(`/admin/feature-flags/${key}`, { enabled })).data.data,
+};
+
+export interface AdminAnalytics {
+  dau: number;
+  mau: number;
+  newUsersThisWeek: number;
+  totalUsers: number;
+  totalReservations: number;
+  totalActivities: number;
+  activeThisWeek: number;
+  retentionRate: number;
+  cancellationRate: number;
+}
+
+export interface FeatureFlagItem {
+  key: string;
+  enabled: boolean;
+  description?: string;
+}
+
+export const featureFlagsService = {
+  public: async () => (await api.get<ApiResponse<Record<string, boolean>>>('/feature-flags')).data.data,
 };
 
 export interface AuditLogItem {
@@ -204,6 +240,16 @@ export interface FriendRequestItem {
   status: 'PENDING' | 'ACCEPTED' | 'DECLINED';
 }
 
+export interface FriendSuggestion {
+  _id: string;
+  firstName: string;
+  lastName: string;
+  avatar?: string;
+  city?: string;
+  favoriteSports: string[];
+  skillLevel: string;
+}
+
 export const friendsService = {
   list: async () => (await api.get<ApiListResponse<FriendUser>>('/friends')).data.data,
   incoming: async () => (await api.get<ApiListResponse<FriendRequestItem>>('/friends/requests')).data.data,
@@ -211,6 +257,7 @@ export const friendsService = {
   respond: async (id: string, accept: boolean) =>
     (await api.patch<ApiResponse<FriendRequestItem>>(`/friends/requests/${id}`, { accept })).data.data,
   remove: async (id: string) => api.delete(`/friends/${id}`),
+  suggestions: async () => (await api.get<ApiListResponse<FriendSuggestion>>('/friends/suggestions')).data.data,
 };
 
 export interface BadgeItem {

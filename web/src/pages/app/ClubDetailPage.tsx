@@ -6,6 +6,8 @@ import { RatingStars } from '../../components/RatingStars';
 import { FacilityCard } from '../../components/FacilityCard';
 import { ErrorState } from '../../components/ErrorState';
 import { ReportButton } from '../../components/ReportButton';
+import { ShareButton } from '../../components/ShareButton';
+import { VerifiedBadge } from '../../components/VerifiedBadge';
 
 export function ClubDetailPage() {
   const { id = '' } = useParams();
@@ -51,7 +53,10 @@ export function ClubDetailPage() {
 
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--color-text)]">{club.name}</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold text-[var(--color-text)]">{club.name}</h1>
+            {club.verified && <VerifiedBadge size="md" />}
+          </div>
           <div className="mt-2 flex items-center gap-3 text-sm text-[var(--color-text-secondary)]">
             <RatingStars rating={club.rating} size="md" />
             <span>{club.reviewCount} reviews</span>
@@ -59,8 +64,9 @@ export function ClubDetailPage() {
             <span>{club.sports.join(', ')}</span>
           </div>
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">📍 {club.address}</p>
-          <div className="mt-2">
+          <div className="mt-2 flex items-center gap-3">
             <ReportButton targetType="Club" targetId={id} />
+            <ShareButton title={club.name} text={`Check out ${club.name} on SportConnect`} />
           </div>
         </div>
         <button onClick={toggleFavorite} className="btn-secondary" aria-pressed={Boolean(favorite)}>

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import type { Club } from '../types';
 import { RatingStars } from './RatingStars';
 import { DistanceBadge } from './DistanceBadge';
+import { VerifiedBadge } from './VerifiedBadge';
 import { useLocation } from '../contexts/LocationContext';
 
 export function ClubCard({ club }: { club: Club }) {
@@ -15,6 +16,11 @@ export function ClubCard({ club }: { club: Club }) {
           className="h-full w-full object-cover transition group-hover:scale-105"
         />
         <span className="absolute left-3 top-3 pill bg-[var(--color-surface)]/90">{club.sports[0]}</span>
+        {club.verified && (
+          <span className="absolute right-3 top-3">
+            <VerifiedBadge />
+          </span>
+        )}
       </div>
       <div className="space-y-1.5 p-4">
         <h3 className="font-semibold text-[var(--color-text)]">{club.name}</h3>

@@ -10,6 +10,8 @@ import type { Facility, Slot, Review, Favorite } from '../../types';
 import { RatingStars } from '../../components/RatingStars';
 import { ErrorState } from '../../components/ErrorState';
 import { ReportButton } from '../../components/ReportButton';
+import { ShareButton } from '../../components/ShareButton';
+import { VerifiedBadge } from '../../components/VerifiedBadge';
 import { getApiErrorMessage } from '../../services/api';
 
 function nextDays(count: number): string[] {
@@ -83,7 +85,10 @@ export function FacilityDetailPage() {
 
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--color-text)]">{facility.name}</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold text-[var(--color-text)]">{facility.name}</h1>
+            {facility.verified && <VerifiedBadge size="md" />}
+          </div>
           <div className="mt-2 flex items-center gap-3 text-sm text-[var(--color-text-secondary)]">
             <RatingStars rating={facility.rating} size="md" />
             <span>{facility.reviewCount} reviews</span>
@@ -92,8 +97,9 @@ export function FacilityDetailPage() {
           </div>
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">📍 {facility.address}</p>
           <p className="mt-1 text-sm font-semibold text-[var(--color-primary)]">{facility.pricePerHour} DT/hour</p>
-          <div className="mt-2">
+          <div className="mt-2 flex items-center gap-3">
             <ReportButton targetType="Facility" targetId={id} />
+            <ShareButton title={facility.name} text={`Check out ${facility.name} on SportConnect`} />
           </div>
         </div>
         <button onClick={toggleFavorite} className="btn-secondary" aria-pressed={Boolean(favorite)}>

@@ -47,6 +47,10 @@ import { AdminReportsPage } from './pages/admin/AdminReportsPage';
 import { AdminReviewsPage } from './pages/admin/AdminReviewsPage';
 import { AdminReservationsPage } from './pages/admin/AdminReservationsPage';
 import { AdminAuditLogsPage } from './pages/admin/AdminAuditLogsPage';
+import { AdminAnalyticsPage } from './pages/admin/AdminAnalyticsPage';
+import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
+import { AdminEventsPage } from './pages/admin/AdminEventsPage';
+import { AdminGroupsPage } from './pages/admin/AdminGroupsPage';
 
 export default function App() {
   return (
@@ -127,7 +131,11 @@ export default function App() {
                     <Route path="activities" element={<AdminActivitiesPage />} />
                     <Route path="reviews" element={<AdminReviewsPage />} />
                     <Route path="reservations" element={<AdminReservationsPage />} />
+                    <Route path="events" element={<AdminEventsPage />} />
+                    <Route path="groups" element={<AdminGroupsPage />} />
                     <Route path="reports" element={<AdminReportsPage />} />
+                    <Route path="analytics" element={<AdminAnalyticsPage />} />
+                    <Route path="settings" element={<AdminSettingsPage />} />
                     <Route path="audit-logs" element={<AdminAuditLogsPage />} />
                   </Route>
 

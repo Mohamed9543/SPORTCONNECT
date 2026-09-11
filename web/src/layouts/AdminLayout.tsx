@@ -3,14 +3,18 @@ import { useAuth } from '../contexts/AuthContext';
 
 const NAV_ITEMS = [
   { to: '/admin', label: 'Dashboard', end: true },
+  { to: '/admin/analytics', label: 'Analytics' },
   { to: '/admin/users', label: 'Users' },
   { to: '/admin/clubs', label: 'Clubs' },
   { to: '/admin/facilities', label: 'Facilities' },
   { to: '/admin/activities', label: 'Activities' },
+  { to: '/admin/events', label: 'Events' },
+  { to: '/admin/groups', label: 'Groups' },
   { to: '/admin/reviews', label: 'Reviews' },
   { to: '/admin/reservations', label: 'Reservations' },
   { to: '/admin/reports', label: 'Reports' },
   { to: '/admin/audit-logs', label: 'Audit Logs' },
+  { to: '/admin/settings', label: 'Settings' },
 ];
 
 export function AdminLayout() {

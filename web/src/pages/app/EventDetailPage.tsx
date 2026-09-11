@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { eventsService, favoritesService } from '../../services/resourceService';
 import type { EventItem, Favorite } from '../../types';
 import { ErrorState } from '../../components/ErrorState';
+import { ShareButton } from '../../components/ShareButton';
 import { SPORT_ICONS } from '../../theme/sports';
 
 export function EventDetailPage() {
@@ -50,6 +51,9 @@ export function EventDetailPage() {
             📅 {event.date} · 🕐 {event.startTime}
           </p>
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">📍 {event.address}</p>
+          <div className="mt-2">
+            <ShareButton title={event.title} text={`Join ${event.title} on SportConnect`} />
+          </div>
         </div>
         <button onClick={toggleFavorite} className="btn-secondary" aria-pressed={Boolean(favorite)}>
           {favorite ? '❤️' : '🤍'}

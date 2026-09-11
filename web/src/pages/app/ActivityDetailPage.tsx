@@ -5,6 +5,7 @@ import type { Activity, Favorite, Review } from '../../types';
 import { useAuth } from '../../contexts/AuthContext';
 import { ErrorState } from '../../components/ErrorState';
 import { ReportButton } from '../../components/ReportButton';
+import { ShareButton } from '../../components/ShareButton';
 import { getApiErrorMessage } from '../../services/api';
 import { calendarService } from '../../services/resourceService';
 import { SPORT_ICONS } from '../../theme/sports';
@@ -92,6 +93,7 @@ export function ActivityDetailPage() {
               📅 Add to calendar
             </button>
             <ReportButton targetType="Activity" targetId={activity._id} />
+            <ShareButton title={activity.title} text={`Join ${activity.title} on SportConnect`} />
           </div>
         </div>
         <button onClick={toggleFavorite} className="btn-secondary" aria-pressed={Boolean(favorite)}>

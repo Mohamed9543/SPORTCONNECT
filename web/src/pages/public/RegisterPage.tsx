@@ -92,6 +92,7 @@ export function RegisterPage() {
             label={t('auth.password')}
             required
             minLength={8}
+            showStrength
             value={form.password}
             onChange={(e) => update('password', e.target.value)}
           />

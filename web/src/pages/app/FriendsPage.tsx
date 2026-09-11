@@ -1,28 +1,32 @@
 import { useEffect, useState } from 'react';
 import { friendsService } from '../../services/resourceService';
-import type { FriendUser, FriendRequestItem } from '../../services/resourceService';
+import type { FriendUser, FriendRequestItem, FriendSuggestion } from '../../services/resourceService';
 import { EmptyState } from '../../components/EmptyState';
 import { getApiErrorMessage } from '../../services/api';
 
 export function FriendsPage() {
   const [friends, setFriends] = useState<FriendUser[] | null>(null);
   const [incoming, setIncoming] = useState<FriendRequestItem[] | null>(null);
+  const [suggestions, setSuggestions] = useState<FriendSuggestion[] | null>(null);
   const [userId, setUserId] = useState('');
   const [message, setMessage] = useState('');
 
   function load() {
     friendsService.list().then(setFriends);
     friendsService.incoming().then(setIncoming);
+    friendsService.suggestions().then(setSuggestions);
   }
 
   useEffect(load, []);
 
-  async function sendRequest() {
+  async function sendRequest(id?: string) {
     setMessage('');
+    const target = (id ?? userId).trim();
     try {
-      await friendsService.send(userId.trim());
+      await friendsService.send(target);
       setUserId('');
       setMessage('Friend request sent!');
+      friendsService.suggestions().then(setSuggestions);
     } catch (err) {
       setMessage(getApiErrorMessage(err));
     }
@@ -44,11 +48,45 @@ export function FriendsPage() {
         </p>
         <div className="flex gap-2">
           <input className="input" placeholder="User ID" value={userId} onChange={(e) => setUserId(e.target.value)} />
-          <button onClick={sendRequest} className="btn-primary whitespace-nowrap">
+          <button onClick={() => sendRequest()} className="btn-primary whitespace-nowrap">
             Send request
           </button>
         </div>
         {message && <p className="mt-2 text-sm text-[var(--color-text-secondary)]">{message}</p>}
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">People you may know</h2>
+        {suggestions === null ? (
+          <p className="text-[var(--color-text-secondary)]">Loading...</p>
+        ) : suggestions.length === 0 ? (
+          <EmptyState title="No suggestions right now" description="Add your favorite sports and city to your profile to get better matches." />
+        ) : (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {suggestions.map((s) => (
+              <div key={s._id} className="card flex flex-col items-center gap-2 p-4 text-center">
+                {s.avatar ? (
+                  <img src={s.avatar} alt="" className="h-12 w-12 rounded-full object-cover" />
+                ) : (
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-primary)]/10 text-lg font-bold text-[var(--color-primary)]">
+                    {s.firstName[0]}
+                  </div>
+                )}
+                <div>
+                  <p className="font-medium text-[var(--color-text)]">
+                    {s.firstName} {s.lastName}
+                  </p>
+                  <p className="text-xs text-[var(--color-text-secondary)]">
+                    {[s.city, s.favoriteSports[0]].filter(Boolean).join(' · ')}
+                  </p>
+                </div>
+                <button onClick={() => sendRequest(s._id)} className="btn-secondary w-full text-xs">
+                  Add friend
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       <section>

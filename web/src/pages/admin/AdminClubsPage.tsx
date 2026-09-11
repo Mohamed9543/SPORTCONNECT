@@ -18,6 +18,11 @@ export function AdminClubsPage() {
     load();
   }
 
+  async function toggleVerified(id: string, verified: boolean) {
+    await adminService.setClubVerified(id, verified);
+    load();
+  }
+
   return (
     <div>
       <h1 className="text-2xl font-bold text-[var(--color-text)]">Clubs</h1>
@@ -31,6 +36,7 @@ export function AdminClubsPage() {
               <th className="px-4 py-3">Rating</th>
               <th className="px-4 py-3">Status</th>
               <th className="px-4 py-3">Change status</th>
+              <th className="px-4 py-3">Verified</th>
             </tr>
           </thead>
           <tbody>
@@ -54,6 +60,14 @@ export function AdminClubsPage() {
                       </option>
                     ))}
                   </select>
+                </td>
+                <td className="px-4 py-3">
+                  <button
+                    onClick={() => toggleVerified(c._id, !c.verified)}
+                    className={`pill ${c.verified ? 'bg-[var(--color-primary)] text-white' : ''}`}
+                  >
+                    {c.verified ? '✓ Verified' : 'Mark verified'}
+                  </button>
                 </td>
               </tr>
             ))}
