@@ -6,10 +6,14 @@ import { activitiesService } from '../../services/resourceService';
 import type { Activity } from '../../types';
 import { ActivityCard } from '../../components/ActivityCard';
 import { EmptyState } from '../../components/EmptyState';
-import { colors, spacing } from '../../constants/theme';
+import { spacing } from '../../constants/theme';
+import type { ThemeColors } from '../../constants/theme';
+import { useTheme } from '../../contexts/ThemeContext';
 
 export default function ActivitiesScreen() {
   const { coords } = useLocation();
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
   const [activities, setActivities] = useState<Activity[]>([]);
 
   useEffect(() => {
@@ -29,7 +33,8 @@ export default function ActivitiesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.background },
-  list: { padding: spacing.lg },
-});
+const getStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    flex: { flex: 1, backgroundColor: colors.background },
+    list: { padding: spacing.lg },
+  });

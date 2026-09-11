@@ -5,11 +5,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { messagesService } from '../../services/resourceService';
 import type { Message } from '../../services/resourceService';
 import { useAuth } from '../../contexts/AuthContext';
-import { colors, spacing, radius } from '../../constants/theme';
+import { spacing, radius } from '../../constants/theme';
+import type { ThemeColors } from '../../constants/theme';
+import { useTheme } from '../../contexts/ThemeContext';
 
 export default function ConversationScreen() {
   const { conversationId } = useLocalSearchParams<{ conversationId: string }>();
   const { user } = useAuth();
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState('');
 
@@ -43,7 +47,13 @@ export default function ConversationScreen() {
           )}
         />
         <View style={styles.inputRow}>
-          <TextInput style={styles.input} value={text} onChangeText={setText} placeholder="Type a message..." />
+          <TextInput
+            style={styles.input}
+            value={text}
+            onChangeText={setText}
+            placeholder="Type a message..."
+            placeholderTextColor={colors.textSecondary}
+          />
           <Pressable style={styles.sendButton} onPress={send}>
             <Text style={styles.sendText}>Send</Text>
           </Pressable>
@@ -53,16 +63,17 @@ export default function ConversationScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.background },
-  list: { padding: spacing.lg, gap: 8 },
-  bubble: { maxWidth: '75%', padding: spacing.sm, borderRadius: radius.lg, marginBottom: 4 },
-  bubbleMine: { alignSelf: 'flex-end', backgroundColor: colors.primary },
-  bubbleTheirs: { alignSelf: 'flex-start', backgroundColor: '#f1f5f9' },
-  bubbleTextMine: { color: '#fff' },
-  bubbleTextTheirs: { color: colors.text },
-  inputRow: { flexDirection: 'row', gap: spacing.sm, padding: spacing.md, borderTopWidth: 1, borderTopColor: colors.border },
-  input: { flex: 1, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: spacing.md, backgroundColor: colors.surface },
-  sendButton: { backgroundColor: colors.primary, paddingHorizontal: spacing.lg, justifyContent: 'center', borderRadius: radius.md },
-  sendText: { color: '#fff', fontWeight: '700' },
-});
+const getStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    flex: { flex: 1, backgroundColor: colors.background },
+    list: { padding: spacing.lg, gap: 8 },
+    bubble: { maxWidth: '75%', padding: spacing.sm, borderRadius: radius.lg, marginBottom: 4 },
+    bubbleMine: { alignSelf: 'flex-end', backgroundColor: colors.primary },
+    bubbleTheirs: { alignSelf: 'flex-start', backgroundColor: colors.surface },
+    bubbleTextMine: { color: '#fff' },
+    bubbleTextTheirs: { color: colors.text },
+    inputRow: { flexDirection: 'row', gap: spacing.sm, padding: spacing.md, borderTopWidth: 1, borderTopColor: colors.border },
+    input: { flex: 1, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: spacing.md, backgroundColor: colors.surface, color: colors.text },
+    sendButton: { backgroundColor: colors.primary, paddingHorizontal: spacing.lg, justifyContent: 'center', borderRadius: radius.md },
+    sendText: { color: '#fff', fontWeight: '700' },
+  });

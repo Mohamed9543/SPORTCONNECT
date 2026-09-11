@@ -1,4 +1,4 @@
-export const colors = {
+export const LIGHT_COLORS = {
   primary: '#16a34a',
   primaryDark: '#15803d',
   primaryLight: '#86efac',
@@ -11,6 +11,26 @@ export const colors = {
   warning: '#f59e0b',
   error: '#dc2626',
 };
+
+export const DARK_COLORS = {
+  primary: '#22c55e',
+  primaryDark: '#16a34a',
+  primaryLight: '#4ade80',
+  background: '#0f172a',
+  surface: '#1e293b',
+  text: '#f1f5f9',
+  textSecondary: '#94a3b8',
+  border: '#334155',
+  success: '#22c55e',
+  warning: '#fbbf24',
+  error: '#f87171',
+};
+
+export type ThemeColors = typeof LIGHT_COLORS;
+
+// Backwards-compatible default export (light palette). Prefer `useTheme().colors`
+// inside components so styling reacts to the active color scheme.
+export const colors = LIGHT_COLORS;
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
 

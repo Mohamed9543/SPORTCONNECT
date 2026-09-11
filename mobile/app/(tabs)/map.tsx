@@ -4,7 +4,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocation } from '../../contexts/LocationContext';
 import { clubsService, facilitiesService } from '../../services/resourceService';
 import type { Club, Facility } from '../../types';
-import { colors, spacing } from '../../constants/theme';
+import { spacing } from '../../constants/theme';
+import type { ThemeColors } from '../../constants/theme';
+import { useTheme } from '../../contexts/ThemeContext';
 
 // react-native-maps has no web target; the native map only renders on iOS/Android.
 let MapView: any = null;
@@ -18,6 +20,8 @@ if (Platform.OS !== 'web') {
 
 export default function MapScreen() {
   const { coords } = useLocation();
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
   const [clubs, setClubs] = useState<Club[]>([]);
   const [facilities, setFacilities] = useState<Facility[]>([]);
 
@@ -67,9 +71,10 @@ export default function MapScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.background },
-  map: { flex: 1 },
-  webFallback: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
-  webFallbackText: { textAlign: 'center', color: colors.textSecondary },
-});
+const getStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    flex: { flex: 1, backgroundColor: colors.background },
+    map: { flex: 1 },
+    webFallback: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
+    webFallbackText: { textAlign: 'center', color: colors.textSecondary },
+  });

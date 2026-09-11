@@ -8,12 +8,16 @@ import { clubsService, facilitiesService, activitiesService, recommendationsServ
 import type { Club, Facility, Activity } from '../../types';
 import { ClubCard } from '../../components/ClubCard';
 import { FacilityCard } from '../../components/FacilityCard';
-import { colors, spacing, SPORT_ICONS } from '../../constants/theme';
+import { spacing, SPORT_ICONS } from '../../constants/theme';
+import type { ThemeColors } from '../../constants/theme';
+import { useTheme } from '../../contexts/ThemeContext';
 
 export default function HomeScreen() {
   const { user } = useAuth();
   const { coords } = useLocation();
   const router = useRouter();
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
   const [clubs, setClubs] = useState<Club[]>([]);
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [recommendations, setRecommendations] = useState<Array<{ activity: Activity; matchPercent: number }>>([]);
@@ -92,41 +96,42 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.background },
-  container: { padding: spacing.lg, paddingBottom: spacing.xxl },
-  greeting: { fontSize: 22, fontWeight: '800', color: colors.text },
-  subtitle: { fontSize: 14, color: colors.textSecondary, marginTop: 2 },
-  search: {
-    marginTop: spacing.lg,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    padding: spacing.md,
-  },
-  searchText: { color: colors.textSecondary },
-  sectionTitle: { fontSize: 17, fontWeight: '700', color: colors.text, marginTop: spacing.xl, marginBottom: spacing.sm },
-  sportChip: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 78,
-    height: 78,
-    borderRadius: 12,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginRight: spacing.sm,
-  },
-  sportLabel: { fontSize: 11, marginTop: 4, color: colors.text, textAlign: 'center' },
-  recommendationCard: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    padding: spacing.md,
-    marginBottom: spacing.sm,
-  },
-  recTitle: { fontWeight: '600', color: colors.text },
-  recMatch: { fontSize: 12, color: colors.primary, marginTop: 2, fontWeight: '600' },
-});
+const getStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    flex: { flex: 1, backgroundColor: colors.background },
+    container: { padding: spacing.lg, paddingBottom: spacing.xxl },
+    greeting: { fontSize: 22, fontWeight: '800', color: colors.text },
+    subtitle: { fontSize: 14, color: colors.textSecondary, marginTop: 2 },
+    search: {
+      marginTop: spacing.lg,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 12,
+      padding: spacing.md,
+    },
+    searchText: { color: colors.textSecondary },
+    sectionTitle: { fontSize: 17, fontWeight: '700', color: colors.text, marginTop: spacing.xl, marginBottom: spacing.sm },
+    sportChip: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      width: 78,
+      height: 78,
+      borderRadius: 12,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      marginRight: spacing.sm,
+    },
+    sportLabel: { fontSize: 11, marginTop: 4, color: colors.text, textAlign: 'center' },
+    recommendationCard: {
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 12,
+      padding: spacing.md,
+      marginBottom: spacing.sm,
+    },
+    recTitle: { fontWeight: '600', color: colors.text },
+    recMatch: { fontSize: 12, color: colors.primary, marginTop: 2, fontWeight: '600' },
+  });

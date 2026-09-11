@@ -4,9 +4,12 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../contexts/AuthContext';
 import { LocationProvider } from '../contexts/LocationContext';
+import { ThemeProvider, useTheme } from '../contexts/ThemeContext';
+import { LanguageProvider } from '../contexts/LanguageContext';
 
 function RootNavigation() {
   const { user, loading } = useAuth();
+  const { isDark } = useTheme();
   const segments = useSegments();
   const router = useRouter();
 
@@ -22,10 +25,13 @@ function RootNavigation() {
   }, [user, loading, segments]);
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="(auth)" />
-      <Stack.Screen name="(tabs)" />
-    </Stack>
+    <>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(tabs)" />
+      </Stack>
+    </>
   );
 }
 
@@ -34,8 +40,11 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <AuthProvider>
         <LocationProvider>
-          <StatusBar style="dark" />
-          <RootNavigation />
+          <ThemeProvider>
+            <LanguageProvider>
+              <RootNavigation />
+            </LanguageProvider>
+          </ThemeProvider>
         </LocationProvider>
       </AuthProvider>
     </SafeAreaProvider>

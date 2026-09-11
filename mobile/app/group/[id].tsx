@@ -6,7 +6,9 @@ import { groupsService } from '../../services/resourceService';
 import type { GroupItem } from '../../services/resourceService';
 import { useAuth } from '../../contexts/AuthContext';
 import { Button } from '../../components/Button';
-import { colors, spacing } from '../../constants/theme';
+import { spacing } from '../../constants/theme';
+import type { ThemeColors } from '../../constants/theme';
+import { useTheme } from '../../contexts/ThemeContext';
 
 interface Member {
   _id: string;
@@ -16,6 +18,8 @@ interface Member {
 export default function GroupDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
   const [group, setGroup] = useState<GroupItem | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
 
@@ -58,11 +62,12 @@ export default function GroupDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.background },
-  cover: { width: '100%', height: 180, backgroundColor: colors.border },
-  body: { padding: spacing.lg },
-  title: { fontSize: 22, fontWeight: '800', color: colors.text },
-  meta: { fontSize: 13, color: colors.textSecondary, marginTop: 4, marginBottom: spacing.md },
-  description: { fontSize: 14, color: colors.textSecondary, lineHeight: 20 },
-});
+const getStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    flex: { flex: 1, backgroundColor: colors.background },
+    cover: { width: '100%', height: 180, backgroundColor: colors.border },
+    body: { padding: spacing.lg },
+    title: { fontSize: 22, fontWeight: '800', color: colors.text },
+    meta: { fontSize: 13, color: colors.textSecondary, marginTop: 4, marginBottom: spacing.md },
+    description: { fontSize: 14, color: colors.textSecondary, lineHeight: 20 },
+  });

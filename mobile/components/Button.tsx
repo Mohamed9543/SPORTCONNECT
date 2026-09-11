@@ -1,6 +1,8 @@
 import { Pressable, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import type { PressableProps } from 'react-native';
-import { colors, radius, spacing } from '../constants/theme';
+import { radius, spacing } from '../constants/theme';
+import type { ThemeColors } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
 
 interface Props extends PressableProps {
   label: string;
@@ -9,6 +11,8 @@ interface Props extends PressableProps {
 }
 
 export function Button({ label, variant = 'primary', loading, disabled, style, ...props }: Props) {
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
   const isPrimary = variant === 'primary';
   return (
     <Pressable
@@ -26,18 +30,19 @@ export function Button({ label, variant = 'primary', loading, disabled, style, .
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    borderRadius: radius.md,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 48,
-  },
-  primary: { backgroundColor: colors.primary },
-  secondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  disabled: { opacity: 0.5 },
-  primaryText: { color: '#fff', fontWeight: '600', fontSize: 15 },
-  secondaryText: { color: colors.text, fontWeight: '600', fontSize: 15 },
-});
+const getStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    base: {
+      borderRadius: radius.md,
+      paddingVertical: spacing.md,
+      paddingHorizontal: spacing.lg,
+      alignItems: 'center',
+      justifyContent: 'center',
+      minHeight: 48,
+    },
+    primary: { backgroundColor: colors.primary },
+    secondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+    disabled: { opacity: 0.5 },
+    primaryText: { color: '#fff', fontWeight: '600', fontSize: 15 },
+    secondaryText: { color: colors.text, fontWeight: '600', fontSize: 15 },
+  });

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { View, TextInput, Pressable, Text, StyleSheet } from 'react-native';
 import type { TextInputProps } from 'react-native';
-import { colors, radius, spacing } from '../constants/theme';
+import { radius, spacing } from '../constants/theme';
+import type { ThemeColors } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
 
 interface Props extends TextInputProps {
   label: string;
@@ -9,6 +11,8 @@ interface Props extends TextInputProps {
 
 export function PasswordInput({ label, style, ...props }: Props) {
   const [visible, setVisible] = useState(false);
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
 
   return (
     <View>
@@ -34,19 +38,20 @@ export function PasswordInput({ label, style, ...props }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  label: { fontSize: 14, fontWeight: '500', color: colors.text, marginBottom: spacing.xs },
-  row: { position: 'relative', justifyContent: 'center' },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
-    paddingRight: 44,
-    fontSize: 15,
-    color: colors.text,
-    backgroundColor: colors.surface,
-  },
-  toggle: { position: 'absolute', right: spacing.sm, padding: spacing.xs },
-});
+const getStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    label: { fontSize: 14, fontWeight: '500', color: colors.text, marginBottom: spacing.xs },
+    row: { position: 'relative', justifyContent: 'center' },
+    input: {
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: radius.md,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.md,
+      paddingRight: 44,
+      fontSize: 15,
+      color: colors.text,
+      backgroundColor: colors.surface,
+    },
+    toggle: { position: 'absolute', right: spacing.sm, padding: spacing.xs },
+  });

@@ -6,12 +6,16 @@ import { activitiesService } from '../../services/resourceService';
 import type { Activity } from '../../types';
 import { useAuth } from '../../contexts/AuthContext';
 import { Button } from '../../components/Button';
-import { colors, spacing, SPORT_ICONS } from '../../constants/theme';
+import { spacing, SPORT_ICONS } from '../../constants/theme';
+import type { ThemeColors } from '../../constants/theme';
+import { useTheme } from '../../contexts/ThemeContext';
 import { getApiErrorMessage } from '../../services/api';
 
 export default function ActivityDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
   const [activity, setActivity] = useState<Activity | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -113,17 +117,18 @@ export default function ActivityDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.background },
-  cover: { width: '100%', height: 220, backgroundColor: colors.border },
-  body: { padding: spacing.lg },
-  meta: { fontSize: 13, color: colors.textSecondary },
-  title: { fontSize: 22, fontWeight: '800', color: colors.text, marginTop: 4 },
-  infoGrid: { flexDirection: 'row', justifyContent: 'space-between', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: spacing.md, marginTop: spacing.lg },
-  infoItem: {},
-  infoLabel: { fontSize: 11, color: colors.textSecondary },
-  infoValue: { fontSize: 14, fontWeight: '700', color: colors.text, marginTop: 2 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: spacing.lg, marginBottom: spacing.xs },
-  description: { fontSize: 14, color: colors.textSecondary, lineHeight: 20 },
-  error: { color: colors.error, marginTop: spacing.md, fontSize: 13 },
-});
+const getStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    flex: { flex: 1, backgroundColor: colors.background },
+    cover: { width: '100%', height: 220, backgroundColor: colors.border },
+    body: { padding: spacing.lg },
+    meta: { fontSize: 13, color: colors.textSecondary },
+    title: { fontSize: 22, fontWeight: '800', color: colors.text, marginTop: 4 },
+    infoGrid: { flexDirection: 'row', justifyContent: 'space-between', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: spacing.md, marginTop: spacing.lg },
+    infoItem: {},
+    infoLabel: { fontSize: 11, color: colors.textSecondary },
+    infoValue: { fontSize: 14, fontWeight: '700', color: colors.text, marginTop: 2 },
+    sectionTitle: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: spacing.lg, marginBottom: spacing.xs },
+    description: { fontSize: 14, color: colors.textSecondary, lineHeight: 20 },
+    error: { color: colors.error, marginTop: spacing.md, fontSize: 13 },
+  });

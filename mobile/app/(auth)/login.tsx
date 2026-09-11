@@ -2,13 +2,19 @@ import { useState } from 'react';
 import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { Link } from 'expo-router';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { PasswordInput } from '../../components/PasswordInput';
 import { Button } from '../../components/Button';
 import { getApiErrorMessage } from '../../services/api';
-import { colors, spacing } from '../../constants/theme';
+import { spacing } from '../../constants/theme';
+import type { ThemeColors } from '../../constants/theme';
 
 export default function LoginScreen() {
   const { login } = useAuth();
+  const { colors } = useTheme();
+  const { t } = useLanguage();
+  const styles = getStyles(colors);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -30,32 +36,32 @@ export default function LoginScreen() {
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <Text style={styles.logo}>⚡ SportConnect</Text>
-        <Text style={styles.title}>Welcome back</Text>
-        <Text style={styles.subtitle}>Log in to keep playing.</Text>
+        <Text style={styles.title}>{t('auth_welcome_back')}</Text>
+        <Text style={styles.subtitle}>{t('auth_login_subtitle')}</Text>
 
         <View style={styles.field}>
-          <Text style={styles.label}>Email</Text>
+          <Text style={styles.label}>{t('auth_email')}</Text>
           <TextInput
             style={styles.input}
             autoCapitalize="none"
             keyboardType="email-address"
             value={email}
             onChangeText={setEmail}
-            accessibilityLabel="Email"
+            accessibilityLabel={t('auth_email')}
           />
         </View>
 
         <View style={styles.field}>
-          <PasswordInput label="Password" value={password} onChangeText={setPassword} />
+          <PasswordInput label={t('auth_password')} value={password} onChangeText={setPassword} />
         </View>
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
-        <Button label={loading ? 'Logging in...' : 'Log in'} onPress={handleSubmit} loading={loading} />
+        <Button label={loading ? t('auth_logging_in') : t('auth_login_button')} onPress={handleSubmit} loading={loading} />
 
         <Link href="/(auth)/register" style={styles.link}>
           <Text>
-            Don't have an account? <Text style={styles.linkStrong}>Sign up</Text>
+            {t('auth_no_account')} <Text style={styles.linkStrong}>{t('auth_sign_up')}</Text>
           </Text>
         </Link>
 
@@ -67,26 +73,28 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.background },
-  container: { padding: spacing.xl, paddingTop: 80, flexGrow: 1 },
-  logo: { fontSize: 20, fontWeight: '700', color: colors.text, marginBottom: spacing.xl },
-  title: { fontSize: 26, fontWeight: '800', color: colors.text },
-  subtitle: { fontSize: 14, color: colors.textSecondary, marginTop: 4, marginBottom: spacing.xl },
-  field: { marginBottom: spacing.md },
-  label: { fontSize: 14, fontWeight: '500', color: colors.text, marginBottom: spacing.xs },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
-    fontSize: 15,
-    backgroundColor: colors.surface,
-  },
-  error: { color: colors.error, marginBottom: spacing.md, fontSize: 13 },
-  link: { marginTop: spacing.xl, alignSelf: 'center' },
-  linkStrong: { color: colors.primary, fontWeight: '700' },
-  demoBox: { marginTop: spacing.xl, backgroundColor: '#f1f5f9', padding: spacing.md, borderRadius: 12 },
-  demoText: { fontSize: 12, color: colors.textSecondary },
-});
+const getStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    flex: { flex: 1, backgroundColor: colors.background },
+    container: { padding: spacing.xl, paddingTop: 80, flexGrow: 1 },
+    logo: { fontSize: 20, fontWeight: '700', color: colors.text, marginBottom: spacing.xl },
+    title: { fontSize: 26, fontWeight: '800', color: colors.text },
+    subtitle: { fontSize: 14, color: colors.textSecondary, marginTop: 4, marginBottom: spacing.xl },
+    field: { marginBottom: spacing.md },
+    label: { fontSize: 14, fontWeight: '500', color: colors.text, marginBottom: spacing.xs },
+    input: {
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 12,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.md,
+      fontSize: 15,
+      backgroundColor: colors.surface,
+      color: colors.text,
+    },
+    error: { color: colors.error, marginBottom: spacing.md, fontSize: 13 },
+    link: { marginTop: spacing.xl, alignSelf: 'center' },
+    linkStrong: { color: colors.primary, fontWeight: '700' },
+    demoBox: { marginTop: spacing.xl, backgroundColor: colors.surface, padding: spacing.md, borderRadius: 12 },
+    demoText: { fontSize: 12, color: colors.textSecondary },
+  });

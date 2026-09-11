@@ -8,12 +8,16 @@ import { ClubCard } from '../../components/ClubCard';
 import { FacilityCard } from '../../components/FacilityCard';
 import { ActivityCard } from '../../components/ActivityCard';
 import { EmptyState } from '../../components/EmptyState';
-import { colors, spacing, SPORTS } from '../../constants/theme';
+import { spacing, SPORTS } from '../../constants/theme';
+import type { ThemeColors } from '../../constants/theme';
+import { useTheme } from '../../contexts/ThemeContext';
 
 type Tab = 'clubs' | 'facilities' | 'activities';
 
 export default function DiscoverScreen() {
   const { coords } = useLocation();
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
   const [query, setQuery] = useState('');
   const [sport, setSport] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>('clubs');
@@ -103,26 +107,28 @@ export default function DiscoverScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.background },
-  header: { padding: spacing.lg, paddingBottom: 0 },
-  search: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    padding: spacing.md,
-    backgroundColor: colors.surface,
-    marginBottom: spacing.sm,
-  },
-  sportFilterList: { marginBottom: spacing.sm },
-  sportPill: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: '#f1f5f9', marginRight: 8 },
-  sportPillActive: { backgroundColor: colors.primary },
-  sportPillText: { fontSize: 13, color: colors.text },
-  sportPillTextActive: { fontSize: 13, color: '#fff', fontWeight: '600' },
-  tabs: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, marginBottom: spacing.sm },
-  tabButton: { marginRight: spacing.lg, paddingBottom: spacing.sm },
-  tabActive: { color: colors.primary, fontWeight: '700', textTransform: 'capitalize' },
-  tabInactive: { color: colors.textSecondary, textTransform: 'capitalize' },
-  grid: { padding: spacing.lg, paddingTop: 0 },
-  column: { justifyContent: 'space-between' },
-});
+const getStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    flex: { flex: 1, backgroundColor: colors.background },
+    header: { padding: spacing.lg, paddingBottom: 0 },
+    search: {
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 12,
+      padding: spacing.md,
+      backgroundColor: colors.surface,
+      marginBottom: spacing.sm,
+      color: colors.text,
+    },
+    sportFilterList: { marginBottom: spacing.sm },
+    sportPill: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: colors.background, marginRight: 8 },
+    sportPillActive: { backgroundColor: colors.primary },
+    sportPillText: { fontSize: 13, color: colors.text },
+    sportPillTextActive: { fontSize: 13, color: '#fff', fontWeight: '600' },
+    tabs: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border, marginBottom: spacing.sm },
+    tabButton: { marginRight: spacing.lg, paddingBottom: spacing.sm },
+    tabActive: { color: colors.primary, fontWeight: '700', textTransform: 'capitalize' },
+    tabInactive: { color: colors.textSecondary, textTransform: 'capitalize' },
+    grid: { padding: spacing.lg, paddingTop: 0 },
+    column: { justifyContent: 'space-between' },
+  });

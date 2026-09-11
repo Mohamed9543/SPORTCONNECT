@@ -4,11 +4,15 @@ import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { clubsService, favoritesService } from '../../services/resourceService';
 import type { Club, Favorite } from '../../types';
-import { colors, spacing, radius } from '../../constants/theme';
+import { spacing, radius } from '../../constants/theme';
+import type { ThemeColors } from '../../constants/theme';
+import { useTheme } from '../../contexts/ThemeContext';
 
 export default function ClubDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
   const [club, setClub] = useState<Club | null>(null);
   const [favorites, setFavorites] = useState<Favorite[]>([]);
 
@@ -63,17 +67,18 @@ export default function ClubDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.background },
-  cover: { width: '100%', height: 220, backgroundColor: colors.border },
-  body: { padding: spacing.lg },
-  headerRow: { flexDirection: 'row', alignItems: 'flex-start' },
-  title: { fontSize: 22, fontWeight: '800', color: colors.text },
-  meta: { fontSize: 13, color: colors.textSecondary, marginTop: 4 },
-  address: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
-  favButton: { padding: spacing.sm, backgroundColor: colors.surface, borderRadius: radius.full, borderWidth: 1, borderColor: colors.border },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: spacing.lg, marginBottom: spacing.xs },
-  description: { fontSize: 14, color: colors.textSecondary, lineHeight: 20 },
-  amenityRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  amenity: { fontSize: 12, backgroundColor: '#f1f5f9', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, color: colors.text },
-});
+const getStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    flex: { flex: 1, backgroundColor: colors.background },
+    cover: { width: '100%', height: 220, backgroundColor: colors.border },
+    body: { padding: spacing.lg },
+    headerRow: { flexDirection: 'row', alignItems: 'flex-start' },
+    title: { fontSize: 22, fontWeight: '800', color: colors.text },
+    meta: { fontSize: 13, color: colors.textSecondary, marginTop: 4 },
+    address: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
+    favButton: { padding: spacing.sm, backgroundColor: colors.surface, borderRadius: radius.full, borderWidth: 1, borderColor: colors.border },
+    sectionTitle: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: spacing.lg, marginBottom: spacing.xs },
+    description: { fontSize: 14, color: colors.textSecondary, lineHeight: 20 },
+    amenityRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    amenity: { fontSize: 12, backgroundColor: colors.background, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, color: colors.text },
+  });

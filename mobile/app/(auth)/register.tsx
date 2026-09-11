@@ -2,13 +2,19 @@ import { useState } from 'react';
 import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { Link } from 'expo-router';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { PasswordInput } from '../../components/PasswordInput';
 import { Button } from '../../components/Button';
 import { getApiErrorMessage } from '../../services/api';
-import { colors, spacing } from '../../constants/theme';
+import { spacing } from '../../constants/theme';
+import type { ThemeColors } from '../../constants/theme';
 
 export default function RegisterScreen() {
   const { register } = useAuth();
+  const { colors } = useTheme();
+  const { t } = useLanguage();
+  const styles = getStyles(colors);
   const [form, setForm] = useState({
     firstName: '',
     lastName: '',
@@ -44,8 +50,8 @@ export default function RegisterScreen() {
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <Text style={styles.logo}>⚡ SportConnect</Text>
-        <Text style={styles.title}>Create your account</Text>
-        <Text style={styles.subtitle}>Find. Play. Connect.</Text>
+        <Text style={styles.title}>{t('auth_register_title')}</Text>
+        <Text style={styles.subtitle}>{t('auth_register_subtitle')}</Text>
 
         <View style={styles.row}>
           <View style={[styles.field, styles.half]}>
@@ -59,7 +65,7 @@ export default function RegisterScreen() {
         </View>
 
         <View style={styles.field}>
-          <Text style={styles.label}>Email</Text>
+          <Text style={styles.label}>{t('auth_email')}</Text>
           <TextInput
             style={styles.input}
             autoCapitalize="none"
@@ -75,7 +81,7 @@ export default function RegisterScreen() {
         </View>
 
         <View style={styles.field}>
-          <PasswordInput label="Password" value={form.password} onChangeText={(v) => update('password', v)} />
+          <PasswordInput label={t('auth_password')} value={form.password} onChangeText={(v) => update('password', v)} />
         </View>
         <View style={styles.field}>
           <PasswordInput
@@ -87,11 +93,11 @@ export default function RegisterScreen() {
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
-        <Button label={loading ? 'Creating account...' : 'Create account'} onPress={handleSubmit} loading={loading} />
+        <Button label={loading ? t('auth_creating_account') : t('auth_create_account')} onPress={handleSubmit} loading={loading} />
 
         <Link href="/(auth)/login" style={styles.link}>
           <Text>
-            Already have an account? <Text style={styles.linkStrong}>Log in</Text>
+            {t('auth_already_have_account')} <Text style={styles.linkStrong}>{t('auth_log_in')}</Text>
           </Text>
         </Link>
       </ScrollView>
@@ -99,26 +105,28 @@ export default function RegisterScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.background },
-  container: { padding: spacing.xl, paddingTop: 60, flexGrow: 1 },
-  logo: { fontSize: 20, fontWeight: '700', color: colors.text, marginBottom: spacing.lg },
-  title: { fontSize: 24, fontWeight: '800', color: colors.text },
-  subtitle: { fontSize: 14, color: colors.textSecondary, marginTop: 4, marginBottom: spacing.lg },
-  row: { flexDirection: 'row', gap: spacing.sm },
-  half: { flex: 1 },
-  field: { marginBottom: spacing.md },
-  label: { fontSize: 14, fontWeight: '500', color: colors.text, marginBottom: spacing.xs },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
-    fontSize: 15,
-    backgroundColor: colors.surface,
-  },
-  error: { color: colors.error, marginBottom: spacing.md, fontSize: 13 },
-  link: { marginTop: spacing.lg, alignSelf: 'center' },
-  linkStrong: { color: colors.primary, fontWeight: '700' },
-});
+const getStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    flex: { flex: 1, backgroundColor: colors.background },
+    container: { padding: spacing.xl, paddingTop: 60, flexGrow: 1 },
+    logo: { fontSize: 20, fontWeight: '700', color: colors.text, marginBottom: spacing.lg },
+    title: { fontSize: 24, fontWeight: '800', color: colors.text },
+    subtitle: { fontSize: 14, color: colors.textSecondary, marginTop: 4, marginBottom: spacing.lg },
+    row: { flexDirection: 'row', gap: spacing.sm },
+    half: { flex: 1 },
+    field: { marginBottom: spacing.md },
+    label: { fontSize: 14, fontWeight: '500', color: colors.text, marginBottom: spacing.xs },
+    input: {
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 12,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.md,
+      fontSize: 15,
+      backgroundColor: colors.surface,
+      color: colors.text,
+    },
+    error: { color: colors.error, marginBottom: spacing.md, fontSize: 13 },
+    link: { marginTop: spacing.lg, alignSelf: 'center' },
+    linkStrong: { color: colors.primary, fontWeight: '700' },
+  });

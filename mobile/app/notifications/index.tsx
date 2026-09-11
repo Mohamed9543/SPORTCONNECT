@@ -5,9 +5,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { notificationsService } from '../../services/resourceService';
 import type { NotificationItem } from '../../types';
 import { EmptyState } from '../../components/EmptyState';
-import { colors, spacing, radius } from '../../constants/theme';
+import { spacing, radius } from '../../constants/theme';
+import type { ThemeColors } from '../../constants/theme';
+import { useTheme } from '../../contexts/ThemeContext';
 
 export default function NotificationsScreen() {
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
 
   function load() {
@@ -43,11 +47,12 @@ export default function NotificationsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.background },
-  list: { padding: spacing.lg },
-  row: { backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.sm },
-  rowUnread: { backgroundColor: '#dcfce7' },
-  title: { fontWeight: '700', color: colors.text },
-  body: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
-});
+const getStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    flex: { flex: 1, backgroundColor: colors.background },
+    list: { padding: spacing.lg },
+    row: { backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.sm },
+    rowUnread: { backgroundColor: colors.primaryLight },
+    title: { fontWeight: '700', color: colors.text },
+    body: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
+  });

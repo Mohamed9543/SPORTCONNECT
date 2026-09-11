@@ -3,7 +3,9 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../contexts/AuthContext';
 import { Button } from '../../components/Button';
-import { colors, spacing, radius } from '../../constants/theme';
+import { spacing, radius } from '../../constants/theme';
+import type { ThemeColors } from '../../constants/theme';
+import { useTheme } from '../../contexts/ThemeContext';
 
 const LINKS = [
   { href: '/messages', label: 'Messages', icon: '💬' },
@@ -14,6 +16,8 @@ const LINKS = [
 export default function ProfileScreen() {
   const { user, logout } = useAuth();
   const router = useRouter();
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
   if (!user) return null;
 
   return (
@@ -54,36 +58,37 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.background },
-  container: { padding: spacing.lg, gap: spacing.lg },
-  headerCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.lg,
-  },
-  avatar: { width: 64, height: 64, borderRadius: 32 },
-  avatarPlaceholder: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: '#e2e8f0',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarInitial: { fontSize: 22, fontWeight: '700', color: colors.textSecondary },
-  headerText: { flex: 1 },
-  name: { fontSize: 18, fontWeight: '800', color: colors.text },
-  sports: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
-  badgeRow: { flexDirection: 'row', gap: 6, marginTop: 6 },
-  pill: { fontSize: 12, backgroundColor: '#f1f5f9', color: colors.text, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
-  linkList: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
-  linkRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  linkIcon: { fontSize: 18 },
-  linkLabel: { fontSize: 15, fontWeight: '500', color: colors.text },
-});
+const getStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    flex: { flex: 1, backgroundColor: colors.background },
+    container: { padding: spacing.lg, gap: spacing.lg },
+    headerCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      backgroundColor: colors.surface,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: spacing.lg,
+    },
+    avatar: { width: 64, height: 64, borderRadius: 32 },
+    avatarPlaceholder: {
+      width: 64,
+      height: 64,
+      borderRadius: 32,
+      backgroundColor: colors.border,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    avatarInitial: { fontSize: 22, fontWeight: '700', color: colors.textSecondary },
+    headerText: { flex: 1 },
+    name: { fontSize: 18, fontWeight: '800', color: colors.text },
+    sports: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
+    badgeRow: { flexDirection: 'row', gap: 6, marginTop: 6 },
+    pill: { fontSize: 12, backgroundColor: colors.background, color: colors.text, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
+    linkList: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+    linkRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
+    linkIcon: { fontSize: 18 },
+    linkLabel: { fontSize: 15, fontWeight: '500', color: colors.text },
+  });
