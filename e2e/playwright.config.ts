@@ -19,7 +19,9 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      // Use the system-installed Chrome instead of Playwright's bundled
+      // Chromium so the suite runs without a browser download step.
+      use: { ...devices['Desktop Chrome'], channel: 'chrome' },
     },
   ],
 });

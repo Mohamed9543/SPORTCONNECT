@@ -106,6 +106,7 @@ export function BookingsPage() {
                       <p className="text-sm text-[var(--color-text-secondary)]">
                         {r.date} · {r.startTime} - {r.endTime}
                       </p>
+                      <p className="mt-1 font-mono text-xs text-[var(--color-text-secondary)]">{r.bookingCode}</p>
                       <span className="pill mt-1">{r.status}</span>
                     </div>
                     {r.status !== 'CANCELLED' && facility && (

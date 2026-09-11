@@ -1,11 +1,14 @@
 import { test } from '@playwright/test';
-import { expect, login, loginAndWaitForApp, logout, USER_EMAIL, DEMO_PASSWORD } from './fixtures';
+import { expect, forceEnglishLocale, login, loginAndWaitForApp, logout, USER_EMAIL, DEMO_PASSWORD } from './fixtures';
 
 test.describe('Authentication', () => {
   test('landing page loads and shows a login link', async ({ page }) => {
+    await forceEnglishLocale(page);
     await page.goto('/');
     await expect(page.getByText('SportConnect').first()).toBeVisible();
-    await expect(page.getByRole('link', { name: /log in/i })).toBeVisible();
+    // Selector is href-based rather than text-based since the label is
+    // localized (French by default) and only forced to English here.
+    await expect(page.locator('a[href="/login"]').first()).toBeVisible();
   });
 
   test('login with demo USER account succeeds and redirects into /app', async ({ page }) => {
