@@ -9,7 +9,7 @@ import { evaluateBadgesForUser, awardPoints } from '../services/gamificationServ
 
 export async function listActivities(req: AuthRequest, res: Response) {
   const pagination = getPagination(req);
-  const filter: Record<string, unknown> = { status: { $in: ['OPEN', 'FULL'] } };
+  const filter: Record<string, unknown> = { status: { $in: ['OPEN', 'FULL'] }, deletedAt: { $exists: false } };
 
   if (req.query.sport) filter.sport = req.query.sport;
   if (req.query.skillLevel) filter.skillLevel = req.query.skillLevel;
@@ -36,7 +36,7 @@ export async function listActivities(req: AuthRequest, res: Response) {
 
 export async function getActivity(req: AuthRequest, res: Response) {
   const activity = await Activity.findById(req.params.id).populate('organizer', 'firstName lastName avatar');
-  if (!activity) throw ApiError.notFound('Activity not found');
+  if (!activity || activity.deletedAt) throw ApiError.notFound('Activity not found');
   res.json({ success: true, data: activity });
 }
 
@@ -66,7 +66,8 @@ export async function deleteActivity(req: AuthRequest, res: Response) {
   if (activity.organizer.toString() !== req.user!.userId && req.user!.role !== 'ADMIN') {
     throw ApiError.forbidden('You cannot delete this activity');
   }
-  await activity.deleteOne();
+  activity.deletedAt = new Date();
+  await activity.save();
   res.json({ success: true, message: 'Activity deleted' });
 }
 

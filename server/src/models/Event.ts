@@ -14,6 +14,7 @@ export interface IEvent extends Document {
   startTime: string;
   participants: Types.ObjectId[];
   maxParticipants?: number;
+  deletedAt?: Date;
 }
 
 const eventSchema = new Schema<IEvent>(
@@ -29,6 +30,7 @@ const eventSchema = new Schema<IEvent>(
     startTime: { type: String, required: true },
     participants: { type: [Schema.Types.ObjectId], ref: 'User', default: [] },
     maxParticipants: { type: Number },
+    deletedAt: { type: Date },
   },
   { timestamps: true },
 );

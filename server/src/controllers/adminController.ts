@@ -116,6 +116,26 @@ export async function moderateFacility(req: AuthRequest, res: Response) {
   res.json({ success: true, data: facility });
 }
 
+export async function setClubVerified(req: AuthRequest, res: Response) {
+  const club = await Club.findById(req.params.id);
+  if (!club) throw ApiError.notFound('Club not found');
+  club.verified = Boolean(req.body.verified);
+  await club.save();
+  await logAudit(req.user!.userId, 'club.verify', { type: 'Club', id: club._id.toString() }, { verified: club.verified });
+  res.json({ success: true, data: club });
+}
+
+export async function setFacilityVerified(req: AuthRequest, res: Response) {
+  const facility = await Facility.findById(req.params.id);
+  if (!facility) throw ApiError.notFound('Facility not found');
+  facility.verified = Boolean(req.body.verified);
+  await facility.save();
+  await logAudit(req.user!.userId, 'facility.verify', { type: 'Facility', id: facility._id.toString() }, {
+    verified: facility.verified,
+  });
+  res.json({ success: true, data: facility });
+}
+
 export async function listAdminActivities(req: AuthRequest, res: Response) {
   const pagination = getPagination(req);
   const [activities, total] = await Promise.all([
@@ -132,7 +152,8 @@ export async function listAdminActivities(req: AuthRequest, res: Response) {
 export async function deleteAdminActivity(req: AuthRequest, res: Response) {
   const activity = await Activity.findById(req.params.id);
   if (!activity) throw ApiError.notFound('Activity not found');
-  await activity.deleteOne();
+  activity.deletedAt = new Date();
+  await activity.save();
   await logAudit(req.user!.userId, 'activity.delete', { type: 'Activity', id: activity._id.toString() }, { title: activity.title });
   res.json({ success: true, message: 'Activity removed' });
 }

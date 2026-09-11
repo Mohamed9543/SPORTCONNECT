@@ -11,6 +11,9 @@ export interface IReservation extends Document {
   price: number;
   status: ReservationStatus;
   paymentStatus: PaymentStatus;
+  bookingCode: string;
+  reminder24hSentAt?: Date;
+  reminder2hSentAt?: Date;
 }
 
 const reservationSchema = new Schema<IReservation>(
@@ -24,6 +27,9 @@ const reservationSchema = new Schema<IReservation>(
     price: { type: Number, default: 0 },
     status: { type: String, enum: RESERVATION_STATUS, default: 'CONFIRMED' },
     paymentStatus: { type: String, enum: PAYMENT_STATUS, default: 'DEMO_PAID' },
+    bookingCode: { type: String, unique: true, sparse: true },
+    reminder24hSentAt: { type: Date },
+    reminder2hSentAt: { type: Date },
   },
   { timestamps: true },
 );

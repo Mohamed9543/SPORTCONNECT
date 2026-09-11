@@ -19,6 +19,8 @@ export interface IFacility extends Document {
   club?: Types.ObjectId;
   owner: Types.ObjectId;
   status: ApprovalStatus;
+  verified: boolean;
+  deletedAt?: Date;
 }
 
 const facilitySchema = new Schema<IFacility>(
@@ -39,6 +41,8 @@ const facilitySchema = new Schema<IFacility>(
     club: { type: Schema.Types.ObjectId, ref: 'Club' },
     owner: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     status: { type: String, enum: APPROVAL_STATUS, default: 'APPROVED' },
+    verified: { type: Boolean, default: false },
+    deletedAt: { type: Date },
   },
   { timestamps: true },
 );

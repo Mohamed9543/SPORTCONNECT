@@ -4,6 +4,7 @@ import { env } from './config/env';
 import { connectDatabase } from './config/database';
 import { logger } from './utils/logger';
 import { initSocket } from './realtime/socket';
+import { startReminderJob } from './jobs/reminders';
 
 process.on('unhandledRejection', (reason) => {
   logger.error('Unhandled promise rejection', reason);
@@ -18,6 +19,7 @@ async function bootstrap() {
   await connectDatabase();
   const httpServer = http.createServer(app);
   initSocket(httpServer);
+  startReminderJob();
   httpServer.listen(env.port, () => {
     logger.info(`SportConnect API listening on port ${env.port}`);
   });

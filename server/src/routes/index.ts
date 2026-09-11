@@ -22,6 +22,7 @@ import paymentRoutes from './paymentRoutes';
 import calendarRoutes from './calendarRoutes';
 import uploadRoutes from './uploadRoutes';
 import userRoutes from './userRoutes';
+import { getPublicFeatureFlags } from '../controllers/featureFlagController';
 
 const router = Router();
 
@@ -48,5 +49,6 @@ router.use('/payments', paymentRoutes);
 router.use('/calendar', calendarRoutes);
 router.use('/uploads', uploadRoutes);
 router.use('/users', userRoutes);
+router.get('/feature-flags', getPublicFeatureFlags);
 
 export default router;

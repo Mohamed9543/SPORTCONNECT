@@ -19,3 +19,4 @@ export * from './Report';
 export * from './Payment';
 export * from './FavoriteList';
 export * from './AuditLog';
+export * from './FeatureFlag';

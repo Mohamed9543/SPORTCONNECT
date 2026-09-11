@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import { FriendRequest } from '../models/FriendRequest';
 import { Notification } from '../models/Notification';
+import { User } from '../models/User';
 import { ApiError } from '../utils/ApiError';
 import { AuthRequest } from '../middleware/auth';
 
@@ -68,6 +69,35 @@ export async function respondToFriendRequest(req: AuthRequest, res: Response) {
   }
 
   res.json({ success: true, data: request });
+}
+
+/** "People you may know": shares a favorite sport or city, isn't already a
+ * friend/pending request, and isn't the requester. Real-data-driven, not a
+ * black-box recommendation — same spirit as the activity match score. */
+export async function listFriendSuggestions(req: AuthRequest, res: Response) {
+  const userId = req.user!.userId;
+  const me = await User.findById(userId);
+  if (!me) throw ApiError.notFound('User not found');
+
+  const existingRelations = await FriendRequest.find({ $or: [{ from: userId }, { to: userId }] });
+  const excludedIds = new Set<string>([userId]);
+  existingRelations.forEach((r) => {
+    excludedIds.add(r.from.toString());
+    excludedIds.add(r.to.toString());
+  });
+
+  const candidates = await User.find({
+    _id: { $nin: Array.from(excludedIds) },
+    isSuspended: false,
+    $or: [
+      { favoriteSports: { $in: me.favoriteSports } },
+      ...(me.city ? [{ city: me.city }] : []),
+    ],
+  })
+    .select('firstName lastName avatar city favoriteSports skillLevel')
+    .limit(10);
+
+  res.json({ success: true, data: candidates });
 }
 
 export async function removeFriend(req: AuthRequest, res: Response) {

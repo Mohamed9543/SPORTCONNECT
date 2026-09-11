@@ -10,6 +10,14 @@ import { AuthRequest } from '../middleware/auth';
 import { getPagination, buildPaginationMeta } from '../utils/pagination';
 import { evaluateBadgesForUser, awardPoints } from '../services/gamificationService';
 
+function generateBookingCode(): string {
+  const year = new Date().getFullYear();
+  const random = Math.floor(Math.random() * 1_000_000)
+    .toString()
+    .padStart(6, '0');
+  return `SC-${year}-${random}`;
+}
+
 export async function listReservations(req: AuthRequest, res: Response) {
   const pagination = getPagination(req);
   const filter: Record<string, unknown> = { user: req.user!.userId };
@@ -57,17 +65,27 @@ export async function createReservation(req: AuthRequest, res: Response) {
 
   let reservation;
   try {
-    reservation = await Reservation.create({
-      user: req.user!.userId,
-      facility: facility._id,
-      slot: slot._id,
-      date: slot.date,
-      startTime: slot.startTime,
-      endTime: slot.endTime,
-      price: facility.pricePerHour,
-      status: 'CONFIRMED',
-      paymentStatus: 'DEMO_PAID',
-    });
+    // bookingCode collisions are astronomically unlikely (1-in-a-million per
+    // year) but retried once for safety since it's backed by a unique index.
+    for (let attempt = 0; attempt < 3 && !reservation; attempt += 1) {
+      try {
+        reservation = await Reservation.create({
+          user: req.user!.userId,
+          facility: facility._id,
+          slot: slot._id,
+          date: slot.date,
+          startTime: slot.startTime,
+          endTime: slot.endTime,
+          price: facility.pricePerHour,
+          status: 'CONFIRMED',
+          paymentStatus: 'DEMO_PAID',
+          bookingCode: generateBookingCode(),
+        });
+      } catch (err: any) {
+        if (err?.code !== 11000 || attempt === 2) throw err;
+      }
+    }
+    if (!reservation) throw new Error('Failed to create reservation after retries');
 
     // Demo payment provider: settles instantly so the booking flow stays a
     // single step (per the MVP spec), but is modeled as a real Payment

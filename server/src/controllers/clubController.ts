@@ -11,7 +11,7 @@ const MAX_OPEN_NOW_SCAN = 500;
 
 export async function listClubs(req: AuthRequest, res: Response) {
   const pagination = getPagination(req);
-  const filter: Record<string, unknown> = { status: 'APPROVED' };
+  const filter: Record<string, unknown> = { status: 'APPROVED', deletedAt: { $exists: false } };
 
   if (req.query.sport) filter.sports = req.query.sport;
   if (req.query.search) filter.$text = { $search: String(req.query.search) };
@@ -55,7 +55,7 @@ export async function listClubs(req: AuthRequest, res: Response) {
 
 export async function getClub(req: AuthRequest, res: Response) {
   const club = await Club.findById(req.params.id);
-  if (!club) throw ApiError.notFound('Club not found');
+  if (!club || club.deletedAt) throw ApiError.notFound('Club not found');
   res.json({ success: true, data: withOpenNow(club) });
 }
 
@@ -81,6 +81,7 @@ export async function deleteClub(req: AuthRequest, res: Response) {
   if (club.owner.toString() !== req.user!.userId && req.user!.role !== 'ADMIN') {
     throw ApiError.forbidden('You cannot delete this club');
   }
-  await club.deleteOne();
+  club.deletedAt = new Date();
+  await club.save();
   res.json({ success: true, message: 'Club deleted' });
 }

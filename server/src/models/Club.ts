@@ -21,6 +21,8 @@ export interface IClub extends Document {
   priceRange: PriceRange;
   owner: Types.ObjectId;
   status: ApprovalStatus;
+  verified: boolean;
+  deletedAt?: Date;
 }
 
 const clubSchema = new Schema<IClub>(
@@ -43,6 +45,8 @@ const clubSchema = new Schema<IClub>(
     priceRange: { type: String, enum: PRICE_RANGE, default: '$$' },
     owner: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     status: { type: String, enum: APPROVAL_STATUS, default: 'APPROVED' },
+    verified: { type: Boolean, default: false },
+    deletedAt: { type: Date },
   },
   { timestamps: true },
 );

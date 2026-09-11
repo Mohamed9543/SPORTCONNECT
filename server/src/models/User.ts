@@ -26,6 +26,7 @@ export interface IUser extends Document {
   googleId?: string;
   points: number;
   expoPushTokens: string[];
+  lastActiveAt?: Date;
   comparePassword(candidate: string): Promise<boolean>;
   createdAt: Date;
   updatedAt: Date;
@@ -64,6 +65,7 @@ const userSchema = new Schema<IUser>(
     googleId: { type: String, select: false },
     points: { type: Number, default: 0 },
     expoPushTokens: { type: [String], default: [] },
+    lastActiveAt: { type: Date },
   },
   { timestamps: true },
 );

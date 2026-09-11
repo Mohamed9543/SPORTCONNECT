@@ -29,7 +29,7 @@ async function isAvailableNow(facilityId: string): Promise<boolean> {
 
 export async function listFacilities(req: AuthRequest, res: Response) {
   const pagination = getPagination(req);
-  const filter: Record<string, unknown> = { status: 'APPROVED' };
+  const filter: Record<string, unknown> = { status: 'APPROVED', deletedAt: { $exists: false } };
 
   if (req.query.sport) filter.sport = req.query.sport;
   if (req.query.type) filter.type = req.query.type;
@@ -74,7 +74,7 @@ export async function listFacilities(req: AuthRequest, res: Response) {
 
 export async function getFacility(req: AuthRequest, res: Response) {
   const facility = await Facility.findById(req.params.id);
-  if (!facility) throw ApiError.notFound('Facility not found');
+  if (!facility || facility.deletedAt) throw ApiError.notFound('Facility not found');
   const availableNow = await isAvailableNow(facility._id.toString());
   res.json({ success: true, data: { ...withOpenNow(facility), isAvailableNow: availableNow } });
 }
@@ -107,6 +107,7 @@ export async function deleteFacility(req: AuthRequest, res: Response) {
   if (facility.owner.toString() !== req.user!.userId && req.user!.role !== 'ADMIN') {
     throw ApiError.forbidden('You cannot delete this facility');
   }
-  await facility.deleteOne();
+  facility.deletedAt = new Date();
+  await facility.save();
   res.json({ success: true, message: 'Facility deleted' });
 }

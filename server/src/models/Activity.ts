@@ -19,6 +19,9 @@ export interface IActivity extends Document {
   price: number;
   skillLevel: SkillLevel;
   status: ActivityStatus;
+  deletedAt?: Date;
+  reminder24hSentAt?: Date;
+  reminder2hSentAt?: Date;
 }
 
 const activitySchema = new Schema<IActivity>(
@@ -39,6 +42,9 @@ const activitySchema = new Schema<IActivity>(
     price: { type: Number, default: 0 },
     skillLevel: { type: String, enum: SKILL_LEVELS, default: 'Beginner' },
     status: { type: String, enum: ACTIVITY_STATUS, default: 'OPEN' },
+    deletedAt: { type: Date },
+    reminder24hSentAt: { type: Date },
+    reminder2hSentAt: { type: Date },
   },
   { timestamps: true },
 );
