@@ -5,6 +5,8 @@ import {
   listUsers,
   setUserSuspension,
   deleteUser,
+  listAdminClubs,
+  listAdminFacilities,
   moderateClub,
   moderateFacility,
   setClubVerified,
@@ -35,8 +37,10 @@ router.get('/users', listUsers);
 router.patch('/users/:id/suspension', setUserSuspension);
 router.delete('/users/:id', deleteUser);
 
+router.get('/clubs', listAdminClubs);
 router.patch('/clubs/:id/status', moderateClub);
 router.patch('/clubs/:id/verified', setClubVerified);
+router.get('/facilities', listAdminFacilities);
 router.patch('/facilities/:id/status', moderateFacility);
 router.patch('/facilities/:id/verified', setFacilityVerified);
 

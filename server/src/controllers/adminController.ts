@@ -110,6 +110,35 @@ async function moderateStatus(Model: any, id: string, status: string) {
   return doc;
 }
 
+export async function listAdminClubs(req: AuthRequest, res: Response) {
+  const pagination = getPagination(req);
+  // Deliberately not filtered by status/deletedAt like the public /clubs
+  // endpoint - an admin needs to see PENDING/REJECTED/SUSPENDED clubs too
+  // in order to moderate them.
+  const filter: Record<string, unknown> = {};
+  if (req.query.search) filter.name = new RegExp(String(req.query.search), 'i');
+  if (req.query.status) filter.status = req.query.status;
+
+  const [clubs, total] = await Promise.all([
+    Club.find(filter).sort({ createdAt: -1 }).skip(pagination.skip).limit(pagination.limit),
+    Club.countDocuments(filter),
+  ]);
+  res.json({ success: true, data: clubs, meta: buildPaginationMeta(total, pagination) });
+}
+
+export async function listAdminFacilities(req: AuthRequest, res: Response) {
+  const pagination = getPagination(req);
+  const filter: Record<string, unknown> = {};
+  if (req.query.search) filter.name = new RegExp(String(req.query.search), 'i');
+  if (req.query.status) filter.status = req.query.status;
+
+  const [facilities, total] = await Promise.all([
+    Facility.find(filter).sort({ createdAt: -1 }).skip(pagination.skip).limit(pagination.limit),
+    Facility.countDocuments(filter),
+  ]);
+  res.json({ success: true, data: facilities, meta: buildPaginationMeta(total, pagination) });
+}
+
 export async function moderateClub(req: AuthRequest, res: Response) {
   const club = await moderateStatus(Club, req.params.id, req.body.status);
   await logAudit(req.user!.userId, 'club.moderate', { type: 'Club', id: club._id.toString() }, { status: req.body.status });
