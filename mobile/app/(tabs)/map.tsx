@@ -1,21 +1,53 @@
 import { useEffect, useState } from 'react';
-import { View, StyleSheet, Platform, Text } from 'react-native';
+import { View, StyleSheet, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocation } from '../../contexts/LocationContext';
 import { clubsService, facilitiesService } from '../../services/resourceService';
 import type { Club, Facility } from '../../types';
-import { spacing } from '../../constants/theme';
 import type { ThemeColors } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
 
-// react-native-maps has no web target; the native map only renders on iOS/Android.
+// react-native-maps has no web target, so it only loads on iOS/Android.
 let MapView: any = null;
 let Marker: any = null;
+// On web, Leaflet renders the map instead - it's a DOM-based library with no
+// native dependency, so it works fine under react-native-web (the same
+// engine the web app's own MapPage.tsx uses via react-leaflet).
+let LeafletMapContainer: any = null;
+let LeafletTileLayer: any = null;
+let LeafletMarker: any = null;
+let leafletDivIcon: ((opts: Record<string, unknown>) => unknown) | null = null;
+
 if (Platform.OS !== 'web') {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   const maps = require('react-native-maps');
   MapView = maps.default;
   Marker = maps.Marker;
+} else {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const reactLeaflet = require('react-leaflet');
+  LeafletMapContainer = reactLeaflet.MapContainer;
+  LeafletTileLayer = reactLeaflet.TileLayer;
+  LeafletMarker = reactLeaflet.Marker;
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  leafletDivIcon = require('leaflet').divIcon;
+
+  if (typeof document !== 'undefined' && !document.getElementById('leaflet-css')) {
+    const link = document.createElement('link');
+    link.id = 'leaflet-css';
+    link.rel = 'stylesheet';
+    link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    document.head.appendChild(link);
+  }
+}
+
+function makeWebIcon(emoji: string) {
+  return leafletDivIcon!({
+    html: `<div style="font-size:26px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))">${emoji}</div>`,
+    className: '',
+    iconSize: [30, 30],
+    iconAnchor: [15, 28],
+  });
 }
 
 export default function MapScreen() {
@@ -31,13 +63,30 @@ export default function MapScreen() {
     facilitiesService.list(geo).then((r) => setFacilities(r.data));
   }, [coords]);
 
-  if (Platform.OS === 'web' || !MapView) {
+  if (Platform.OS === 'web') {
     return (
       <SafeAreaView style={styles.flex} edges={['top']}>
-        <View style={styles.webFallback}>
-          <Text style={styles.webFallbackText}>
-            🗺️ The interactive map uses native device maps and is available on iOS/Android builds.
-          </Text>
+        <View style={styles.map}>
+          <LeafletMapContainer center={[coords.lat, coords.lng]} zoom={13} style={{ height: '100%', width: '100%' }}>
+            <LeafletTileLayer
+              attribution="&copy; OpenStreetMap contributors"
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
+            {clubs.map((c) => (
+              <LeafletMarker
+                key={c._id}
+                position={[c.location.coordinates[1], c.location.coordinates[0]]}
+                icon={makeWebIcon('🏟️')}
+              />
+            ))}
+            {facilities.map((f) => (
+              <LeafletMarker
+                key={f._id}
+                position={[f.location.coordinates[1], f.location.coordinates[0]]}
+                icon={makeWebIcon('📍')}
+              />
+            ))}
+          </LeafletMapContainer>
         </View>
       </SafeAreaView>
     );
@@ -75,6 +124,4 @@ const getStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     flex: { flex: 1, backgroundColor: colors.background },
     map: { flex: 1 },
-    webFallback: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
-    webFallbackText: { textAlign: 'center', color: colors.textSecondary },
   });
