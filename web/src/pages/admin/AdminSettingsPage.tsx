@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { adminService } from '../../services/resourceService';
 import type { FeatureFlagItem } from '../../services/resourceService';
 import { useToast } from '../../contexts/ToastContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 export function AdminSettingsPage() {
+  const { t } = useLanguage();
   const [flags, setFlags] = useState<FeatureFlagItem[]>([]);
   const { toast } = useToast();
 
@@ -15,17 +17,15 @@ export function AdminSettingsPage() {
 
   async function toggle(key: string, enabled: boolean) {
     await adminService.setFeatureFlag(key, enabled);
-    toast(`${key} ${enabled ? 'enabled' : 'disabled'}`);
+    toast(t(enabled ? 'admin.settings.toastEnabled' : 'admin.settings.toastDisabled', { key }));
     load();
   }
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[var(--color-text)]">Settings</h1>
-        <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-          Feature flags control which parts of SportConnect are active for all users.
-        </p>
+        <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('admin.settings.title')}</h1>
+        <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{t('admin.settings.subtitle')}</p>
       </div>
 
       <div className="card divide-y divide-[var(--color-border)]">

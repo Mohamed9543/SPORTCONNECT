@@ -4,8 +4,10 @@ import type { AuditLogItem } from '../../services/resourceService';
 import type { PaginationMeta } from '../../types';
 import { Pagination } from '../../components/Pagination';
 import { EmptyState } from '../../components/EmptyState';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 export function AdminAuditLogsPage() {
+  const { t } = useLanguage();
   const [logs, setLogs] = useState<AuditLogItem[]>([]);
   const [meta, setMeta] = useState<PaginationMeta | undefined>();
   const [page, setPage] = useState(1);
@@ -19,14 +21,12 @@ export function AdminAuditLogsPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-[var(--color-text)]">Audit Logs</h1>
-      <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-        Every sensitive admin action (suspensions, deletions, moderation) is recorded here.
-      </p>
+      <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('admin.auditLogs.title')}</h1>
+      <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{t('admin.auditLogs.subtitle')}</p>
 
       {logs.length === 0 ? (
         <div className="mt-6">
-          <EmptyState title="No audit entries yet" />
+          <EmptyState title={t('admin.auditLogs.emptyTitle')} />
         </div>
       ) : (
         <div className="card mt-4 divide-y divide-[var(--color-border)]">
@@ -34,7 +34,7 @@ export function AdminAuditLogsPage() {
             <div key={l._id} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
               <div>
                 <p className="font-medium text-[var(--color-text)]">
-                  {l.actor ? `${l.actor.firstName} ${l.actor.lastName}` : 'Deleted user'}{' '}
+                  {l.actor ? `${l.actor.firstName} ${l.actor.lastName}` : t('admin.common.deletedUser')}{' '}
                   <span className="font-normal text-[var(--color-text-secondary)]">— {l.action}</span>
                   {l.targetType && <span className="pill ml-2">{l.targetType}</span>}
                 </p>

@@ -2,10 +2,18 @@ import { useEffect, useState } from 'react';
 import { adminService } from '../../services/resourceService';
 import type { Club, PaginationMeta } from '../../types';
 import { Pagination } from '../../components/Pagination';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 const STATUSES = ['PENDING', 'APPROVED', 'REJECTED', 'SUSPENDED'];
+const STATUS_KEYS: Record<string, string> = {
+  PENDING: 'admin.status.pending',
+  APPROVED: 'admin.status.approved',
+  REJECTED: 'admin.status.rejected',
+  SUSPENDED: 'admin.status.suspended',
+};
 
 export function AdminClubsPage() {
+  const { t } = useLanguage();
   const [clubs, setClubs] = useState<Club[]>([]);
   const [meta, setMeta] = useState<PaginationMeta | undefined>();
   const [search, setSearch] = useState('');
@@ -39,20 +47,20 @@ export function AdminClubsPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-[var(--color-text)]">Clubs</h1>
+      <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('admin.clubs.title')}</h1>
 
       <div className="mt-4 flex flex-wrap gap-3">
         <input
           className="input max-w-sm"
-          placeholder="Search by name..."
+          placeholder={t('admin.clubs.searchPlaceholder')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
         <select className="input w-auto" value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">All statuses</option>
+          <option value="">{t('admin.common.allStatuses')}</option>
           {STATUSES.map((s) => (
             <option key={s} value={s}>
-              {s}
+              {t(STATUS_KEYS[s])}
             </option>
           ))}
         </select>
@@ -62,12 +70,12 @@ export function AdminClubsPage() {
         <table className="w-full text-left text-sm">
           <thead className="border-b border-[var(--color-border)] text-xs uppercase text-[var(--color-text-secondary)]">
             <tr>
-              <th className="px-4 py-3">Name</th>
-              <th className="px-4 py-3">Sports</th>
-              <th className="px-4 py-3">Rating</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Change status</th>
-              <th className="px-4 py-3">Verified</th>
+              <th className="px-4 py-3">{t('common.name')}</th>
+              <th className="px-4 py-3">{t('admin.clubs.sports')}</th>
+              <th className="px-4 py-3">{t('common.rating')}</th>
+              <th className="px-4 py-3">{t('admin.common.status')}</th>
+              <th className="px-4 py-3">{t('admin.common.changeStatus')}</th>
+              <th className="px-4 py-3">{t('admin.common.verified')}</th>
             </tr>
           </thead>
           <tbody>
@@ -87,7 +95,7 @@ export function AdminClubsPage() {
                   >
                     {STATUSES.map((s) => (
                       <option key={s} value={s}>
-                        {s}
+                        {t(STATUS_KEYS[s])}
                       </option>
                     ))}
                   </select>
@@ -97,7 +105,7 @@ export function AdminClubsPage() {
                     onClick={() => toggleVerified(c._id, !c.verified)}
                     className={`pill ${c.verified ? 'bg-[var(--color-primary)] text-white' : ''}`}
                   >
-                    {c.verified ? '✓ Verified' : 'Mark verified'}
+                    {c.verified ? t('admin.common.verifiedBadge') : t('admin.common.markVerified')}
                   </button>
                 </td>
               </tr>

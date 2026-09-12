@@ -4,16 +4,18 @@ import type { User, PaginationMeta } from '../../types';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Pagination } from '../../components/Pagination';
 import { useToast } from '../../contexts/ToastContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 const ROLE_FILTERS = [
-  { value: '', label: 'All roles' },
-  { value: 'USER', label: 'Users' },
-  { value: 'ORGANIZER', label: 'Club Owners' },
-  { value: 'ADMIN', label: 'Admins' },
+  { value: '', labelKey: 'admin.users.roleAll' },
+  { value: 'USER', labelKey: 'admin.users.roleUsers' },
+  { value: 'ORGANIZER', labelKey: 'admin.users.roleClubOwners' },
+  { value: 'ADMIN', labelKey: 'admin.users.roleAdmins' },
 ];
 
 export function AdminUsersPage() {
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [users, setUsers] = useState<User[]>([]);
   const [meta, setMeta] = useState<PaginationMeta | undefined>();
   const [search, setSearch] = useState('');
@@ -45,7 +47,7 @@ export function AdminUsersPage() {
   async function confirmSuspend() {
     if (!suspendTarget) return;
     await adminService.setSuspension(suspendTarget._id, true, suspendReason || undefined);
-    toast(`${suspendTarget.firstName} ${suspendTarget.lastName} suspended`);
+    toast(t('admin.users.toastSuspended', { name: `${suspendTarget.firstName} ${suspendTarget.lastName}` }));
     setSuspendTarget(null);
     setSuspendReason('');
     load();
@@ -53,40 +55,40 @@ export function AdminUsersPage() {
 
   async function reactivate(u: User) {
     await adminService.setSuspension(u._id, false);
-    toast(`${u.firstName} ${u.lastName} reactivated`);
+    toast(t('admin.users.toastReactivated', { name: `${u.firstName} ${u.lastName}` }));
     load();
   }
 
   async function confirmDelete() {
     if (!deleteTarget) return;
     await adminService.deleteUser(deleteTarget._id);
-    toast('User deleted');
+    toast(t('admin.users.toastDeleted'));
     setDeleteTarget(null);
     load();
   }
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-[var(--color-text)]">Users</h1>
+      <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('admin.users.title')}</h1>
 
       <div className="mt-4 flex flex-wrap gap-3">
         <input
           className="input max-w-sm"
-          placeholder="Search by name or email..."
+          placeholder={t('admin.users.searchPlaceholder')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
         <select className="input w-auto" value={role} onChange={(e) => setRole(e.target.value)}>
           {ROLE_FILTERS.map((r) => (
             <option key={r.value} value={r.value}>
-              {r.label}
+              {t(r.labelKey)}
             </option>
           ))}
         </select>
         <select className="input w-auto" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as any)}>
-          <option value="all">All statuses</option>
-          <option value="active">Active</option>
-          <option value="suspended">Suspended</option>
+          <option value="all">{t('admin.common.allStatuses')}</option>
+          <option value="active">{t('admin.users.statusActive')}</option>
+          <option value="suspended">{t('admin.users.statusSuspended')}</option>
         </select>
       </div>
 
@@ -94,11 +96,11 @@ export function AdminUsersPage() {
         <table className="w-full text-left text-sm">
           <thead className="border-b border-[var(--color-border)] text-xs uppercase text-[var(--color-text-secondary)]">
             <tr>
-              <th className="px-4 py-3">Name</th>
-              <th className="px-4 py-3">Email</th>
-              <th className="px-4 py-3">Role</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Actions</th>
+              <th className="px-4 py-3">{t('common.name')}</th>
+              <th className="px-4 py-3">{t('admin.common.email')}</th>
+              <th className="px-4 py-3">{t('admin.users.role')}</th>
+              <th className="px-4 py-3">{t('admin.common.status')}</th>
+              <th className="px-4 py-3">{t('admin.common.actions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -114,24 +116,24 @@ export function AdminUsersPage() {
                 <td className="px-4 py-3">
                   {u.isSuspended ? (
                     <span className="pill bg-red-100 text-red-700" title={u.suspensionReason || undefined}>
-                      Suspended
+                      {t('admin.users.statusSuspended')}
                     </span>
                   ) : (
-                    <span className="pill bg-green-100 text-green-700">Active</span>
+                    <span className="pill bg-green-100 text-green-700">{t('admin.users.statusActive')}</span>
                   )}
                 </td>
                 <td className="flex gap-2 px-4 py-3">
                   {u.isSuspended ? (
                     <button onClick={() => reactivate(u)} className="text-xs font-semibold text-amber-600">
-                      Reactivate
+                      {t('admin.users.reactivate')}
                     </button>
                   ) : (
                     <button onClick={() => setSuspendTarget(u)} className="text-xs font-semibold text-amber-600">
-                      Suspend
+                      {t('admin.users.suspend')}
                     </button>
                   )}
                   <button onClick={() => setDeleteTarget(u)} className="text-xs font-semibold text-red-600">
-                    Delete
+                    {t('common.delete')}
                   </button>
                 </td>
               </tr>
@@ -146,15 +148,13 @@ export function AdminUsersPage() {
         <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/40 p-4">
           <div className="card w-full max-w-sm p-6">
             <h2 className="font-bold text-[var(--color-text)]">
-              Suspend {suspendTarget.firstName} {suspendTarget.lastName}?
+              {t('admin.users.suspendModalTitle', { name: `${suspendTarget.firstName} ${suspendTarget.lastName}` })}
             </h2>
-            <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-              Optionally note why - visible to admins only, in the account status and audit log.
-            </p>
+            <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{t('admin.users.suspendModalDesc')}</p>
             <textarea
               className="input mt-3"
               rows={3}
-              placeholder="Reason (optional)"
+              placeholder={t('admin.users.suspendReasonPlaceholder')}
               value={suspendReason}
               onChange={(e) => setSuspendReason(e.target.value)}
             />
@@ -166,13 +166,13 @@ export function AdminUsersPage() {
                 }}
                 className="btn-secondary flex-1"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 onClick={confirmSuspend}
                 className="flex-1 rounded-xl bg-amber-600 px-5 py-2.5 font-semibold text-white hover:opacity-90"
               >
-                Suspend
+                {t('admin.users.suspend')}
               </button>
             </div>
           </div>
@@ -181,9 +181,9 @@ export function AdminUsersPage() {
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
-        title={`Delete ${deleteTarget?.firstName} ${deleteTarget?.lastName}?`}
-        description="This cannot be undone."
-        confirmLabel="Delete"
+        title={t('admin.users.deleteModalTitle', { name: `${deleteTarget?.firstName} ${deleteTarget?.lastName}` })}
+        description={t('admin.common.actionCannotBeUndone')}
+        confirmLabel={t('common.delete')}
         danger
         onCancel={() => setDeleteTarget(null)}
         onConfirm={confirmDelete}

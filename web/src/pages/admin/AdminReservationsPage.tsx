@@ -3,10 +3,18 @@ import { adminService } from '../../services/resourceService';
 import type { Reservation, Facility, PaginationMeta } from '../../types';
 import { EmptyState } from '../../components/EmptyState';
 import { Pagination } from '../../components/Pagination';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 const STATUSES = ['', 'PENDING', 'CONFIRMED', 'CANCELLED', 'COMPLETED'];
+const STATUS_KEYS: Record<string, string> = {
+  PENDING: 'admin.status.pending',
+  CONFIRMED: 'admin.status.confirmed',
+  CANCELLED: 'admin.status.cancelled',
+  COMPLETED: 'admin.status.completed',
+};
 
 export function AdminReservationsPage() {
+  const { t } = useLanguage();
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [meta, setMeta] = useState<PaginationMeta | undefined>();
   const [status, setStatus] = useState('');
@@ -28,18 +36,18 @@ export function AdminReservationsPage() {
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-[var(--color-text)]">Reservations</h1>
+        <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('admin.reservations.title')}</h1>
         <div className="flex flex-wrap gap-3">
           <input
             className="input max-w-xs"
-            placeholder="Search by code, user or facility..."
+            placeholder={t('admin.reservations.searchPlaceholder')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
           <select className="input w-auto" value={status} onChange={(e) => setStatus(e.target.value)}>
             {STATUSES.map((s) => (
               <option key={s} value={s}>
-                {s || 'All statuses'}
+                {s ? t(STATUS_KEYS[s]) : t('admin.common.allStatuses')}
               </option>
             ))}
           </select>
@@ -47,18 +55,18 @@ export function AdminReservationsPage() {
       </div>
 
       {reservations.length === 0 ? (
-        <EmptyState title="No reservations found" />
+        <EmptyState title={t('admin.reservations.emptyTitle')} />
       ) : (
         <div className="card overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-[var(--color-border)] text-xs uppercase text-[var(--color-text-secondary)]">
               <tr>
-                <th className="px-4 py-3">Code</th>
-                <th className="px-4 py-3">User</th>
-                <th className="px-4 py-3">Facility</th>
-                <th className="px-4 py-3">Date</th>
-                <th className="px-4 py-3">Price</th>
-                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">{t('admin.reservations.code')}</th>
+                <th className="px-4 py-3">{t('admin.common.user')}</th>
+                <th className="px-4 py-3">{t('common.facility')}</th>
+                <th className="px-4 py-3">{t('common.date')}</th>
+                <th className="px-4 py-3">{t('admin.reservations.price')}</th>
+                <th className="px-4 py-3">{t('admin.common.status')}</th>
               </tr>
             </thead>
             <tbody>

@@ -4,10 +4,18 @@ import type { ReportItem } from '../../services/resourceService';
 import type { PaginationMeta } from '../../types';
 import { Pagination } from '../../components/Pagination';
 import { EmptyState } from '../../components/EmptyState';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 const STATUSES = ['PENDING', 'REVIEWING', 'RESOLVED', 'REJECTED'];
+const STATUS_KEYS: Record<string, string> = {
+  PENDING: 'admin.status.pending',
+  REVIEWING: 'admin.status.reviewing',
+  RESOLVED: 'admin.status.resolved',
+  REJECTED: 'admin.status.rejected',
+};
 
 export function AdminReportsPage() {
+  const { t } = useLanguage();
   const [reports, setReports] = useState<ReportItem[]>([]);
   const [meta, setMeta] = useState<PaginationMeta | undefined>();
   const [page, setPage] = useState(1);
@@ -31,36 +39,36 @@ export function AdminReportsPage() {
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-[var(--color-text)]">Reports</h1>
+        <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('admin.reports.title')}</h1>
         <select className="input w-auto" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-          <option value="">All statuses</option>
+          <option value="">{t('admin.common.allStatuses')}</option>
           {STATUSES.map((s) => (
             <option key={s} value={s}>
-              {s}
+              {t(STATUS_KEYS[s])}
             </option>
           ))}
         </select>
       </div>
 
       {reports.length === 0 ? (
-        <EmptyState title="No reports" description="Nothing has been reported yet." />
+        <EmptyState title={t('admin.reports.emptyTitle')} description={t('admin.reports.emptyDesc')} />
       ) : (
         <div className="card overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-[var(--color-border)] text-xs uppercase text-[var(--color-text-secondary)]">
               <tr>
-                <th className="px-4 py-3">Reporter</th>
-                <th className="px-4 py-3">Target</th>
-                <th className="px-4 py-3">Reason</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Change status</th>
+                <th className="px-4 py-3">{t('admin.reports.reporter')}</th>
+                <th className="px-4 py-3">{t('admin.common.target')}</th>
+                <th className="px-4 py-3">{t('admin.reports.reason')}</th>
+                <th className="px-4 py-3">{t('admin.common.status')}</th>
+                <th className="px-4 py-3">{t('admin.common.changeStatus')}</th>
               </tr>
             </thead>
             <tbody>
               {reports.map((r) => (
                 <tr key={r._id} className="border-b border-[var(--color-border)] last:border-0">
                   <td className="px-4 py-3 text-[var(--color-text-secondary)]">
-                    {r.reporter ? `${r.reporter.firstName} ${r.reporter.lastName}` : 'Deleted user'}
+                    {r.reporter ? `${r.reporter.firstName} ${r.reporter.lastName}` : t('admin.common.deletedUser')}
                   </td>
                   <td className="px-4 py-3">
                     <span className="pill">{r.targetType}</span>
@@ -80,7 +88,7 @@ export function AdminReportsPage() {
                     >
                       {STATUSES.map((s) => (
                         <option key={s} value={s}>
-                          {s}
+                          {t(STATUS_KEYS[s])}
                         </option>
                       ))}
                     </select>

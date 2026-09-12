@@ -5,8 +5,10 @@ import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Pagination } from '../../components/Pagination';
 import { useToast } from '../../contexts/ToastContext';
 import { EmptyState } from '../../components/EmptyState';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 export function AdminGroupsPage() {
+  const { t } = useLanguage();
   const [groups, setGroups] = useState<GroupItem[]>([]);
   const [meta, setMeta] = useState<PaginationMeta | undefined>();
   const [page, setPage] = useState(1);
@@ -25,29 +27,29 @@ export function AdminGroupsPage() {
   async function confirmDelete() {
     if (!target) return;
     await adminService.deleteGroup(target._id);
-    toast('Group removed');
+    toast(t('admin.groups.toastRemoved'));
     setTarget(null);
     load();
   }
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-[var(--color-text)]">Groups</h1>
+      <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('admin.groups.title')}</h1>
 
       {groups.length === 0 ? (
         <div className="mt-6">
-          <EmptyState title="No groups yet" />
+          <EmptyState title={t('admin.groups.emptyTitle')} />
         </div>
       ) : (
         <div className="card mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-[var(--color-border)] text-xs uppercase text-[var(--color-text-secondary)]">
               <tr>
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Sport</th>
-                <th className="px-4 py-3">City</th>
-                <th className="px-4 py-3">Members</th>
-                <th className="px-4 py-3">Actions</th>
+                <th className="px-4 py-3">{t('common.name')}</th>
+                <th className="px-4 py-3">{t('admin.common.sport')}</th>
+                <th className="px-4 py-3">{t('admin.groups.city')}</th>
+                <th className="px-4 py-3">{t('admin.common.membersHeader')}</th>
+                <th className="px-4 py-3">{t('admin.common.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -61,7 +63,7 @@ export function AdminGroupsPage() {
                   <td className="px-4 py-3 text-[var(--color-text-secondary)]">{g.memberCount}</td>
                   <td className="px-4 py-3">
                     <button onClick={() => setTarget(g)} className="text-xs font-semibold text-[var(--color-error)]">
-                      Delete
+                      {t('common.delete')}
                     </button>
                   </td>
                 </tr>
@@ -75,9 +77,9 @@ export function AdminGroupsPage() {
 
       <ConfirmDialog
         open={Boolean(target)}
-        title="Delete this group?"
-        description="This action cannot be undone."
-        confirmLabel="Delete"
+        title={t('admin.groups.confirmTitle')}
+        description={t('admin.common.actionCannotBeUndone')}
+        confirmLabel={t('common.delete')}
         danger
         onCancel={() => setTarget(null)}
         onConfirm={confirmDelete}

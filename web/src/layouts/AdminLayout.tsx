@@ -1,25 +1,27 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { useLanguage } from '../contexts/LanguageContext';
 
 const NAV_ITEMS = [
-  { to: '/admin', label: 'Dashboard', end: true },
-  { to: '/admin/analytics', label: 'Analytics' },
-  { to: '/admin/users', label: 'Users' },
-  { to: '/admin/clubs', label: 'Clubs' },
-  { to: '/admin/facilities', label: 'Facilities' },
-  { to: '/admin/activities', label: 'Activities' },
-  { to: '/admin/events', label: 'Events' },
-  { to: '/admin/groups', label: 'Groups' },
-  { to: '/admin/reviews', label: 'Reviews' },
-  { to: '/admin/reservations', label: 'Reservations' },
-  { to: '/admin/reports', label: 'Reports' },
-  { to: '/admin/audit-logs', label: 'Audit Logs' },
-  { to: '/admin/settings', label: 'Settings' },
+  { to: '/admin', key: 'admin.nav.dashboard', end: true },
+  { to: '/admin/analytics', key: 'admin.nav.analytics' },
+  { to: '/admin/users', key: 'admin.nav.users' },
+  { to: '/admin/clubs', key: 'admin.nav.clubs' },
+  { to: '/admin/facilities', key: 'admin.nav.facilities' },
+  { to: '/admin/activities', key: 'admin.nav.activities' },
+  { to: '/admin/events', key: 'admin.nav.events' },
+  { to: '/admin/groups', key: 'admin.nav.groups' },
+  { to: '/admin/reviews', key: 'admin.nav.reviews' },
+  { to: '/admin/reservations', key: 'admin.nav.reservations' },
+  { to: '/admin/reports', key: 'admin.nav.reports' },
+  { to: '/admin/audit-logs', key: 'admin.nav.auditLogs' },
+  { to: '/admin/settings', key: 'admin.nav.settings' },
 ];
 
 export function AdminLayout() {
   const { logout } = useAuth();
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   return (
     <div className="min-h-screen bg-[var(--color-background)] md:flex">
@@ -41,12 +43,12 @@ export function AdminLayout() {
                 }`
               }
             >
-              {item.label}
+              {t(item.key)}
             </NavLink>
           ))}
         </nav>
         <button onClick={logout} className="btn-secondary mt-6 hidden w-full md:inline-flex">
-          Log out
+          {t('nav.logout')}
         </button>
       </aside>
       <main className="flex-1 p-4 md:p-8">

@@ -4,9 +4,11 @@ import type { Activity, PaginationMeta } from '../../types';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Pagination } from '../../components/Pagination';
 import { useToast } from '../../contexts/ToastContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 export function AdminActivitiesPage() {
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [activities, setActivities] = useState<Activity[]>([]);
   const [meta, setMeta] = useState<PaginationMeta | undefined>();
   const [page, setPage] = useState(1);
@@ -24,25 +26,25 @@ export function AdminActivitiesPage() {
   async function confirmRemove() {
     if (!target) return;
     await adminService.deleteActivity(target._id);
-    toast('Activity removed');
+    toast(t('admin.activities.toastRemoved'));
     setTarget(null);
     load();
   }
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-[var(--color-text)]">Activities</h1>
+      <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('admin.activities.title')}</h1>
 
       <div className="card mt-4 overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-[var(--color-border)] text-xs uppercase text-[var(--color-text-secondary)]">
             <tr>
-              <th className="px-4 py-3">Title</th>
-              <th className="px-4 py-3">Organizer</th>
-              <th className="px-4 py-3">Participants</th>
-              <th className="px-4 py-3">Date</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Actions</th>
+              <th className="px-4 py-3">{t('admin.common.titleColumn')}</th>
+              <th className="px-4 py-3">{t('admin.activities.organizer')}</th>
+              <th className="px-4 py-3">{t('admin.common.participants')}</th>
+              <th className="px-4 py-3">{t('common.date')}</th>
+              <th className="px-4 py-3">{t('admin.common.status')}</th>
+              <th className="px-4 py-3">{t('admin.common.actions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -63,7 +65,7 @@ export function AdminActivitiesPage() {
                   </td>
                   <td className="px-4 py-3">
                     <button onClick={() => setTarget(a)} className="text-xs font-semibold text-red-600">
-                      Remove
+                      {t('admin.activities.remove')}
                     </button>
                   </td>
                 </tr>
@@ -77,9 +79,9 @@ export function AdminActivitiesPage() {
 
       <ConfirmDialog
         open={Boolean(target)}
-        title="Remove this activity?"
-        description="This action cannot be undone."
-        confirmLabel="Remove"
+        title={t('admin.activities.confirmTitle')}
+        description={t('admin.common.actionCannotBeUndone')}
+        confirmLabel={t('admin.activities.remove')}
         danger
         onCancel={() => setTarget(null)}
         onConfirm={confirmRemove}
