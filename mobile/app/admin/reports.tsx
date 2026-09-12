@@ -37,13 +37,13 @@ export default function AdminReportsScreen() {
           <View style={styles.card}>
             <View style={styles.headerRow}>
               <Text style={styles.reporter}>
-                {item.reporter.firstName} {item.reporter.lastName}
+                {item.reporter ? `${item.reporter.firstName} ${item.reporter.lastName}` : 'Deleted user'}
               </Text>
               <View style={styles.pill}>
                 <Text style={styles.pillText}>{item.targetType}</Text>
               </View>
             </View>
-            <Text style={styles.reporterEmail}>{item.reporter.email}</Text>
+            {item.reporter && <Text style={styles.reporterEmail}>{item.reporter.email}</Text>}
             <Text style={styles.reason}>{item.reason}</Text>
             {item.description && <Text style={styles.description}>{item.description}</Text>}
             <View style={styles.statusRow}>

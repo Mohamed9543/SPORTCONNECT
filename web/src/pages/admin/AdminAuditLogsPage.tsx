@@ -27,7 +27,7 @@ export function AdminAuditLogsPage() {
             <div key={l._id} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
               <div>
                 <p className="font-medium text-[var(--color-text)]">
-                  {l.actor.firstName} {l.actor.lastName}{' '}
+                  {l.actor ? `${l.actor.firstName} ${l.actor.lastName}` : 'Deleted user'}{' '}
                   <span className="font-normal text-[var(--color-text-secondary)]">— {l.action}</span>
                   {l.targetType && <span className="pill ml-2">{l.targetType}</span>}
                 </p>

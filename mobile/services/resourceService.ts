@@ -179,7 +179,9 @@ export interface FeatureFlagItem {
 
 export interface ReportItem {
   _id: string;
-  reporter: { firstName: string; lastName: string; email: string };
+  // Populated from a User ref that can be hard-deleted (see adminService.deleteUser),
+  // so a reporter who has since been deleted comes back as null.
+  reporter: { firstName: string; lastName: string; email: string } | null;
   targetType: string;
   targetId: string;
   reason: string;
@@ -190,7 +192,9 @@ export interface ReportItem {
 
 export interface AuditLogItem {
   _id: string;
-  actor: { firstName: string; lastName: string; email: string };
+  // Populated from a User ref that can be hard-deleted (see adminService.deleteUser),
+  // so an actor who has since been deleted comes back as null.
+  actor: { firstName: string; lastName: string; email: string } | null;
   action: string;
   targetType?: string;
   targetId?: string;

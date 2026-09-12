@@ -52,7 +52,7 @@ export function AdminReportsPage() {
               {reports.map((r) => (
                 <tr key={r._id} className="border-b border-[var(--color-border)] last:border-0">
                   <td className="px-4 py-3 text-[var(--color-text-secondary)]">
-                    {r.reporter.firstName} {r.reporter.lastName}
+                    {r.reporter ? `${r.reporter.firstName} ${r.reporter.lastName}` : 'Deleted user'}
                   </td>
                   <td className="px-4 py-3">
                     <span className="pill">{r.targetType}</span>

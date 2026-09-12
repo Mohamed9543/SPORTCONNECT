@@ -44,7 +44,7 @@ export default function AdminReviewsScreen() {
           <View style={styles.card}>
             <View style={styles.headerRow}>
               <Text style={styles.author}>
-                {item.user.firstName} {item.user.lastName}
+                {item.user ? `${item.user.firstName} ${item.user.lastName}` : 'Deleted user'}
               </Text>
               <View style={styles.pill}>
                 <Text style={styles.pillText}>{item.targetType}</Text>

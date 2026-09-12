@@ -148,7 +148,9 @@ export interface Favorite {
 
 export interface Review {
   _id: string;
-  user: { _id: string; firstName: string; lastName: string; avatar?: string };
+  // Populated from a User ref that can be hard-deleted (see admin user
+  // deletion), so a reviewer who has since been deleted comes back as null.
+  user: { _id: string; firstName: string; lastName: string; avatar?: string } | null;
   targetType: string;
   targetId: string;
   rating: number;

@@ -28,7 +28,7 @@ export default function AdminAuditLogsScreen() {
           <View style={styles.card}>
             <View style={styles.headerRow}>
               <Text style={styles.actor}>
-                {item.actor.firstName} {item.actor.lastName}
+                {item.actor ? `${item.actor.firstName} ${item.actor.lastName}` : 'Deleted user'}
               </Text>
               <Text style={styles.date}>{new Date(item.createdAt).toLocaleString()}</Text>
             </View>
