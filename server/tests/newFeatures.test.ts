@@ -259,8 +259,8 @@ describe('Google auth', () => {
     expect(res.body.data.configured).toBe(false);
   });
 
-  it('rejects a google login attempt when not configured', async () => {
+  it('rejects a google login attempt when the ENABLE_GOOGLE_LOGIN feature flag is off (its default)', async () => {
     const res = await request(app).post('/api/auth/google').send({ idToken: 'fake' });
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(403);
   });
 });

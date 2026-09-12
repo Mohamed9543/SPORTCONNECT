@@ -16,6 +16,7 @@ export interface IUser extends Document {
   availability?: string[];
   role: UserRole;
   isSuspended: boolean;
+  suspensionReason?: string;
   emailVerified: boolean;
   verificationTokenHash?: string;
   verificationTokenExpires?: Date;
@@ -53,6 +54,7 @@ const userSchema = new Schema<IUser>(
     availability: { type: [String], default: [] },
     role: { type: String, enum: USER_ROLES, default: 'USER' },
     isSuspended: { type: Boolean, default: false },
+    suspensionReason: { type: String, default: '' },
     // Defaults to true so existing/seeded accounts aren't locked out; registration
     // explicitly sets this false and sends a verification link.
     emailVerified: { type: Boolean, default: true },

@@ -21,6 +21,7 @@ import { googleLogin, googleAuthStatus } from '../controllers/googleAuthControll
 import { validate } from '../middleware/validate';
 import { requireAuth } from '../middleware/auth';
 import { authLimiter } from '../middleware/authLimiter';
+import { requireFeature } from '../middleware/requireFeature';
 
 const router = Router();
 
@@ -36,6 +37,6 @@ router.post('/forgot-password', authLimiter, emailOnlyValidator, validate, forgo
 router.post('/reset-password/:token', authLimiter, resetPasswordValidator, validate, resetPassword);
 
 router.get('/google/status', googleAuthStatus);
-router.post('/google', authLimiter, googleLogin);
+router.post('/google', authLimiter, requireFeature('ENABLE_GOOGLE_LOGIN'), googleLogin);
 
 export default router;

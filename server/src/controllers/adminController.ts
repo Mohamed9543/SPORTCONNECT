@@ -79,12 +79,18 @@ export async function listUsers(req: AuthRequest, res: Response) {
 }
 
 export async function setUserSuspension(req: AuthRequest, res: Response) {
-  const { suspended } = req.body;
+  const { suspended, reason } = req.body;
   const user = await User.findById(req.params.id);
   if (!user) throw ApiError.notFound('User not found');
   user.isSuspended = Boolean(suspended);
+  user.suspensionReason = suspended ? String(reason || '') : '';
   await user.save();
-  await logAudit(req.user!.userId, suspended ? 'user.suspend' : 'user.reactivate', { type: 'User', id: user._id.toString() });
+  await logAudit(
+    req.user!.userId,
+    suspended ? 'user.suspend' : 'user.reactivate',
+    { type: 'User', id: user._id.toString() },
+    suspended ? { reason: user.suspensionReason } : undefined,
+  );
   res.json({ success: true, data: user });
 }
 
@@ -183,6 +189,19 @@ export async function listAdminReservations(req: AuthRequest, res: Response) {
   const pagination = getPagination(req);
   const filter: Record<string, unknown> = {};
   if (req.query.status) filter.status = req.query.status;
+
+  if (req.query.search) {
+    const regex = new RegExp(String(req.query.search), 'i');
+    const [matchingUsers, matchingFacilities] = await Promise.all([
+      User.find({ $or: [{ firstName: regex }, { lastName: regex }, { email: regex }] }).select('_id'),
+      Facility.find({ name: regex }).select('_id'),
+    ]);
+    filter.$or = [
+      { bookingCode: regex },
+      { user: { $in: matchingUsers.map((u) => u._id) } },
+      { facility: { $in: matchingFacilities.map((f) => f._id) } },
+    ];
+  }
 
   const [reservations, total] = await Promise.all([
     Reservation.find(filter)
