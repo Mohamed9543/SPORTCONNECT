@@ -15,6 +15,8 @@ export interface User {
   skillLevel: 'Beginner' | 'Intermediate' | 'Advanced' | 'Professional';
   role: 'USER' | 'ORGANIZER' | 'MODERATOR' | 'ADMIN';
   points?: number;
+  isSuspended?: boolean;
+  createdAt?: string;
 }
 
 export interface Club {
@@ -32,6 +34,8 @@ export interface Club {
   amenities: string[];
   priceRange: string;
   isOpenNow?: boolean;
+  status: string;
+  verified: boolean;
 }
 
 export interface Facility {
@@ -50,6 +54,18 @@ export interface Facility {
   amenities: string[];
   isOpenNow?: boolean;
   isAvailableNow?: boolean;
+  status: string;
+  verified: boolean;
+}
+
+export interface Review {
+  _id: string;
+  user: { _id: string; firstName: string; lastName: string; avatar?: string };
+  targetType: string;
+  targetId: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
 }
 
 export interface Slot {
@@ -82,12 +98,14 @@ export interface Activity {
 
 export interface Reservation {
   _id: string;
-  facility: Facility | string;
+  user?: { _id: string; firstName: string; lastName: string; email: string } | string;
+  facility: Facility | { _id: string; name: string } | string;
   date: string;
   startTime: string;
   endTime: string;
   price: number;
   status: 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'COMPLETED';
+  bookingCode?: string;
 }
 
 export interface Favorite {

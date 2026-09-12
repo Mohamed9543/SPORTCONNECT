@@ -20,6 +20,8 @@ export default function ProfileScreen() {
   const styles = getStyles(colors);
   if (!user) return null;
 
+  const links = user.role === 'ADMIN' ? [...LINKS, { href: '/admin', label: 'Admin Dashboard', icon: '🛠️' }] : LINKS;
+
   return (
     <SafeAreaView style={styles.flex} edges={['top']}>
       <View style={styles.container}>
@@ -44,7 +46,7 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.linkList}>
-          {LINKS.map((link) => (
+          {links.map((link) => (
             <Pressable key={link.href} style={styles.linkRow} onPress={() => router.push(link.href as any)}>
               <Text style={styles.linkIcon}>{link.icon}</Text>
               <Text style={styles.linkLabel}>{link.label}</Text>

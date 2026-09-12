@@ -9,6 +9,8 @@ import type {
   Reservation,
   Favorite,
   NotificationItem,
+  Review,
+  User,
 } from '../types';
 
 export interface GeoQuery {
@@ -132,4 +134,115 @@ export const recommendationsService = {
   list: async (params: { lat?: number; lng?: number }) =>
     (await api.get<ApiResponse<Array<{ activity: Activity; matchPercent: number }>>>('/recommendations', { params }))
       .data.data,
+};
+
+// ---------------------------------------------------------------------------
+// Admin — mirrors web/src/services/resourceService.ts's adminService so the
+// mobile admin dashboard talks to the exact same endpoints.
+// ---------------------------------------------------------------------------
+
+export interface AdminStats {
+  totals: {
+    users: number;
+    clubs: number;
+    facilities: number;
+    activities: number;
+    reservations: number;
+    events: number;
+    revenue: number;
+  };
+  charts: {
+    usersGrowth: Array<{ _id: string; count: number }>;
+    bookingsPerDay: Array<{ _id: string; count: number }>;
+    popularSports: Array<{ _id: string; count: number }>;
+    activeCities: Array<{ _id: string; count: number }>;
+  };
+}
+
+export interface AdminAnalytics {
+  dau: number;
+  mau: number;
+  newUsersThisWeek: number;
+  totalUsers: number;
+  totalReservations: number;
+  totalActivities: number;
+  activeThisWeek: number;
+  retentionRate: number;
+  cancellationRate: number;
+}
+
+export interface FeatureFlagItem {
+  key: string;
+  enabled: boolean;
+  description?: string;
+}
+
+export interface ReportItem {
+  _id: string;
+  reporter: { firstName: string; lastName: string; email: string };
+  targetType: string;
+  targetId: string;
+  reason: string;
+  description?: string;
+  status: 'PENDING' | 'REVIEWING' | 'RESOLVED' | 'REJECTED';
+  createdAt: string;
+}
+
+export interface AuditLogItem {
+  _id: string;
+  actor: { firstName: string; lastName: string; email: string };
+  action: string;
+  targetType?: string;
+  targetId?: string;
+  metadata?: Record<string, unknown>;
+  createdAt: string;
+}
+
+export const adminService = {
+  stats: async () => (await api.get<ApiResponse<AdminStats>>('/admin/stats')).data.data,
+  analytics: async () => (await api.get<ApiResponse<AdminAnalytics>>('/admin/analytics')).data.data,
+
+  users: async (params: { search?: string; page?: number }) =>
+    (await api.get<ApiListResponse<User>>('/admin/users', { params })).data,
+  setUserSuspension: async (id: string, suspended: boolean) =>
+    (await api.patch(`/admin/users/${id}/suspension`, { suspended })).data,
+  deleteUser: async (id: string) => api.delete(`/admin/users/${id}`),
+
+  clubs: async (params: { page?: number }) => (await api.get<ApiListResponse<Club>>('/clubs', { params })).data,
+  moderateClub: async (id: string, status: string) => api.patch(`/admin/clubs/${id}/status`, { status }),
+  setClubVerified: async (id: string, verified: boolean) =>
+    (await api.patch<ApiResponse<Club>>(`/admin/clubs/${id}/verified`, { verified })).data.data,
+
+  facilities: async (params: { page?: number }) =>
+    (await api.get<ApiListResponse<Facility>>('/facilities', { params })).data,
+  moderateFacility: async (id: string, status: string) => api.patch(`/admin/facilities/${id}/status`, { status }),
+  setFacilityVerified: async (id: string, verified: boolean) =>
+    (await api.patch<ApiResponse<Facility>>(`/admin/facilities/${id}/verified`, { verified })).data.data,
+
+  activities: async (params: { page?: number }) =>
+    (await api.get<ApiListResponse<Activity>>('/admin/activities', { params })).data,
+  deleteActivity: async (id: string) => api.delete(`/admin/activities/${id}`),
+
+  events: async (params: { page?: number }) => (await api.get<ApiListResponse<EventItem>>('/admin/events', { params })).data,
+  deleteEvent: async (id: string) => api.delete(`/admin/events/${id}`),
+
+  groups: async (params: { page?: number }) => (await api.get<ApiListResponse<GroupItem>>('/admin/groups', { params })).data,
+  deleteGroup: async (id: string) => api.delete(`/admin/groups/${id}`),
+
+  reviews: async (params: { page?: number }) => (await api.get<ApiListResponse<Review>>('/admin/reviews', { params })).data,
+  deleteReview: async (id: string) => api.delete(`/admin/reviews/${id}`),
+
+  reservations: async (params: { status?: string; page?: number }) =>
+    (await api.get<ApiListResponse<Reservation>>('/admin/reservations', { params })).data,
+
+  reports: async (params: { status?: string; page?: number }) =>
+    (await api.get<ApiListResponse<ReportItem>>('/admin/reports', { params })).data,
+  updateReportStatus: async (id: string, status: string) => api.patch(`/admin/reports/${id}`, { status }),
+
+  auditLogs: async (params: { page?: number }) =>
+    (await api.get<ApiListResponse<AuditLogItem>>('/admin/audit-logs', { params })).data,
+
+  featureFlags: async () => (await api.get<ApiListResponse<FeatureFlagItem>>('/admin/feature-flags')).data.data,
+  setFeatureFlag: async (key: string, enabled: boolean) =>
+    (await api.patch<ApiResponse<FeatureFlagItem>>(`/admin/feature-flags/${key}`, { enabled })).data.data,
 };
