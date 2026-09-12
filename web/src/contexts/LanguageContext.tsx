@@ -6,7 +6,7 @@ import { TRANSLATIONS, RTL_LOCALES } from '../i18n/translations';
 interface LanguageContextValue {
   locale: Locale;
   setLocale: (locale: Locale) => void;
-  t: (key: string) => string;
+  t: (key: string, vars?: Record<string, string | number>) => string;
   isRtl: boolean;
 }
 
@@ -30,8 +30,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(STORAGE_KEY, next);
   }
 
-  function t(key: string): string {
-    return TRANSLATIONS[locale][key] ?? TRANSLATIONS.en[key] ?? key;
+  function t(key: string, vars?: Record<string, string | number>): string {
+    const raw = TRANSLATIONS[locale][key] ?? TRANSLATIONS.en[key] ?? key;
+    if (!vars) return raw;
+    return Object.entries(vars).reduce((str, [name, value]) => str.replaceAll(`{${name}}`, String(value)), raw);
   }
 
   return <LanguageContext.Provider value={{ locale, setLocale, t, isRtl }}>{children}</LanguageContext.Provider>;

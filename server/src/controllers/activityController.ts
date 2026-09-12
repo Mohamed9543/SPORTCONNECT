@@ -34,6 +34,17 @@ export async function listActivities(req: AuthRequest, res: Response) {
   res.json({ success: true, data: activities, meta: buildPaginationMeta(total, pagination) });
 }
 
+export async function listMyActivities(req: AuthRequest, res: Response) {
+  const userId = req.user!.userId;
+  const activities = await Activity.find({
+    deletedAt: { $exists: false },
+    $or: [{ organizer: userId }, { participants: userId }],
+  })
+    .populate('organizer', 'firstName lastName avatar')
+    .sort({ date: -1 });
+  res.json({ success: true, data: activities });
+}
+
 export async function getActivity(req: AuthRequest, res: Response) {
   const activity = await Activity.findById(req.params.id).populate('organizer', 'firstName lastName avatar');
   if (!activity || activity.deletedAt) throw ApiError.notFound('Activity not found');

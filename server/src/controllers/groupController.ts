@@ -19,6 +19,13 @@ export async function listGroups(req: AuthRequest, res: Response) {
   res.json({ success: true, data: groups, meta: buildPaginationMeta(total, pagination) });
 }
 
+export async function listMyGroups(req: AuthRequest, res: Response) {
+  const memberships = await GroupMember.find({ user: req.user!.userId }).select('group');
+  const groupIds = memberships.map((m) => m.group);
+  const groups = await Group.find({ _id: { $in: groupIds } }).sort({ memberCount: -1 });
+  res.json({ success: true, data: groups });
+}
+
 export async function getGroup(req: AuthRequest, res: Response) {
   const group = await Group.findById(req.params.id);
   if (!group) throw ApiError.notFound('Group not found');

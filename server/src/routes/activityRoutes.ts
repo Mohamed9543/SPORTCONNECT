@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   listActivities,
+  listMyActivities,
   getActivity,
   createActivity,
   updateActivity,
@@ -15,6 +16,7 @@ import { requireAuth } from '../middleware/auth';
 const router = Router();
 
 router.get('/', listActivities);
+router.get('/mine', requireAuth, listMyActivities);
 router.get('/:id', getActivity);
 router.post('/', requireAuth, activityValidator, validate, createActivity);
 router.put('/:id', requireAuth, updateActivity);

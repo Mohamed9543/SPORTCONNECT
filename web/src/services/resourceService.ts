@@ -50,6 +50,7 @@ export const activitiesService = {
     (await api.post<ApiResponse<Activity>>('/activities', payload)).data.data,
   join: async (id: string) => (await api.post<ApiResponse<Activity>>(`/activities/${id}/join`)).data.data,
   leave: async (id: string) => (await api.delete<ApiResponse<Activity>>(`/activities/${id}/leave`)).data.data,
+  mine: async () => (await api.get<ApiResponse<Activity[]>>('/activities/mine')).data.data,
 };
 
 export const eventsService = {
@@ -63,6 +64,7 @@ export const groupsService = {
     (await api.get<ApiResponse<{ group: GroupItem; members: unknown[] }>>(`/groups/${id}`)).data.data,
   join: async (id: string) => (await api.post<ApiResponse<GroupItem>>(`/groups/${id}/join`)).data.data,
   leave: async (id: string) => (await api.post<ApiResponse<GroupItem>>(`/groups/${id}/leave`)).data.data,
+  mine: async () => (await api.get<ApiResponse<GroupItem[]>>('/groups/mine')).data.data,
 };
 
 export const reservationsService = {
@@ -368,4 +370,19 @@ export const uploadService = {
 
 export const googleAuthService = {
   status: async () => (await api.get<ApiResponse<{ configured: boolean }>>('/auth/google/status')).data.data,
+};
+
+export interface UpdateProfilePayload {
+  firstName?: string;
+  lastName?: string;
+  city?: string;
+  bio?: string;
+  avatar?: string;
+  favoriteSports?: string[];
+  skillLevel?: string;
+}
+
+export const usersService = {
+  updateProfile: async (payload: UpdateProfilePayload) =>
+    (await api.patch<ApiResponse<import('../types').User>>('/users/me', payload)).data.data,
 };
