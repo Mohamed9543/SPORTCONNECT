@@ -1,20 +1,34 @@
 import { useEffect, useState } from 'react';
-import { facilitiesService, adminService } from '../../services/resourceService';
-import type { Facility } from '../../types';
+import { adminService } from '../../services/resourceService';
+import type { Facility, PaginationMeta } from '../../types';
+import { Pagination } from '../../components/Pagination';
 
 const STATUSES = ['PENDING', 'APPROVED', 'REJECTED', 'SUSPENDED'];
 
 export function AdminFacilitiesPage() {
   const [facilities, setFacilities] = useState<Facility[]>([]);
+  const [meta, setMeta] = useState<PaginationMeta | undefined>();
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('');
+  const [page, setPage] = useState(1);
 
   function load() {
-    facilitiesService.list({ limit: 100 }).then((r) => setFacilities(r.data));
+    adminService.facilities({ search: search || undefined, status: status || undefined, page }).then((r) => {
+      setFacilities(r.data);
+      setMeta(r.meta);
+    });
   }
 
-  useEffect(load, []);
+  useEffect(() => {
+    const handle = setTimeout(load, 300);
+    return () => clearTimeout(handle);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search, status, page]);
 
-  async function updateStatus(id: string, status: string) {
-    await adminService.moderateFacility(id, status);
+  useEffect(() => setPage(1), [search, status]);
+
+  async function updateStatus(id: string, next: string) {
+    await adminService.moderateFacility(id, next);
     load();
   }
 
@@ -26,6 +40,23 @@ export function AdminFacilitiesPage() {
   return (
     <div>
       <h1 className="text-2xl font-bold text-[var(--color-text)]">Facilities</h1>
+
+      <div className="mt-4 flex flex-wrap gap-3">
+        <input
+          className="input max-w-sm"
+          placeholder="Search by name..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <select className="input w-auto" value={status} onChange={(e) => setStatus(e.target.value)}>
+          <option value="">All statuses</option>
+          {STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+      </div>
 
       <div className="card mt-4 overflow-x-auto">
         <table className="w-full text-left text-sm">
@@ -74,6 +105,8 @@ export function AdminFacilitiesPage() {
           </tbody>
         </table>
       </div>
+
+      <Pagination meta={meta} page={page} onPageChange={setPage} />
     </div>
   );
 }

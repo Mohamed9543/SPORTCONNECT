@@ -1,19 +1,27 @@
 import { useEffect, useState } from 'react';
 import { adminService } from '../../services/resourceService';
 import type { ReportItem } from '../../services/resourceService';
+import type { PaginationMeta } from '../../types';
+import { Pagination } from '../../components/Pagination';
 import { EmptyState } from '../../components/EmptyState';
 
 const STATUSES = ['PENDING', 'REVIEWING', 'RESOLVED', 'REJECTED'];
 
 export function AdminReportsPage() {
   const [reports, setReports] = useState<ReportItem[]>([]);
+  const [meta, setMeta] = useState<PaginationMeta | undefined>();
+  const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState('');
 
   function load() {
-    adminService.reports({ status: statusFilter || undefined }).then((r) => setReports(r.data));
+    adminService.reports({ status: statusFilter || undefined, page }).then((r) => {
+      setReports(r.data);
+      setMeta(r.meta);
+    });
   }
 
-  useEffect(load, [statusFilter]);
+  useEffect(load, [statusFilter, page]);
+  useEffect(() => setPage(1), [statusFilter]);
 
   async function updateStatus(id: string, status: string) {
     await adminService.updateReportStatus(id, status);
@@ -83,6 +91,8 @@ export function AdminReportsPage() {
           </table>
         </div>
       )}
+
+      <Pagination meta={meta} page={page} onPageChange={setPage} />
     </div>
   );
 }

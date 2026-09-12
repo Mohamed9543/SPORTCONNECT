@@ -1,20 +1,26 @@
 import { useEffect, useState } from 'react';
 import { adminService } from '../../services/resourceService';
-import type { GroupItem } from '../../types';
+import type { GroupItem, PaginationMeta } from '../../types';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { Pagination } from '../../components/Pagination';
 import { useToast } from '../../contexts/ToastContext';
 import { EmptyState } from '../../components/EmptyState';
 
 export function AdminGroupsPage() {
   const [groups, setGroups] = useState<GroupItem[]>([]);
+  const [meta, setMeta] = useState<PaginationMeta | undefined>();
+  const [page, setPage] = useState(1);
   const [target, setTarget] = useState<GroupItem | null>(null);
   const { toast } = useToast();
 
   function load() {
-    adminService.groups({}).then((r) => setGroups(r.data));
+    adminService.groups({ page }).then((r) => {
+      setGroups(r.data);
+      setMeta(r.meta);
+    });
   }
 
-  useEffect(load, []);
+  useEffect(load, [page]);
 
   async function confirmDelete() {
     if (!target) return;
@@ -64,6 +70,8 @@ export function AdminGroupsPage() {
           </table>
         </div>
       )}
+
+      <Pagination meta={meta} page={page} onPageChange={setPage} />
 
       <ConfirmDialog
         open={Boolean(target)}

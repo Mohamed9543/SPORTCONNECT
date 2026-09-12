@@ -1,20 +1,26 @@
 import { useEffect, useState } from 'react';
 import { adminService } from '../../services/resourceService';
-import type { Review } from '../../types';
+import type { Review, PaginationMeta } from '../../types';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { Pagination } from '../../components/Pagination';
 import { useToast } from '../../contexts/ToastContext';
 import { EmptyState } from '../../components/EmptyState';
 
 export function AdminReviewsPage() {
   const [reviews, setReviews] = useState<Review[]>([]);
+  const [meta, setMeta] = useState<PaginationMeta | undefined>();
+  const [page, setPage] = useState(1);
   const [target, setTarget] = useState<Review | null>(null);
   const { toast } = useToast();
 
   function load() {
-    adminService.reviews({}).then((r) => setReviews(r.data));
+    adminService.reviews({ page }).then((r) => {
+      setReviews(r.data);
+      setMeta(r.meta);
+    });
   }
 
-  useEffect(load, []);
+  useEffect(load, [page]);
 
   async function confirmDelete() {
     if (!target) return;
@@ -66,6 +72,8 @@ export function AdminReviewsPage() {
           </table>
         </div>
       )}
+
+      <Pagination meta={meta} page={page} onPageChange={setPage} />
 
       <ConfirmDialog
         open={Boolean(target)}

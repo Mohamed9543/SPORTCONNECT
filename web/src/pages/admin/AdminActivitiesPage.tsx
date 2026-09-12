@@ -1,19 +1,31 @@
 import { useEffect, useState } from 'react';
 import { adminService } from '../../services/resourceService';
-import type { Activity } from '../../types';
+import type { Activity, PaginationMeta } from '../../types';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { Pagination } from '../../components/Pagination';
+import { useToast } from '../../contexts/ToastContext';
 
 export function AdminActivitiesPage() {
+  const { toast } = useToast();
   const [activities, setActivities] = useState<Activity[]>([]);
+  const [meta, setMeta] = useState<PaginationMeta | undefined>();
+  const [page, setPage] = useState(1);
+  const [target, setTarget] = useState<Activity | null>(null);
 
   function load() {
-    adminService.activities({}).then((r) => setActivities(r.data));
+    adminService.activities({ page }).then((r) => {
+      setActivities(r.data);
+      setMeta(r.meta);
+    });
   }
 
-  useEffect(load, []);
+  useEffect(load, [page]);
 
-  async function removeActivity(id: string) {
-    if (!confirm('Remove this activity?')) return;
-    await adminService.deleteActivity(id);
+  async function confirmRemove() {
+    if (!target) return;
+    await adminService.deleteActivity(target._id);
+    toast('Activity removed');
+    setTarget(null);
     load();
   }
 
@@ -50,7 +62,7 @@ export function AdminActivitiesPage() {
                     <span className="pill">{a.status}</span>
                   </td>
                   <td className="px-4 py-3">
-                    <button onClick={() => removeActivity(a._id)} className="text-xs font-semibold text-red-600">
+                    <button onClick={() => setTarget(a)} className="text-xs font-semibold text-red-600">
                       Remove
                     </button>
                   </td>
@@ -60,6 +72,18 @@ export function AdminActivitiesPage() {
           </tbody>
         </table>
       </div>
+
+      <Pagination meta={meta} page={page} onPageChange={setPage} />
+
+      <ConfirmDialog
+        open={Boolean(target)}
+        title="Remove this activity?"
+        description="This action cannot be undone."
+        confirmLabel="Remove"
+        danger
+        onCancel={() => setTarget(null)}
+        onConfirm={confirmRemove}
+      />
     </div>
   );
 }

@@ -161,12 +161,16 @@ export interface AdminStats {
 
 export const adminService = {
   stats: async () => (await api.get<ApiResponse<AdminStats>>('/admin/stats')).data.data,
-  users: async (params: { search?: string; page?: number }) =>
+  users: async (params: { search?: string; role?: string; page?: number }) =>
     (await api.get<ApiListResponse<import('../types').User>>('/admin/users', { params })).data,
-  setSuspension: async (id: string, suspended: boolean) =>
-    (await api.patch(`/admin/users/${id}/suspension`, { suspended })).data,
+  setSuspension: async (id: string, suspended: boolean, reason?: string) =>
+    (await api.patch(`/admin/users/${id}/suspension`, { suspended, reason })).data,
   deleteUser: async (id: string) => api.delete(`/admin/users/${id}`),
+  clubs: async (params: { search?: string; status?: string; page?: number }) =>
+    (await api.get<ApiListResponse<Club>>('/admin/clubs', { params })).data,
   moderateClub: async (id: string, status: string) => api.patch(`/admin/clubs/${id}/status`, { status }),
+  facilities: async (params: { search?: string; status?: string; page?: number }) =>
+    (await api.get<ApiListResponse<Facility>>('/admin/facilities', { params })).data,
   moderateFacility: async (id: string, status: string) => api.patch(`/admin/facilities/${id}/status`, { status }),
   activities: async (params: { page?: number }) =>
     (await api.get<ApiListResponse<Activity>>('/admin/activities', { params })).data,
@@ -176,7 +180,7 @@ export const adminService = {
   updateReportStatus: async (id: string, status: string) => api.patch(`/admin/reports/${id}`, { status }),
   reviews: async (params: { page?: number }) => (await api.get<ApiListResponse<Review>>('/admin/reviews', { params })).data,
   deleteReview: async (id: string) => api.delete(`/admin/reviews/${id}`),
-  reservations: async (params: { status?: string; page?: number }) =>
+  reservations: async (params: { status?: string; search?: string; page?: number }) =>
     (await api.get<ApiListResponse<Reservation>>('/admin/reservations', { params })).data,
   auditLogs: async (params: { page?: number }) =>
     (await api.get<ApiListResponse<AuditLogItem>>('/admin/audit-logs', { params })).data,

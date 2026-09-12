@@ -1,20 +1,26 @@
 import { useEffect, useState } from 'react';
 import { adminService } from '../../services/resourceService';
-import type { EventItem } from '../../types';
+import type { EventItem, PaginationMeta } from '../../types';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { Pagination } from '../../components/Pagination';
 import { useToast } from '../../contexts/ToastContext';
 import { EmptyState } from '../../components/EmptyState';
 
 export function AdminEventsPage() {
   const [events, setEvents] = useState<EventItem[]>([]);
+  const [meta, setMeta] = useState<PaginationMeta | undefined>();
+  const [page, setPage] = useState(1);
   const [target, setTarget] = useState<EventItem | null>(null);
   const { toast } = useToast();
 
   function load() {
-    adminService.events({}).then((r) => setEvents(r.data));
+    adminService.events({ page }).then((r) => {
+      setEvents(r.data);
+      setMeta(r.meta);
+    });
   }
 
-  useEffect(load, []);
+  useEffect(load, [page]);
 
   async function confirmDelete() {
     if (!target) return;
@@ -69,6 +75,8 @@ export function AdminEventsPage() {
           </table>
         </div>
       )}
+
+      <Pagination meta={meta} page={page} onPageChange={setPage} />
 
       <ConfirmDialog
         open={Boolean(target)}

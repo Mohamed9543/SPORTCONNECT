@@ -1,14 +1,21 @@
 import { useEffect, useState } from 'react';
 import { adminService } from '../../services/resourceService';
 import type { AuditLogItem } from '../../services/resourceService';
+import type { PaginationMeta } from '../../types';
+import { Pagination } from '../../components/Pagination';
 import { EmptyState } from '../../components/EmptyState';
 
 export function AdminAuditLogsPage() {
   const [logs, setLogs] = useState<AuditLogItem[]>([]);
+  const [meta, setMeta] = useState<PaginationMeta | undefined>();
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
-    adminService.auditLogs({}).then((r) => setLogs(r.data));
-  }, []);
+    adminService.auditLogs({ page }).then((r) => {
+      setLogs(r.data);
+      setMeta(r.meta);
+    });
+  }, [page]);
 
   return (
     <div>
@@ -42,6 +49,8 @@ export function AdminAuditLogsPage() {
           ))}
         </div>
       )}
+
+      <Pagination meta={meta} page={page} onPageChange={setPage} />
     </div>
   );
 }

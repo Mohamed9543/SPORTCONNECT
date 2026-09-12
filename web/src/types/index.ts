@@ -15,6 +15,7 @@ export interface User {
   skillLevel: 'Beginner' | 'Intermediate' | 'Advanced' | 'Professional';
   role: 'USER' | 'ORGANIZER' | 'MODERATOR' | 'ADMIN';
   isSuspended: boolean;
+  suspensionReason?: string;
   points?: number;
   createdAt: string;
 }
