@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View, Text, TextInput, FlatList, StyleSheet, Pressable } from 'react-native';
+import { View, Text, TextInput, FlatList, ScrollView, StyleSheet, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocation } from '../../contexts/LocationContext';
 import { clubsService, facilitiesService, activitiesService } from '../../services/resourceService';
@@ -72,28 +72,31 @@ export default function DiscoverScreen() {
         </View>
       </View>
 
-      {tab === 'clubs' && (
-        <FlatList
-          data={clubs}
-          keyExtractor={(c) => c._id}
-          numColumns={2}
-          contentContainerStyle={styles.grid}
-          columnWrapperStyle={styles.column}
-          ListEmptyComponent={<EmptyState title="No clubs found" description="Try another sport or location." />}
-          renderItem={({ item }) => <ClubCard club={item} />}
-        />
-      )}
-      {tab === 'facilities' && (
-        <FlatList
-          data={facilities}
-          keyExtractor={(f) => f._id}
-          numColumns={2}
-          contentContainerStyle={styles.grid}
-          columnWrapperStyle={styles.column}
-          ListEmptyComponent={<EmptyState title="No facilities found" />}
-          renderItem={({ item }) => <FacilityCard facility={item} />}
-        />
-      )}
+      {tab === 'clubs' &&
+        (clubs.length === 0 ? (
+          <EmptyState title="No clubs found" description="Try another sport or location." />
+        ) : (
+          // A flex-wrap grid instead of FlatList's numColumns, since the
+          // cards have a fixed width: numColumns locks the layout to a fixed
+          // count of columns no matter how wide the screen is, which leaves
+          // most of a wide viewport (tablet, or the web build) empty. Wrap
+          // lets as many columns fit as the available width allows.
+          <ScrollView contentContainerStyle={[styles.grid, styles.wrapGrid]}>
+            {clubs.map((c) => (
+              <ClubCard key={c._id} club={c} />
+            ))}
+          </ScrollView>
+        ))}
+      {tab === 'facilities' &&
+        (facilities.length === 0 ? (
+          <EmptyState title="No facilities found" />
+        ) : (
+          <ScrollView contentContainerStyle={[styles.grid, styles.wrapGrid]}>
+            {facilities.map((f) => (
+              <FacilityCard key={f._id} facility={f} />
+            ))}
+          </ScrollView>
+        ))}
       {tab === 'activities' && (
         <FlatList
           data={activities}
@@ -130,12 +133,5 @@ const getStyles = (colors: ThemeColors) =>
     tabActive: { color: colors.primary, fontWeight: '700', textTransform: 'capitalize' },
     tabInactive: { color: colors.textSecondary, textTransform: 'capitalize' },
     grid: { padding: spacing.lg, paddingTop: 0 },
-    // ClubCard/FacilityCard have a fixed width (sized for the horizontal
-    // lists on the Home screen) and already carry their own marginRight for
-    // spacing. `justifyContent: 'space-between'` here would stretch those
-    // two fixed-width cards to the far edges of the row - fine on a narrow
-    // phone screen, but on a wide web/tablet viewport it leaves a huge empty
-    // gap between them. Left-aligning keeps the cards adjacent regardless of
-    // row width.
-    column: { justifyContent: 'flex-start' },
+    wrapGrid: { flexDirection: 'row', flexWrap: 'wrap' },
   });

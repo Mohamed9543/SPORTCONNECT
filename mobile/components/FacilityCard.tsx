@@ -36,6 +36,7 @@ const getStyles = (colors: ThemeColors) =>
       borderColor: colors.border,
       overflow: 'hidden',
       marginRight: spacing.md,
+      marginBottom: spacing.md,
     },
     image: { width: '100%', height: 100, backgroundColor: colors.border },
     body: { padding: spacing.sm },
