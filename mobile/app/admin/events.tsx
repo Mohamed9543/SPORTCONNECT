@@ -7,10 +7,12 @@ import { EmptyState } from '../../components/EmptyState';
 import { spacing, radius } from '../../constants/theme';
 import type { ThemeColors } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 export default function AdminEventsScreen() {
   const { colors } = useTheme();
   const styles = getStyles(colors);
+  const { t } = useLanguage();
   const [events, setEvents] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -27,10 +29,10 @@ export default function AdminEventsScreen() {
   }, [load]);
 
   function confirmDelete(event: EventItem) {
-    Alert.alert('Delete this event?', 'This action cannot be undone.', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('admin.events.confirmDeleteTitle'), t('admin.common.cannotBeUndone'), [
+      { text: t('common_cancel'), style: 'cancel' },
       {
-        text: 'Delete',
+        text: t('common_delete'),
         style: 'destructive',
         onPress: async () => {
           await adminService.deleteEvent(event._id);
@@ -49,7 +51,9 @@ export default function AdminEventsScreen() {
         refreshing={loading}
         onRefresh={load}
         ListEmptyComponent={
-          !loading ? <EmptyState title="No events" description="There are no events to manage right now." /> : null
+          !loading ? (
+            <EmptyState title={t('admin.events.emptyTitle')} description={t('admin.events.emptyDesc')} />
+          ) : null
         }
         renderItem={({ item }) => (
           <View style={styles.card}>
@@ -67,10 +71,10 @@ export default function AdminEventsScreen() {
             <View style={styles.row}>
               <Text style={styles.meta}>
                 {item.participants.length}
-                {item.maxParticipants ? ` / ${item.maxParticipants}` : ''} participants
+                {item.maxParticipants ? ` / ${item.maxParticipants}` : ''} {t('admin.events.participants')}
               </Text>
               <Pressable onPress={() => confirmDelete(item)}>
-                <Text style={styles.deleteText}>Delete</Text>
+                <Text style={styles.deleteText}>{t('common_delete')}</Text>
               </Pressable>
             </View>
           </View>

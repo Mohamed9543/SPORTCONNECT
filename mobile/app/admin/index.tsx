@@ -7,35 +7,37 @@ import type { AdminStats } from '../../services/resourceService';
 import { spacing, radius } from '../../constants/theme';
 import type { ThemeColors } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
-const STAT_TILES: Array<{ key: keyof AdminStats['totals']; label: string; icon: string }> = [
-  { key: 'users', label: 'Users', icon: '👤' },
-  { key: 'clubs', label: 'Clubs', icon: '🏟️' },
-  { key: 'facilities', label: 'Facilities', icon: '📍' },
-  { key: 'activities', label: 'Activities', icon: '🏃' },
-  { key: 'reservations', label: 'Reservations', icon: '📅' },
-  { key: 'events', label: 'Events', icon: '🎉' },
-  { key: 'revenue', label: 'Revenue (DT)', icon: '💰' },
+const STAT_TILE_KEYS: Array<{ key: keyof AdminStats['totals']; labelKey: string; icon: string }> = [
+  { key: 'users', labelKey: 'admin.title.users', icon: '👤' },
+  { key: 'clubs', labelKey: 'admin.title.clubs', icon: '🏟️' },
+  { key: 'facilities', labelKey: 'admin.title.facilities', icon: '📍' },
+  { key: 'activities', labelKey: 'admin.title.activities', icon: '🏃' },
+  { key: 'reservations', labelKey: 'admin.title.reservations', icon: '📅' },
+  { key: 'events', labelKey: 'admin.title.events', icon: '🎉' },
+  { key: 'revenue', labelKey: 'admin.stats.revenue', icon: '💰' },
 ];
 
-const SECTIONS: Array<{ href: string; label: string; desc: string; icon: string }> = [
-  { href: '/admin/analytics', label: 'Analytics', desc: 'DAU/MAU, retention, cancellation rate', icon: '📈' },
-  { href: '/admin/users', label: 'Users', desc: 'Suspend or delete accounts', icon: '👤' },
-  { href: '/admin/clubs', label: 'Clubs', desc: 'Moderate status and verification', icon: '🏟️' },
-  { href: '/admin/facilities', label: 'Facilities', desc: 'Moderate status and verification', icon: '📍' },
-  { href: '/admin/activities', label: 'Activities', desc: 'Remove inappropriate activities', icon: '🏃' },
-  { href: '/admin/events', label: 'Events', desc: 'Remove inappropriate events', icon: '🎉' },
-  { href: '/admin/groups', label: 'Groups', desc: 'Remove inappropriate groups', icon: '👥' },
-  { href: '/admin/reviews', label: 'Reviews', desc: 'Remove inappropriate reviews', icon: '⭐' },
-  { href: '/admin/reservations', label: 'Reservations', desc: 'View all platform bookings', icon: '📅' },
-  { href: '/admin/reports', label: 'Reports', desc: 'User-submitted reports', icon: '🚩' },
-  { href: '/admin/audit-logs', label: 'Audit Logs', desc: 'Every admin action, timestamped', icon: '📜' },
-  { href: '/admin/settings', label: 'Settings', desc: 'Feature flags', icon: '⚙️' },
+const SECTION_KEYS: Array<{ href: string; labelKey: string; descKey: string; icon: string }> = [
+  { href: '/admin/analytics', labelKey: 'admin.title.analytics', descKey: 'admin.section.analyticsDesc', icon: '📈' },
+  { href: '/admin/users', labelKey: 'admin.title.users', descKey: 'admin.section.usersDesc', icon: '👤' },
+  { href: '/admin/clubs', labelKey: 'admin.title.clubs', descKey: 'admin.section.moderateDesc', icon: '🏟️' },
+  { href: '/admin/facilities', labelKey: 'admin.title.facilities', descKey: 'admin.section.moderateDesc', icon: '📍' },
+  { href: '/admin/activities', labelKey: 'admin.title.activities', descKey: 'admin.section.activitiesDesc', icon: '🏃' },
+  { href: '/admin/events', labelKey: 'admin.title.events', descKey: 'admin.section.eventsDesc', icon: '🎉' },
+  { href: '/admin/groups', labelKey: 'admin.title.groups', descKey: 'admin.section.groupsDesc', icon: '👥' },
+  { href: '/admin/reviews', labelKey: 'admin.title.reviews', descKey: 'admin.section.reviewsDesc', icon: '⭐' },
+  { href: '/admin/reservations', labelKey: 'admin.title.reservations', descKey: 'admin.section.reservationsDesc', icon: '📅' },
+  { href: '/admin/reports', labelKey: 'admin.title.reports', descKey: 'admin.section.reportsDesc', icon: '🚩' },
+  { href: '/admin/audit-logs', labelKey: 'admin.title.auditLogs', descKey: 'admin.section.auditLogsDesc', icon: '📜' },
+  { href: '/admin/settings', labelKey: 'admin.title.settings', descKey: 'admin.section.settingsDesc', icon: '⚙️' },
 ];
 
 export default function AdminDashboardScreen() {
   const { colors } = useTheme();
   const styles = getStyles(colors);
+  const { t } = useLanguage();
   const router = useRouter();
   const [stats, setStats] = useState<AdminStats | null>(null);
 
@@ -47,22 +49,22 @@ export default function AdminDashboardScreen() {
     <SafeAreaView style={styles.flex} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.container}>
         <View style={styles.grid}>
-          {STAT_TILES.map((tile) => (
+          {STAT_TILE_KEYS.map((tile) => (
             <View key={tile.key} style={styles.tile}>
               <Text style={styles.tileIcon}>{tile.icon}</Text>
               <Text style={styles.tileValue}>{stats ? stats.totals[tile.key] : '—'}</Text>
-              <Text style={styles.tileLabel}>{tile.label}</Text>
+              <Text style={styles.tileLabel}>{t(tile.labelKey)}</Text>
             </View>
           ))}
         </View>
 
         <View style={styles.linkList}>
-          {SECTIONS.map((s) => (
+          {SECTION_KEYS.map((s) => (
             <Pressable key={s.href} style={styles.linkRow} onPress={() => router.push(s.href as any)}>
               <Text style={styles.linkIcon}>{s.icon}</Text>
               <View style={styles.linkText}>
-                <Text style={styles.linkLabel}>{s.label}</Text>
-                <Text style={styles.linkDesc}>{s.desc}</Text>
+                <Text style={styles.linkLabel}>{t(s.labelKey)}</Text>
+                <Text style={styles.linkDesc}>{t(s.descKey)}</Text>
               </View>
               <Text style={styles.chevron}>›</Text>
             </Pressable>

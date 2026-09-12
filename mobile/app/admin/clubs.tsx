@@ -8,12 +8,14 @@ import { EmptyState } from '../../components/EmptyState';
 import { spacing, radius } from '../../constants/theme';
 import type { ThemeColors } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 const STATUSES = ['PENDING', 'APPROVED', 'REJECTED', 'SUSPENDED'];
 
 export default function AdminClubsScreen() {
   const { colors } = useTheme();
   const styles = getStyles(colors);
+  const { t } = useLanguage();
   const [clubs, setClubs] = useState<Club[]>([]);
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -23,9 +25,9 @@ export default function AdminClubsScreen() {
     adminService
       .clubs({})
       .then((r) => setClubs(r.data))
-      .catch((err) => Alert.alert('Failed to load clubs', getApiErrorMessage(err)))
+      .catch((err) => Alert.alert(t('admin.clubs.failedLoad'), getApiErrorMessage(err)))
       .finally(() => setLoading(false));
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     load();
@@ -40,7 +42,7 @@ export default function AdminClubsScreen() {
       await adminService.moderateClub(club._id, status);
     } catch (err) {
       setClubs((prev) => prev.map((c) => (c._id === club._id ? { ...c, status: previous } : c)));
-      Alert.alert('Failed to update status', getApiErrorMessage(err));
+      Alert.alert(t('admin.common.failedUpdateStatus'), getApiErrorMessage(err));
     } finally {
       setBusyId(null);
     }
@@ -54,7 +56,7 @@ export default function AdminClubsScreen() {
       await adminService.setClubVerified(club._id, nextVerified);
     } catch (err) {
       setClubs((prev) => prev.map((c) => (c._id === club._id ? { ...c, verified: club.verified } : c)));
-      Alert.alert('Failed to update verification', getApiErrorMessage(err));
+      Alert.alert(t('admin.common.failedUpdateVerification'), getApiErrorMessage(err));
     } finally {
       setBusyId(null);
     }
@@ -66,18 +68,20 @@ export default function AdminClubsScreen() {
         data={clubs}
         keyExtractor={(c) => c._id}
         contentContainerStyle={styles.list}
-        ListEmptyComponent={!loading ? <EmptyState title="No clubs found" /> : null}
+        ListEmptyComponent={!loading ? <EmptyState title={t('admin.clubs.emptyTitle')} /> : null}
         renderItem={({ item }) => {
           const busy = busyId === item._id;
           return (
             <View style={styles.row}>
               <View style={styles.rowHeader}>
                 <Text style={styles.name}>{item.name}</Text>
-                {item.verified && <Text style={styles.verifiedBadge}>✓ Verified</Text>}
+                {item.verified && <Text style={styles.verifiedBadge}>{t('admin.common.verifiedBadge')}</Text>}
               </View>
-              <Text style={styles.meta}>{item.sports.join(', ') || 'No sports listed'}</Text>
+              <Text style={styles.meta}>{item.sports.join(', ') || t('admin.clubs.noSports')}</Text>
               <Text style={styles.meta}>⭐ {item.rating.toFixed(1)}</Text>
-              <Text style={styles.statusLabel}>Status: {item.status}</Text>
+              <Text style={styles.statusLabel}>
+                {t('admin.common.statusLabel')} {item.status}
+              </Text>
 
               <View style={styles.pillRow}>
                 {STATUSES.map((s) => {
@@ -101,7 +105,7 @@ export default function AdminClubsScreen() {
                 onPress={() => toggleVerified(item)}
               >
                 <Text style={item.verified ? styles.verifyButtonTextActive : styles.verifyButtonText}>
-                  {item.verified ? '✓ Verified' : 'Mark verified'}
+                  {item.verified ? t('admin.common.verifiedBadge') : t('admin.common.markVerified')}
                 </Text>
               </Pressable>
             </View>

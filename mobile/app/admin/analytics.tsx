@@ -6,22 +6,24 @@ import type { AdminAnalytics } from '../../services/resourceService';
 import { spacing, radius } from '../../constants/theme';
 import type { ThemeColors } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
-const CARDS: Array<{ key: keyof AdminAnalytics; label: string; icon: string; suffix?: string }> = [
-  { key: 'dau', label: 'Daily active users', icon: '📈' },
-  { key: 'mau', label: 'Monthly active users', icon: '📊' },
-  { key: 'newUsersThisWeek', label: 'New users this week', icon: '🆕' },
-  { key: 'totalUsers', label: 'Total users', icon: '👥' },
-  { key: 'activeThisWeek', label: 'Active this week', icon: '⚡' },
-  { key: 'totalReservations', label: 'Total reservations', icon: '📅' },
-  { key: 'totalActivities', label: 'Total activities', icon: '🏃' },
-  { key: 'retentionRate', label: 'Weekly retention', icon: '🔁', suffix: '%' },
-  { key: 'cancellationRate', label: 'Cancellation rate', icon: '❌', suffix: '%' },
+const CARD_KEYS: Array<{ key: keyof AdminAnalytics; labelKey: string; icon: string; suffix?: string }> = [
+  { key: 'dau', labelKey: 'admin.analytics.dau', icon: '📈' },
+  { key: 'mau', labelKey: 'admin.analytics.mau', icon: '📊' },
+  { key: 'newUsersThisWeek', labelKey: 'admin.analytics.newUsersThisWeek', icon: '🆕' },
+  { key: 'totalUsers', labelKey: 'admin.analytics.totalUsers', icon: '👥' },
+  { key: 'activeThisWeek', labelKey: 'admin.analytics.activeThisWeek', icon: '⚡' },
+  { key: 'totalReservations', labelKey: 'admin.analytics.totalReservations', icon: '📅' },
+  { key: 'totalActivities', labelKey: 'admin.analytics.totalActivities', icon: '🏃' },
+  { key: 'retentionRate', labelKey: 'admin.analytics.retentionRate', icon: '🔁', suffix: '%' },
+  { key: 'cancellationRate', labelKey: 'admin.analytics.cancellationRate', icon: '❌', suffix: '%' },
 ];
 
 export default function AdminAnalyticsScreen() {
   const { colors } = useTheme();
   const styles = getStyles(colors);
+  const { t } = useLanguage();
   const [data, setData] = useState<AdminAnalytics | null>(null);
 
   useEffect(() => {
@@ -31,16 +33,16 @@ export default function AdminAnalyticsScreen() {
   return (
     <SafeAreaView style={styles.flex} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.container}>
-        <Text style={styles.subtitle}>Real usage metrics computed from live database activity.</Text>
+        <Text style={styles.subtitle}>{t('admin.analytics.subtitle')}</Text>
         <View style={styles.grid}>
-          {CARDS.map((c) => (
+          {CARD_KEYS.map((c) => (
             <View key={c.key} style={styles.card}>
               <Text style={styles.cardIcon}>{c.icon}</Text>
               <Text style={styles.cardValue}>
                 {data ? data[c.key] : '—'}
                 {data && c.suffix ? c.suffix : ''}
               </Text>
-              <Text style={styles.cardLabel}>{c.label}</Text>
+              <Text style={styles.cardLabel}>{t(c.labelKey)}</Text>
             </View>
           ))}
         </View>

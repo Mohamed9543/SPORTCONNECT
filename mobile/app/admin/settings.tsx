@@ -6,10 +6,12 @@ import type { FeatureFlagItem } from '../../services/resourceService';
 import { spacing, radius } from '../../constants/theme';
 import type { ThemeColors } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 export default function AdminSettingsScreen() {
   const { colors } = useTheme();
   const styles = getStyles(colors);
+  const { t } = useLanguage();
   const [flags, setFlags] = useState<FeatureFlagItem[]>([]);
 
   function load() {
@@ -30,7 +32,7 @@ export default function AdminSettingsScreen() {
   return (
     <SafeAreaView style={styles.flex} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.container}>
-        <Text style={styles.subtitle}>Feature flags control which parts of SportConnect are active for all users.</Text>
+        <Text style={styles.subtitle}>{t('admin.settings.subtitle')}</Text>
         <View style={styles.list}>
           {flags.map((f) => (
             <View key={f.key} style={styles.row}>

@@ -8,10 +8,12 @@ import { EmptyState } from '../../components/EmptyState';
 import { spacing, radius } from '../../constants/theme';
 import type { ThemeColors } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 export default function AdminUsersScreen() {
   const { colors } = useTheme();
   const styles = getStyles(colors);
+  const { t } = useLanguage();
   const [query, setQuery] = useState('');
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
@@ -22,9 +24,9 @@ export default function AdminUsersScreen() {
     adminService
       .users({ search: search || undefined })
       .then((r) => setUsers(r.data))
-      .catch((err) => Alert.alert('Failed to load users', getApiErrorMessage(err)))
+      .catch((err) => Alert.alert(t('admin.users.failedLoad'), getApiErrorMessage(err)))
       .finally(() => setLoading(false));
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     const handle = setTimeout(() => load(query), 350);
@@ -39,17 +41,17 @@ export default function AdminUsersScreen() {
       await adminService.setUserSuspension(user._id, nextSuspended);
     } catch (err) {
       setUsers((prev) => prev.map((u) => (u._id === user._id ? { ...u, isSuspended: user.isSuspended } : u)));
-      Alert.alert('Failed to update user', getApiErrorMessage(err));
+      Alert.alert(t('admin.users.failedUpdate'), getApiErrorMessage(err));
     } finally {
       setBusyId(null);
     }
   }
 
   function confirmDelete(user: User) {
-    Alert.alert('Delete user?', 'This cannot be undone.', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('admin.users.confirmDeleteTitle'), t('admin.users.confirmDeleteMsg'), [
+      { text: t('common_cancel'), style: 'cancel' },
       {
-        text: 'Delete',
+        text: t('common_delete'),
         style: 'destructive',
         onPress: async () => {
           setBusyId(user._id);
@@ -57,7 +59,7 @@ export default function AdminUsersScreen() {
             await adminService.deleteUser(user._id);
             setUsers((prev) => prev.filter((u) => u._id !== user._id));
           } catch (err) {
-            Alert.alert('Failed to delete user', getApiErrorMessage(err));
+            Alert.alert(t('admin.users.failedDelete'), getApiErrorMessage(err));
           } finally {
             setBusyId(null);
           }
@@ -71,7 +73,7 @@ export default function AdminUsersScreen() {
       <View style={styles.header}>
         <TextInput
           style={styles.search}
-          placeholder="Search by name or email..."
+          placeholder={t('admin.users.searchPlaceholder')}
           placeholderTextColor={colors.textSecondary}
           value={query}
           onChangeText={setQuery}
@@ -84,7 +86,7 @@ export default function AdminUsersScreen() {
         keyExtractor={(u) => u._id}
         contentContainerStyle={styles.list}
         ListEmptyComponent={
-          !loading ? <EmptyState title="No users found" description="Try a different search." /> : null
+          !loading ? <EmptyState title={t('admin.users.emptyTitle')} description={t('admin.users.emptyDesc')} /> : null
         }
         renderItem={({ item }) => {
           const busy = busyId === item._id;
@@ -99,7 +101,7 @@ export default function AdminUsersScreen() {
               <Text style={styles.email}>{item.email}</Text>
               <View style={styles.statusRow}>
                 <Text style={item.isSuspended ? styles.statusSuspended : styles.statusActive}>
-                  {item.isSuspended ? 'Suspended' : 'Active'}
+                  {item.isSuspended ? t('admin.users.statusSuspended') : t('admin.users.statusActive')}
                 </Text>
               </View>
               <View style={styles.actions}>
@@ -108,14 +110,16 @@ export default function AdminUsersScreen() {
                   disabled={busy}
                   onPress={() => toggleSuspension(item)}
                 >
-                  <Text style={styles.suspendButtonText}>{item.isSuspended ? 'Reactivate' : 'Suspend'}</Text>
+                  <Text style={styles.suspendButtonText}>
+                    {item.isSuspended ? t('admin.users.reactivate') : t('admin.users.suspend')}
+                  </Text>
                 </Pressable>
                 <Pressable
                   style={[styles.actionButton, styles.deleteButton]}
                   disabled={busy}
                   onPress={() => confirmDelete(item)}
                 >
-                  <Text style={styles.deleteButtonText}>Delete</Text>
+                  <Text style={styles.deleteButtonText}>{t('common_delete')}</Text>
                 </Pressable>
               </View>
             </View>

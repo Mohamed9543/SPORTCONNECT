@@ -7,10 +7,12 @@ import { EmptyState } from '../../components/EmptyState';
 import { spacing, radius } from '../../constants/theme';
 import type { ThemeColors } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 export default function AdminAuditLogsScreen() {
   const { colors } = useTheme();
   const styles = getStyles(colors);
+  const { t } = useLanguage();
   const [logs, setLogs] = useState<AuditLogItem[]>([]);
 
   useEffect(() => {
@@ -23,12 +25,12 @@ export default function AdminAuditLogsScreen() {
         data={logs}
         keyExtractor={(l) => l._id}
         contentContainerStyle={styles.list}
-        ListEmptyComponent={<EmptyState title="No audit entries yet" />}
+        ListEmptyComponent={<EmptyState title={t('admin.auditLogs.emptyTitle')} />}
         renderItem={({ item }) => (
           <View style={styles.card}>
             <View style={styles.headerRow}>
               <Text style={styles.actor}>
-                {item.actor ? `${item.actor.firstName} ${item.actor.lastName}` : 'Deleted user'}
+                {item.actor ? `${item.actor.firstName} ${item.actor.lastName}` : t('admin.common.deletedUser')}
               </Text>
               <Text style={styles.date}>{new Date(item.createdAt).toLocaleString()}</Text>
             </View>

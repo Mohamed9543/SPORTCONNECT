@@ -7,12 +7,14 @@ import { EmptyState } from '../../components/EmptyState';
 import { spacing, radius } from '../../constants/theme';
 import type { ThemeColors } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 const STATUSES: ReportItem['status'][] = ['PENDING', 'REVIEWING', 'RESOLVED', 'REJECTED'];
 
 export default function AdminReportsScreen() {
   const { colors } = useTheme();
   const styles = getStyles(colors);
+  const { t } = useLanguage();
   const [reports, setReports] = useState<ReportItem[]>([]);
 
   function load() {
@@ -32,12 +34,14 @@ export default function AdminReportsScreen() {
         data={reports}
         keyExtractor={(r) => r._id}
         contentContainerStyle={styles.list}
-        ListEmptyComponent={<EmptyState title="No reports" description="Nothing has been reported yet." />}
+        ListEmptyComponent={
+          <EmptyState title={t('admin.reports.emptyTitle')} description={t('admin.reports.emptyDesc')} />
+        }
         renderItem={({ item }) => (
           <View style={styles.card}>
             <View style={styles.headerRow}>
               <Text style={styles.reporter}>
-                {item.reporter ? `${item.reporter.firstName} ${item.reporter.lastName}` : 'Deleted user'}
+                {item.reporter ? `${item.reporter.firstName} ${item.reporter.lastName}` : t('admin.common.deletedUser')}
               </Text>
               <View style={styles.pill}>
                 <Text style={styles.pillText}>{item.targetType}</Text>

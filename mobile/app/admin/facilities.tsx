@@ -8,12 +8,14 @@ import { EmptyState } from '../../components/EmptyState';
 import { spacing, radius } from '../../constants/theme';
 import type { ThemeColors } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 const STATUSES = ['PENDING', 'APPROVED', 'REJECTED', 'SUSPENDED'];
 
 export default function AdminFacilitiesScreen() {
   const { colors } = useTheme();
   const styles = getStyles(colors);
+  const { t } = useLanguage();
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -23,9 +25,9 @@ export default function AdminFacilitiesScreen() {
     adminService
       .facilities({})
       .then((r) => setFacilities(r.data))
-      .catch((err) => Alert.alert('Failed to load facilities', getApiErrorMessage(err)))
+      .catch((err) => Alert.alert(t('admin.facilities.failedLoad'), getApiErrorMessage(err)))
       .finally(() => setLoading(false));
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     load();
@@ -40,7 +42,7 @@ export default function AdminFacilitiesScreen() {
       await adminService.moderateFacility(facility._id, status);
     } catch (err) {
       setFacilities((prev) => prev.map((f) => (f._id === facility._id ? { ...f, status: previous } : f)));
-      Alert.alert('Failed to update status', getApiErrorMessage(err));
+      Alert.alert(t('admin.common.failedUpdateStatus'), getApiErrorMessage(err));
     } finally {
       setBusyId(null);
     }
@@ -54,7 +56,7 @@ export default function AdminFacilitiesScreen() {
       await adminService.setFacilityVerified(facility._id, nextVerified);
     } catch (err) {
       setFacilities((prev) => prev.map((f) => (f._id === facility._id ? { ...f, verified: facility.verified } : f)));
-      Alert.alert('Failed to update verification', getApiErrorMessage(err));
+      Alert.alert(t('admin.common.failedUpdateVerification'), getApiErrorMessage(err));
     } finally {
       setBusyId(null);
     }
@@ -66,20 +68,22 @@ export default function AdminFacilitiesScreen() {
         data={facilities}
         keyExtractor={(f) => f._id}
         contentContainerStyle={styles.list}
-        ListEmptyComponent={!loading ? <EmptyState title="No facilities found" /> : null}
+        ListEmptyComponent={!loading ? <EmptyState title={t('admin.facilities.emptyTitle')} /> : null}
         renderItem={({ item }) => {
           const busy = busyId === item._id;
           return (
             <View style={styles.row}>
               <View style={styles.rowHeader}>
                 <Text style={styles.name}>{item.name}</Text>
-                {item.verified && <Text style={styles.verifiedBadge}>✓ Verified</Text>}
+                {item.verified && <Text style={styles.verifiedBadge}>{t('admin.common.verifiedBadge')}</Text>}
               </View>
               <Text style={styles.meta}>{item.sport}</Text>
               <Text style={styles.meta}>
                 {item.pricePerHour} DT/h · ⭐ {item.rating.toFixed(1)}
               </Text>
-              <Text style={styles.statusLabel}>Status: {item.status}</Text>
+              <Text style={styles.statusLabel}>
+                {t('admin.common.statusLabel')} {item.status}
+              </Text>
 
               <View style={styles.pillRow}>
                 {STATUSES.map((s) => {
@@ -103,7 +107,7 @@ export default function AdminFacilitiesScreen() {
                 onPress={() => toggleVerified(item)}
               >
                 <Text style={item.verified ? styles.verifyButtonTextActive : styles.verifyButtonText}>
-                  {item.verified ? '✓ Verified' : 'Mark verified'}
+                  {item.verified ? t('admin.common.verifiedBadge') : t('admin.common.markVerified')}
                 </Text>
               </Pressable>
             </View>

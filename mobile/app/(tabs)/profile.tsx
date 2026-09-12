@@ -6,6 +6,7 @@ import { Button } from '../../components/Button';
 import { spacing, radius } from '../../constants/theme';
 import type { ThemeColors } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 const LINKS = [
   { href: '/messages', label: 'Messages', icon: '💬' },
@@ -17,10 +18,12 @@ export default function ProfileScreen() {
   const { user, logout } = useAuth();
   const router = useRouter();
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const styles = getStyles(colors);
   if (!user) return null;
 
-  const links = user.role === 'ADMIN' ? [...LINKS, { href: '/admin', label: 'Admin Dashboard', icon: '🛠️' }] : LINKS;
+  const links =
+    user.role === 'ADMIN' ? [...LINKS, { href: '/admin', label: t('admin.title.dashboard'), icon: '🛠️' }] : LINKS;
 
   return (
     <SafeAreaView style={styles.flex} edges={['top']}>

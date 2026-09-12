@@ -2,10 +2,12 @@ import { useEffect } from 'react';
 import { Stack, useRouter } from 'expo-router';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 export default function AdminLayout() {
   const { user, loading } = useAuth();
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const router = useRouter();
 
   // Client-side gate for navigation convenience only - every admin endpoint
@@ -26,19 +28,19 @@ export default function AdminLayout() {
         headerShadowVisible: false,
       }}
     >
-      <Stack.Screen name="index" options={{ title: 'Admin Dashboard' }} />
-      <Stack.Screen name="analytics" options={{ title: 'Analytics' }} />
-      <Stack.Screen name="users" options={{ title: 'Users' }} />
-      <Stack.Screen name="clubs" options={{ title: 'Clubs' }} />
-      <Stack.Screen name="facilities" options={{ title: 'Facilities' }} />
-      <Stack.Screen name="activities" options={{ title: 'Activities' }} />
-      <Stack.Screen name="events" options={{ title: 'Events' }} />
-      <Stack.Screen name="groups" options={{ title: 'Groups' }} />
-      <Stack.Screen name="reviews" options={{ title: 'Reviews' }} />
-      <Stack.Screen name="reservations" options={{ title: 'Reservations' }} />
-      <Stack.Screen name="reports" options={{ title: 'Reports' }} />
-      <Stack.Screen name="audit-logs" options={{ title: 'Audit Logs' }} />
-      <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+      <Stack.Screen name="index" options={{ title: t('admin.title.dashboard') }} />
+      <Stack.Screen name="analytics" options={{ title: t('admin.title.analytics') }} />
+      <Stack.Screen name="users" options={{ title: t('admin.title.users') }} />
+      <Stack.Screen name="clubs" options={{ title: t('admin.title.clubs') }} />
+      <Stack.Screen name="facilities" options={{ title: t('admin.title.facilities') }} />
+      <Stack.Screen name="activities" options={{ title: t('admin.title.activities') }} />
+      <Stack.Screen name="events" options={{ title: t('admin.title.events') }} />
+      <Stack.Screen name="groups" options={{ title: t('admin.title.groups') }} />
+      <Stack.Screen name="reviews" options={{ title: t('admin.title.reviews') }} />
+      <Stack.Screen name="reservations" options={{ title: t('admin.title.reservations') }} />
+      <Stack.Screen name="reports" options={{ title: t('admin.title.reports') }} />
+      <Stack.Screen name="audit-logs" options={{ title: t('admin.title.auditLogs') }} />
+      <Stack.Screen name="settings" options={{ title: t('admin.title.settings') }} />
     </Stack>
   );
 }

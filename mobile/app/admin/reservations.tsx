@@ -7,25 +7,27 @@ import { EmptyState } from '../../components/EmptyState';
 import { spacing, radius } from '../../constants/theme';
 import type { ThemeColors } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
-const FILTERS: Array<{ label: string; value: string }> = [
-  { label: 'All', value: '' },
-  { label: 'Pending', value: 'PENDING' },
-  { label: 'Confirmed', value: 'CONFIRMED' },
-  { label: 'Cancelled', value: 'CANCELLED' },
-  { label: 'Completed', value: 'COMPLETED' },
+const FILTER_KEYS: Array<{ labelKey: string; value: string }> = [
+  { labelKey: 'admin.reservations.filterAll', value: '' },
+  { labelKey: 'admin.reservations.filterPending', value: 'PENDING' },
+  { labelKey: 'admin.reservations.filterConfirmed', value: 'CONFIRMED' },
+  { labelKey: 'admin.reservations.filterCancelled', value: 'CANCELLED' },
+  { labelKey: 'admin.reservations.filterCompleted', value: 'COMPLETED' },
 ];
-
-function facilityName(facility: Reservation['facility']): string {
-  if (typeof facility === 'string') return 'Facility';
-  return facility?.name || 'Facility';
-}
 
 export default function AdminReservationsScreen() {
   const { colors } = useTheme();
   const styles = getStyles(colors);
+  const { t } = useLanguage();
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [status, setStatus] = useState('');
+
+  function facilityName(facility: Reservation['facility']): string {
+    if (typeof facility === 'string') return t('admin.reservations.facilityFallback');
+    return facility?.name || t('admin.reservations.facilityFallback');
+  }
 
   useEffect(() => {
     adminService.reservations({ status: status || undefined }).then((r) => setReservations(r.data));
@@ -48,7 +50,7 @@ export default function AdminReservationsScreen() {
   return (
     <SafeAreaView style={styles.flex} edges={['top']}>
       <View style={styles.filterRow}>
-        {FILTERS.map((f) => {
+        {FILTER_KEYS.map((f) => {
           const active = status === f.value;
           return (
             <Pressable
@@ -56,7 +58,7 @@ export default function AdminReservationsScreen() {
               style={[styles.filterPill, active && styles.filterPillActive]}
               onPress={() => setStatus(f.value)}
             >
-              <Text style={active ? styles.filterTextActive : styles.filterText}>{f.label}</Text>
+              <Text style={active ? styles.filterTextActive : styles.filterText}>{t(f.labelKey)}</Text>
             </Pressable>
           );
         })}
@@ -65,7 +67,7 @@ export default function AdminReservationsScreen() {
         data={reservations}
         keyExtractor={(r) => r._id}
         contentContainerStyle={styles.list}
-        ListEmptyComponent={<EmptyState title="No reservations found" />}
+        ListEmptyComponent={<EmptyState title={t('admin.reservations.emptyTitle')} />}
         renderItem={({ item }) => (
           <View style={styles.card}>
             <View style={styles.headerRow}>

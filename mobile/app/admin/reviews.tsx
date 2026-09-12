@@ -7,10 +7,12 @@ import { EmptyState } from '../../components/EmptyState';
 import { spacing, radius } from '../../constants/theme';
 import type { ThemeColors } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 export default function AdminReviewsScreen() {
   const { colors } = useTheme();
   const styles = getStyles(colors);
+  const { t } = useLanguage();
   const [reviews, setReviews] = useState<Review[]>([]);
 
   function load() {
@@ -20,10 +22,10 @@ export default function AdminReviewsScreen() {
   useEffect(load, []);
 
   function confirmDelete(review: Review) {
-    Alert.alert('Delete this review?', 'This action cannot be undone.', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('admin.reviews.confirmDeleteTitle'), t('admin.common.cannotBeUndone'), [
+      { text: t('common_cancel'), style: 'cancel' },
       {
-        text: 'Delete',
+        text: t('common_delete'),
         style: 'destructive',
         onPress: async () => {
           await adminService.deleteReview(review._id);
@@ -39,12 +41,12 @@ export default function AdminReviewsScreen() {
         data={reviews}
         keyExtractor={(r) => r._id}
         contentContainerStyle={styles.list}
-        ListEmptyComponent={<EmptyState title="No reviews yet" />}
+        ListEmptyComponent={<EmptyState title={t('admin.reviews.emptyTitle')} />}
         renderItem={({ item }) => (
           <View style={styles.card}>
             <View style={styles.headerRow}>
               <Text style={styles.author}>
-                {item.user ? `${item.user.firstName} ${item.user.lastName}` : 'Deleted user'}
+                {item.user ? `${item.user.firstName} ${item.user.lastName}` : t('admin.common.deletedUser')}
               </Text>
               <View style={styles.pill}>
                 <Text style={styles.pillText}>{item.targetType}</Text>
@@ -55,7 +57,7 @@ export default function AdminReviewsScreen() {
               {item.comment}
             </Text>
             <Pressable style={styles.deleteButton} onPress={() => confirmDelete(item)}>
-              <Text style={styles.deleteText}>Delete</Text>
+              <Text style={styles.deleteText}>{t('common_delete')}</Text>
             </Pressable>
           </View>
         )}

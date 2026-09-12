@@ -7,6 +7,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { spacing, radius } from '../../constants/theme';
 import type { ThemeColors } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 function statusColor(status: Activity['status'], colors: ThemeColors) {
   if (status === 'OPEN') return colors.success;
@@ -17,6 +18,7 @@ function statusColor(status: Activity['status'], colors: ThemeColors) {
 export default function AdminActivitiesScreen() {
   const { colors } = useTheme();
   const styles = getStyles(colors);
+  const { t } = useLanguage();
   const [activities, setActivities] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -33,10 +35,10 @@ export default function AdminActivitiesScreen() {
   }, [load]);
 
   function confirmDelete(activity: Activity) {
-    Alert.alert('Delete this activity?', 'This action cannot be undone.', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('admin.activities.confirmDeleteTitle'), t('admin.common.cannotBeUndone'), [
+      { text: t('common_cancel'), style: 'cancel' },
       {
-        text: 'Delete',
+        text: t('common_delete'),
         style: 'destructive',
         onPress: async () => {
           await adminService.deleteActivity(activity._id);
@@ -55,7 +57,9 @@ export default function AdminActivitiesScreen() {
         refreshing={loading}
         onRefresh={load}
         ListEmptyComponent={
-          !loading ? <EmptyState title="No activities" description="There are no activities to manage right now." /> : null
+          !loading ? (
+            <EmptyState title={t('admin.activities.emptyTitle')} description={t('admin.activities.emptyDesc')} />
+          ) : null
         }
         renderItem={({ item }) => (
           <View style={styles.card}>
@@ -77,10 +81,10 @@ export default function AdminActivitiesScreen() {
             </View>
             <View style={styles.row}>
               <Text style={styles.meta}>
-                {item.participants.length} / {item.maxParticipants} participants
+                {item.participants.length} / {item.maxParticipants} {t('admin.activities.participants')}
               </Text>
               <Pressable onPress={() => confirmDelete(item)}>
-                <Text style={styles.deleteText}>Delete</Text>
+                <Text style={styles.deleteText}>{t('common_delete')}</Text>
               </Pressable>
             </View>
           </View>
