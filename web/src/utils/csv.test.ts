@@ -1,10 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { toCSV, csvFileName } from './csv';
+import type { CsvColumn, CsvValue } from './csv';
 
 describe('toCSV', () => {
-  const cols = [
-    { header: 'Name', value: (r: { n: unknown }) => r.n },
-    { header: 'Tags', value: (r: { t?: string[] }) => r.t },
+  type Row = { n?: CsvValue; t?: string[] };
+  const cols: CsvColumn<Row>[] = [
+    { header: 'Name', value: (r) => r.n },
+    { header: 'Tags', value: (r) => r.t },
   ];
 
   it('quotes commas, quotes and newlines and keeps accents', () => {
@@ -13,7 +15,7 @@ describe('toCSV', () => {
   });
 
   it('renders null as empty and arrays joined', () => {
-    const csv = toCSV([{ n: null, t: ['a', 'b'] }], cols as any);
+    const csv = toCSV([{ n: null, t: ['a', 'b'] }], cols);
     expect(csv.split('\r\n')[1]).toBe(',a; b'.replace('a; b', '"a; b"'));
   });
 

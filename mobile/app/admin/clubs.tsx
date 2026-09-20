@@ -8,6 +8,8 @@ import { EmptyState } from '../../components/EmptyState';
 import { spacing, radius } from '../../constants/theme';
 import type { ThemeColors } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
+import { Star } from 'lucide-react-native';
+import { IconText } from '../../components/IconText';
 import { useLanguage } from '../../contexts/LanguageContext';
 
 const STATUSES = ['PENDING', 'APPROVED', 'REJECTED', 'SUSPENDED'];
@@ -78,7 +80,7 @@ export default function AdminClubsScreen() {
                 {item.verified && <Text style={styles.verifiedBadge}>{t('admin.common.verifiedBadge')}</Text>}
               </View>
               <Text style={styles.meta}>{item.sports.join(', ') || t('admin.clubs.noSports')}</Text>
-              <Text style={styles.meta}>⭐ {item.rating.toFixed(1)}</Text>
+              <IconText icon={Star} size={13} color={colors.warning} fill={colors.warning} style={styles.meta}>{item.rating.toFixed(1)}</IconText>
               <Text style={styles.statusLabel}>
                 {t('admin.common.statusLabel')} {item.status}
               </Text>

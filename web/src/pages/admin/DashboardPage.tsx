@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react';
+import { Users, Building2, MapPin, Activity, CalendarDays, Ticket, Wallet } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { adminService } from '../../services/resourceService';
 import type { AdminStats } from '../../services/resourceService';
 import { BarChart } from '../../components/BarChart';
 import { useLanguage } from '../../contexts/LanguageContext';
 
-const STAT_LABELS: Array<{ key: keyof AdminStats['totals']; labelKey: string; icon: string }> = [
-  { key: 'users', labelKey: 'admin.dashboard.statUsers', icon: '👤' },
-  { key: 'clubs', labelKey: 'admin.dashboard.statClubs', icon: '🏟️' },
-  { key: 'facilities', labelKey: 'admin.dashboard.statFacilities', icon: '📍' },
-  { key: 'activities', labelKey: 'admin.dashboard.statActivities', icon: '🏃' },
-  { key: 'reservations', labelKey: 'admin.dashboard.statReservations', icon: '📅' },
-  { key: 'events', labelKey: 'admin.dashboard.statEvents', icon: '🎉' },
-  { key: 'revenue', labelKey: 'admin.dashboard.statRevenue', icon: '💰' },
+const STAT_LABELS: Array<{ key: keyof AdminStats['totals']; labelKey: string; icon: LucideIcon }> = [
+  { key: 'users', labelKey: 'admin.dashboard.statUsers', icon: Users },
+  { key: 'clubs', labelKey: 'admin.dashboard.statClubs', icon: Building2 },
+  { key: 'facilities', labelKey: 'admin.dashboard.statFacilities', icon: MapPin },
+  { key: 'activities', labelKey: 'admin.dashboard.statActivities', icon: Activity },
+  { key: 'reservations', labelKey: 'admin.dashboard.statReservations', icon: CalendarDays },
+  { key: 'events', labelKey: 'admin.dashboard.statEvents', icon: Ticket },
+  { key: 'revenue', labelKey: 'admin.dashboard.statRevenue', icon: Wallet },
 ];
 
 export function DashboardPage() {
@@ -31,7 +33,7 @@ export function DashboardPage() {
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-7">
         {STAT_LABELS.map((s) => (
           <div key={s.key} className="card p-4 text-center">
-            <p className="text-2xl">{s.icon}</p>
+            <s.icon size={28} aria-hidden="true" className="mx-auto text-[var(--color-primary)]" />
             <p className="mt-1 text-xl font-bold text-[var(--color-text)]">{stats.totals[s.key]}</p>
             <p className="text-xs text-[var(--color-text-secondary)]">{t(s.labelKey)}</p>
           </div>

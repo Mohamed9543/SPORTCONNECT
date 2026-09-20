@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Check, Link2 } from 'lucide-react';
 
 interface Props {
   title: string;
@@ -29,7 +30,15 @@ export function ShareButton({ title, text }: Props) {
 
   return (
     <button onClick={handleShare} className="text-xs font-medium text-[var(--color-text-secondary)] underline">
-      {copied ? '✅ Link copied' : '🔗 Share'}
+      {copied ? (
+        <>
+          <Check className="mr-1 inline h-3.5 w-3.5 align-text-bottom" aria-hidden="true" />Link copied
+        </>
+      ) : (
+        <>
+          <Link2 className="mr-1 inline h-3.5 w-3.5 align-text-bottom" aria-hidden="true" />Share
+        </>
+      )}
     </button>
   );
 }

@@ -1,3 +1,4 @@
+import { Hand, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
@@ -58,15 +59,15 @@ export function HomePage() {
   return (
     <div className="space-y-8">
       <section>
-        <h1 className="text-2xl font-bold text-[var(--color-text)]">
-          {greeting}, {user?.firstName} 👋
+        <h1 className="flex items-center gap-2 text-2xl font-bold text-[var(--color-text)]">
+          {greeting}, {user?.firstName} <Hand className="h-6 w-6 text-amber-500" aria-hidden="true" />
         </h1>
         <p className="mt-1 text-[var(--color-text-secondary)]">{t('home.readyToPlay')}</p>
         <Link
           to="/app/search"
           className="input mt-4 flex max-w-xl items-center gap-2 text-[var(--color-text-secondary)]"
         >
-          🔎 {t('home.searchPlaceholder')}
+          <Search className="h-4 w-4" aria-hidden="true" /> {t('home.searchPlaceholder')}
         </Link>
       </section>
 

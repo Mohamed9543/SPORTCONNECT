@@ -4,6 +4,7 @@ import type { TextInputProps } from 'react-native';
 import { radius, spacing } from '../constants/theme';
 import type { ThemeColors } from '../constants/theme';
 import { useTheme } from '../contexts/ThemeContext';
+import { Eye, EyeOff } from 'lucide-react-native';
 
 interface Props extends TextInputProps {
   label: string;
@@ -31,7 +32,7 @@ export function PasswordInput({ label, style, ...props }: Props) {
           accessibilityRole="button"
           style={styles.toggle}
         >
-          <Text>{visible ? '🙈' : '👁️'}</Text>
+          {visible ? <EyeOff size={18} color={colors.textSecondary} /> : <Eye size={18} color={colors.textSecondary} />}
         </Pressable>
       </View>
     </View>

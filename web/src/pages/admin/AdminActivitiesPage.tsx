@@ -1,10 +1,26 @@
 import { useEffect, useState } from 'react';
+import { ExportCsvButton } from './ExportCsvButton';
+import type { CsvColumn } from '../../utils/csv';
 import { adminService } from '../../services/resourceService';
 import type { Activity, PaginationMeta } from '../../types';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Pagination } from '../../components/Pagination';
 import { useToast } from '../../contexts/ToastContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+
+const ACTIVITY_COLUMNS: CsvColumn<Activity>[] = [
+  { header: 'id', value: (a) => a._id },
+  { header: 'title', value: (a) => a.title },
+  { header: 'sport', value: (a) => a.sport },
+  { header: 'organizer', value: (a) => (typeof a.organizer === 'string' ? a.organizer : `${a.organizer.firstName} ${a.organizer.lastName}`) },
+  { header: 'date', value: (a) => a.date },
+  { header: 'startTime', value: (a) => a.startTime },
+  { header: 'endTime', value: (a) => a.endTime },
+  { header: 'participants', value: (a) => a.participants.length },
+  { header: 'maxParticipants', value: (a) => a.maxParticipants },
+  { header: 'price', value: (a) => a.price },
+  { header: 'status', value: (a) => a.status },
+];
 
 export function AdminActivitiesPage() {
   const { toast } = useToast();
@@ -33,7 +49,10 @@ export function AdminActivitiesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('admin.activities.title')}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('admin.activities.title')}</h1>
+        <ExportCsvButton resource="activities" rows={activities} columns={ACTIVITY_COLUMNS} />
+      </div>
 
       <div className="card mt-4 overflow-x-auto">
         <table className="w-full text-left text-sm">

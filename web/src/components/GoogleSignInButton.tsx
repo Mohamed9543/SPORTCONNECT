@@ -3,6 +3,7 @@ import { googleAuthService } from '../services/resourceService';
 import { api } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { getApiErrorMessage } from '../services/api';
+import { Lock } from 'lucide-react';
 
 declare global {
   interface Window {
@@ -71,7 +72,7 @@ export function GoogleSignInButton() {
         title="Google sign-in isn't configured on this deployment yet"
         className="btn-secondary w-full opacity-50"
       >
-        <span>🔒</span> Continue with Google
+        <Lock className="h-4 w-4" aria-hidden="true" /> Continue with Google
       </button>
     );
   }

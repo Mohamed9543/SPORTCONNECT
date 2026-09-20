@@ -7,6 +7,8 @@ import { EmptyState } from '../../components/EmptyState';
 import { spacing, radius } from '../../constants/theme';
 import type { ThemeColors } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
+import { ScrollText } from 'lucide-react-native';
+import { IconText } from '../../components/IconText';
 import { useLanguage } from '../../contexts/LanguageContext';
 
 export default function AdminAuditLogsScreen() {
@@ -34,7 +36,7 @@ export default function AdminAuditLogsScreen() {
               </Text>
               <Text style={styles.date}>{new Date(item.createdAt).toLocaleString()}</Text>
             </View>
-            <Text style={styles.action}>📜 {item.action}</Text>
+            <IconText icon={ScrollText} size={14} color={colors.text} style={styles.action} containerStyle={{ marginTop: spacing.xs }}>{item.action}</IconText>
             {item.targetType && (
               <View style={styles.pill}>
                 <Text style={styles.pillText}>
@@ -68,7 +70,7 @@ const getStyles = (colors: ThemeColors) =>
     headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     actor: { fontWeight: '700', color: colors.text, fontSize: 14 },
     date: { fontSize: 11, color: colors.textSecondary },
-    action: { marginTop: spacing.xs, fontSize: 13, color: colors.text },
+    action: { fontSize: 13, color: colors.text },
     pill: {
       marginTop: spacing.xs,
       alignSelf: 'flex-start',

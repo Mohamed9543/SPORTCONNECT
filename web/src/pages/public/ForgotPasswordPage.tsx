@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Zap } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { forgotPassword } from '../../services/authService';
@@ -30,7 +31,7 @@ export function ForgotPasswordPage() {
     <div className="flex min-h-screen items-center justify-center bg-[var(--color-background)] px-4">
       <div className="card w-full max-w-md p-8">
         <Link to="/" className="mb-6 flex items-center gap-2 text-lg font-bold">
-          <span>⚡</span> SportConnect
+          <Zap size={20} aria-hidden="true" className="text-[var(--color-primary)]" /> SportConnect
         </Link>
         <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('forgotPassword.title')}</h1>
         <p className="mt-1 text-sm text-[var(--color-text-secondary)]">

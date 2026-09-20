@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { EventItem } from '../types';
 import { SPORT_ICONS } from '../theme/sports';
+import { CalendarDays, Users } from 'lucide-react';
 
 export function EventCard({ event }: { event: EventItem }) {
   return (
@@ -17,9 +18,9 @@ export function EventCard({ event }: { event: EventItem }) {
       </div>
       <div className="space-y-1.5 p-4">
         <h3 className="font-semibold text-[var(--color-text)]">{event.title}</h3>
-        <p className="text-sm text-[var(--color-text-secondary)]">📅 {event.date}</p>
+        <p className="text-sm text-[var(--color-text-secondary)]"><CalendarDays className="mr-1 inline h-4 w-4 align-text-bottom" aria-hidden="true" />{event.date}</p>
         <p className="text-xs text-[var(--color-text-secondary)]">
-          👥 {event.participants.length}{event.maxParticipants ? ` / ${event.maxParticipants}` : ''} participants
+          <Users className="mr-1 inline h-4 w-4 align-text-bottom" aria-hidden="true" />{event.participants.length}{event.maxParticipants ? ` / ${event.maxParticipants}` : ''} participants
         </p>
       </div>
     </Link>

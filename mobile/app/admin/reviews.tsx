@@ -7,6 +7,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { spacing, radius } from '../../constants/theme';
 import type { ThemeColors } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
+import { Star } from 'lucide-react-native';
 import { useLanguage } from '../../contexts/LanguageContext';
 
 export default function AdminReviewsScreen() {
@@ -52,7 +53,12 @@ export default function AdminReviewsScreen() {
                 <Text style={styles.pillText}>{item.targetType}</Text>
               </View>
             </View>
-            <Text style={styles.rating}>{'⭐'.repeat(Math.max(1, Math.round(item.rating)))} {item.rating}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, marginTop: spacing.xs }}>
+              {Array.from({ length: Math.max(1, Math.round(item.rating)) }).map((_, i) => (
+                <Star key={i} size={13} color={colors.warning} fill={colors.warning} />
+              ))}
+              <Text style={[styles.rating, { marginTop: 0, marginLeft: 4 }]}>{item.rating}</Text>
+            </View>
             <Text style={styles.comment} numberOfLines={2}>
               {item.comment}
             </Text>

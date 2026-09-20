@@ -5,6 +5,8 @@ import { radius, spacing } from '../constants/theme';
 import { SPORT_ICONS } from '../constants/theme';
 import type { ThemeColors } from '../constants/theme';
 import { useTheme } from '../contexts/ThemeContext';
+import { Star } from 'lucide-react-native';
+import { IconText } from './IconText';
 
 export function FacilityCard({ facility }: { facility: Facility }) {
   const router = useRouter();
@@ -18,7 +20,7 @@ export function FacilityCard({ facility }: { facility: Facility }) {
           {SPORT_ICONS[facility.sport]} {facility.name}
         </Text>
         <View style={styles.row}>
-          <Text style={styles.rating}>⭐ {facility.rating > 0 ? facility.rating.toFixed(1) : 'New'}</Text>
+          <IconText icon={Star} size={12} color={colors.warning} fill={colors.warning} style={styles.rating}>{facility.rating > 0 ? facility.rating.toFixed(1) : 'New'}</IconText>
           <Text style={styles.price}>{facility.pricePerHour} DT/h</Text>
         </View>
       </View>

@@ -1,6 +1,9 @@
+import { Building2, MapPin, Activity as ActivityIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import { divIcon } from 'leaflet';
+import { renderToStaticMarkup } from 'react-dom/server';
+import type { ReactElement } from 'react';
 import { Link } from 'react-router-dom';
 import 'leaflet/dist/leaflet.css';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -11,11 +14,15 @@ import { RatingStars } from '../../components/RatingStars';
 
 type Category = 'all' | 'clubs' | 'facilities' | 'activities';
 
-const CATEGORY_ICONS: Record<string, string> = { club: '🏟️', facility: '📍', activity: '🏃' };
+const CATEGORY_ICONS: Record<string, ReactElement> = {
+  club: <Building2 size={26} color="#2563eb" fill="#ffffff" />,
+  facility: <MapPin size={26} color="#16a34a" fill="#ffffff" />,
+  activity: <ActivityIcon size={26} color="#ea580c" />,
+};
 
-function makeIcon(emoji: string) {
+function makeIcon(icon: ReactElement) {
   return divIcon({
-    html: `<div style="font-size:26px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))">${emoji}</div>`,
+    html: `<div style="font-size:26px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))">${renderToStaticMarkup(icon)}</div>`,
     className: '',
     iconSize: [30, 30],
     iconAnchor: [15, 28],

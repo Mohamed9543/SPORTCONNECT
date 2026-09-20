@@ -1,5 +1,6 @@
 import { View, Text, Image, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Users, CalendarDays } from 'lucide-react-native';
 import type { Activity } from '../types';
 import { radius, spacing, SPORT_ICONS } from '../constants/theme';
 import type { ThemeColors } from '../constants/theme';
@@ -19,9 +20,14 @@ export function ActivityCard({ activity }: { activity: Activity }) {
         <Text style={styles.title} numberOfLines={1}>
           {activity.title}
         </Text>
-        <Text style={styles.meta}>
-          👥 {activity.participants.length} / {activity.maxParticipants} · 📅 {activity.date}
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <Users size={12} color={colors.textSecondary} />
+          <Text style={styles.meta}>
+            {activity.participants.length} / {activity.maxParticipants} ·
+          </Text>
+          <CalendarDays size={12} color={colors.textSecondary} />
+          <Text style={styles.meta}>{activity.date}</Text>
+        </View>
         {activity.status === 'FULL' && <Text style={styles.full}>FULL</Text>}
       </View>
     </Pressable>

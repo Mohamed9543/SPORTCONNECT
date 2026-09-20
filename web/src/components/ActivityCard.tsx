@@ -3,6 +3,7 @@ import type { Activity } from '../types';
 import { DistanceBadge } from './DistanceBadge';
 import { useLocation } from '../contexts/LocationContext';
 import { SPORT_ICONS } from '../theme/sports';
+import { CalendarDays, Clock, Users } from 'lucide-react';
 
 export function ActivityCard({ activity }: { activity: Activity }) {
   const { coords } = useLocation();
@@ -30,11 +31,11 @@ export function ActivityCard({ activity }: { activity: Activity }) {
         </div>
         <h3 className="font-semibold text-[var(--color-text)]">{activity.title}</h3>
         <p className="text-sm text-[var(--color-text-secondary)]">
-          👥 {activity.participants.length} / {activity.maxParticipants} players
+          <Users className="mr-1 inline h-4 w-4 align-text-bottom" aria-hidden="true" />{activity.participants.length} / {activity.maxParticipants} players
         </p>
         <div className="flex items-center justify-between text-xs text-[var(--color-text-secondary)]">
           <span>
-            📅 {activity.date} · 🕐 {activity.startTime}
+            <CalendarDays className="mr-1 inline h-4 w-4 align-text-bottom" aria-hidden="true" />{activity.date} · <Clock className="mx-1 inline h-4 w-4 align-text-bottom" aria-hidden="true" />{activity.startTime}
           </span>
           <DistanceBadge coordinates={activity.location?.coordinates} origin={coords} />
         </div>

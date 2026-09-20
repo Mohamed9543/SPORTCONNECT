@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Zap } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { resetPassword } from '../../services/authService';
@@ -39,7 +40,7 @@ export function ResetPasswordPage() {
     <div className="flex min-h-screen items-center justify-center bg-[var(--color-background)] px-4">
       <div className="card w-full max-w-md p-8">
         <Link to="/" className="mb-6 flex items-center gap-2 text-lg font-bold">
-          <span>⚡</span> SportConnect
+          <Zap size={20} aria-hidden="true" className="text-[var(--color-primary)]" /> SportConnect
         </Link>
         <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('resetPassword.title')}</h1>
 

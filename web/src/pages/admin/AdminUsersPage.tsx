@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { ExportCsvButton } from './ExportCsvButton';
+import type { CsvColumn } from '../../utils/csv';
 import { adminService } from '../../services/resourceService';
 import type { User, PaginationMeta } from '../../types';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
@@ -11,6 +13,17 @@ const ROLE_FILTERS = [
   { value: 'USER', labelKey: 'admin.users.roleUsers' },
   { value: 'ORGANIZER', labelKey: 'admin.users.roleClubOwners' },
   { value: 'ADMIN', labelKey: 'admin.users.roleAdmins' },
+];
+
+const USER_COLUMNS: CsvColumn<User>[] = [
+  { header: 'id', value: (u) => u._id },
+  { header: 'firstName', value: (u) => u.firstName },
+  { header: 'lastName', value: (u) => u.lastName },
+  { header: 'email', value: (u) => u.email },
+  { header: 'role', value: (u) => u.role },
+  { header: 'suspended', value: (u) => u.isSuspended },
+  { header: 'suspensionReason', value: (u) => u.suspensionReason },
+  { header: 'createdAt', value: (u) => u.createdAt },
 ];
 
 export function AdminUsersPage() {
@@ -90,6 +103,7 @@ export function AdminUsersPage() {
           <option value="active">{t('admin.users.statusActive')}</option>
           <option value="suspended">{t('admin.users.statusSuspended')}</option>
         </select>
+        <ExportCsvButton resource="users" rows={visibleUsers} columns={USER_COLUMNS} />
       </div>
 
       <div className="card mt-4 overflow-x-auto">

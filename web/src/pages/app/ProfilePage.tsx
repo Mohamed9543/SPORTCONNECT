@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import {
+  Activity as ActivityIcon, Award, Bell, Building2, Calendar, Camera, Gauge, Handshake, Heart, Link2, Lock,
+  LogOut, MapPin, MessageCircle, Pencil, Settings, Trophy, Users, Wrench,
+  type LucideIcon,
+} from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useToast } from '../../contexts/ToastContext';
@@ -9,7 +14,6 @@ import {
   reservationsService,
   activitiesService,
   groupsService,
-  notificationsService,
   uploadService,
 } from '../../services/resourceService';
 import type { BadgeItem, LeaderboardEntry } from '../../services/resourceService';
@@ -187,7 +191,7 @@ export function ProfilePage() {
               aria-label={t('profile.changeAvatar')}
               disabled={uploading}
             >
-              📷
+              <Camera className="h-4 w-4" aria-hidden="true" />
             </button>
             <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
             {uploading && (
@@ -211,9 +215,9 @@ export function ProfilePage() {
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2 border-t border-[var(--color-border)] pt-4 sm:justify-start">
-          <span className="pill">🎚️ {t('profile.level')}: {t(`onboarding.${user.skillLevel.toLowerCase()}`)}</span>
-          <span className="pill">🏅 {user.points ?? 0} {t('profile.statPoints').toLowerCase()}</span>
-          {user.city && <span className="pill">📍 {user.city}</span>}
+          <span className="pill inline-flex items-center gap-1"><Gauge className="h-3.5 w-3.5" aria-hidden="true" /> {t('profile.level')}: {t(`onboarding.${user.skillLevel.toLowerCase()}`)}</span>
+          <span className="pill inline-flex items-center gap-1"><Award className="h-3.5 w-3.5" aria-hidden="true" /> {user.points ?? 0} {t('profile.statPoints').toLowerCase()}</span>
+          {user.city && <span className="pill inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" aria-hidden="true" /> {user.city}</span>}
           {user.createdAt && (
             <span className="pill">
               {t('profile.memberSince')} {new Date(user.createdAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}
@@ -228,8 +232,8 @@ export function ProfilePage() {
           <button onClick={copyId} className="btn-secondary text-xs">
             {copied ? `✓ ${t('profile.idCopied')}` : t('profile.copyId')}
           </button>
-          <button onClick={shareProfile} className="text-xs font-medium text-[var(--color-text-secondary)] underline">
-            🔗 {t('profile.shareProfile')}
+          <button onClick={shareProfile} className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-text-secondary)] underline">
+            <Link2 className="h-3.5 w-3.5" aria-hidden="true" /> {t('profile.shareProfile')}
           </button>
         </div>
       </div>
@@ -286,11 +290,11 @@ export function ProfilePage() {
       <div className="card p-5">
         <h2 className="mb-3 font-bold text-[var(--color-text)]">{t('profile.myStats')}</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          <StatTile label={t('profile.statActivities')} value={stats?.activities} icon="🏃" onClick={() => navigate('/app/activities')} />
-          <StatTile label={t('profile.statBookings')} value={stats?.bookings} icon="📅" onClick={() => navigate('/app/bookings')} />
-          <StatTile label={t('profile.statFriends')} value={stats?.friends} icon="🤝" onClick={() => navigate('/app/friends')} />
-          <StatTile label={t('profile.statGroups')} value={stats?.groups} icon="👥" onClick={() => navigate('/app/groups')} />
-          <StatTile label={t('profile.statPoints')} value={user.points ?? 0} icon="🏅" onClick={() => navigate('/app/leaderboard')} />
+          <StatTile label={t('profile.statActivities')} value={stats?.activities} icon={ActivityIcon} onClick={() => navigate('/app/activities')} />
+          <StatTile label={t('profile.statBookings')} value={stats?.bookings} icon={Calendar} onClick={() => navigate('/app/bookings')} />
+          <StatTile label={t('profile.statFriends')} value={stats?.friends} icon={Handshake} onClick={() => navigate('/app/friends')} />
+          <StatTile label={t('profile.statGroups')} value={stats?.groups} icon={Users} onClick={() => navigate('/app/groups')} />
+          <StatTile label={t('profile.statPoints')} value={user.points ?? 0} icon={Award} onClick={() => navigate('/app/leaderboard')} />
         </div>
       </div>
 
@@ -319,7 +323,7 @@ export function ProfilePage() {
                   !b.earned && 'opacity-40'
                 }`}
               >
-                <span className="text-3xl">{b.earned ? b.icon : '🔒'}</span>
+                <span className="text-3xl">{b.earned ? b.icon : <Lock className="h-7 w-7" aria-hidden="true" />}</span>
                 <span className="line-clamp-2 text-[11px] text-[var(--color-text-secondary)]">{b.title}</span>
               </button>
             ))}
@@ -329,35 +333,35 @@ export function ProfilePage() {
 
       {/* Personal menu */}
       <MenuGroup title={t('profile.groupActivity')}>
-        <MenuItem icon="📅" title={t('profile.menuBookings')} desc={t('profile.menuBookingsDesc')} onClick={() => navigate('/app/bookings')} />
+        <MenuItem icon={Calendar} title={t('profile.menuBookings')} desc={t('profile.menuBookingsDesc')} onClick={() => navigate('/app/bookings')} />
         <MenuItem
-          icon="🏃"
+          icon={ActivityIcon}
           title={t('profile.menuActivities')}
           desc={t('profile.menuActivitiesDesc')}
           counter={stats?.activities}
           onClick={() => navigate('/app/activities')}
         />
-        <MenuItem icon="❤️" title={t('profile.menuFavorites')} desc={t('profile.menuFavoritesDesc')} onClick={() => navigate('/app/favorites')} />
+        <MenuItem icon={Heart} title={t('profile.menuFavorites')} desc={t('profile.menuFavoritesDesc')} onClick={() => navigate('/app/favorites')} />
       </MenuGroup>
 
       <MenuGroup title={t('profile.groupSocial')}>
         <MenuItem
-          icon="🤝"
+          icon={Handshake}
           title={t('profile.menuFriends')}
           desc={t('profile.menuFriendsDesc')}
           counter={stats?.friends}
           onClick={() => navigate('/app/friends')}
         />
         <MenuItem
-          icon="👥"
+          icon={Users}
           title={t('profile.menuGroups')}
           desc={t('profile.menuGroupsDesc')}
           counter={stats?.groups}
           onClick={() => navigate('/app/groups')}
         />
-        <MenuItem icon="💬" title={t('profile.menuMessages')} desc={t('profile.menuMessagesDesc')} onClick={() => navigate('/app/messages')} />
+        <MenuItem icon={MessageCircle} title={t('profile.menuMessages')} desc={t('profile.menuMessagesDesc')} onClick={() => navigate('/app/messages')} />
         <MenuItem
-          icon="🔔"
+          icon={Bell}
           title={t('profile.menuNotifications')}
           desc={t('profile.menuNotificationsDesc')}
           onClick={() => navigate('/app/notifications')}
@@ -366,7 +370,7 @@ export function ProfilePage() {
 
       <MenuGroup title={t('profile.groupProgress')}>
         <MenuItem
-          icon="🏆"
+          icon={Trophy}
           title={t('profile.menuLeaderboard')}
           desc={rank ? t('profile.rankValue', { rank }) : t('profile.menuLeaderboardDesc')}
           onClick={() => navigate('/app/leaderboard')}
@@ -374,28 +378,28 @@ export function ProfilePage() {
       </MenuGroup>
 
       <MenuGroup title={t('profile.groupAccount')}>
-        <MenuItem icon="✏️" title={t('profile.menuEditProfile')} desc={t('profile.menuEditProfileDesc')} onClick={() => setEditOpen(true)} />
-        <MenuItem icon="⚙️" title={t('profile.menuSettings')} desc={t('profile.menuSettingsDesc')} onClick={() => navigate('/app/settings')} />
+        <MenuItem icon={Pencil} title={t('profile.menuEditProfile')} desc={t('profile.menuEditProfileDesc')} onClick={() => setEditOpen(true)} />
+        <MenuItem icon={Settings} title={t('profile.menuSettings')} desc={t('profile.menuSettingsDesc')} onClick={() => navigate('/app/settings')} />
       </MenuGroup>
 
       {(isOrganizer || isAdmin) && (
         <MenuGroup title={t('profile.groupProfessional')}>
           {isOrganizer && (
             <MenuItem
-              icon="🏟️"
+              icon={Building2}
               title={t('profile.menuClubOwner')}
               desc={t('profile.menuClubOwnerDesc')}
               onClick={() => navigate('/app/club-owner')}
             />
           )}
           {isAdmin && (
-            <MenuItem icon="🛠️" title={t('profile.menuAdmin')} desc={t('profile.menuAdminDesc')} onClick={() => navigate('/admin')} />
+            <MenuItem icon={Wrench} title={t('profile.menuAdmin')} desc={t('profile.menuAdminDesc')} onClick={() => navigate('/admin')} />
           )}
         </MenuGroup>
       )}
 
-      <button onClick={() => setLogoutConfirmOpen(true)} className="btn-secondary w-full">
-        🚪 {t('nav.logout')}
+      <button onClick={() => setLogoutConfirmOpen(true)} className="btn-secondary inline-flex w-full items-center justify-center gap-2">
+        <LogOut className="h-4 w-4" aria-hidden="true" /> {t('nav.logout')}
       </button>
 
       {editOpen && (
@@ -422,7 +426,7 @@ export function ProfilePage() {
       {selectedBadge && (
         <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/40 p-4" onClick={() => setSelectedBadge(null)}>
           <div className="card w-full max-w-xs p-6 text-center" onClick={(e) => e.stopPropagation()}>
-            <span className="text-5xl">{selectedBadge.earned ? selectedBadge.icon : '🔒'}</span>
+            <span className="text-5xl">{selectedBadge.earned ? selectedBadge.icon : <Lock className="mx-auto h-11 w-11" aria-hidden="true" />}</span>
             <h3 className="mt-3 font-bold text-[var(--color-text)]">{selectedBadge.title}</h3>
             <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{selectedBadge.description}</p>
             {selectedBadge.earned && selectedBadge.awardedAt ? (
@@ -430,7 +434,7 @@ export function ProfilePage() {
                 {t('profile.unlockedOn')} {new Date(selectedBadge.awardedAt).toLocaleDateString()}
               </p>
             ) : (
-              <p className="mt-3 text-xs font-medium text-[var(--color-text-secondary)]">🔒 {t('profile.locked')}</p>
+              <p className="mt-3 text-xs font-medium inline-flex items-center gap-1 text-[var(--color-text-secondary)]"><Lock className="h-3.5 w-3.5" aria-hidden="true" /> {t('profile.locked')}</p>
             )}
             <button onClick={() => setSelectedBadge(null)} className="btn-secondary mt-4 w-full">
               {t('common.cancel')}
@@ -442,10 +446,10 @@ export function ProfilePage() {
   );
 }
 
-function StatTile({ label, value, icon, onClick }: { label: string; value?: number; icon: string; onClick: () => void }) {
+function StatTile({ label, value, icon: Icon, onClick }: { label: string; value?: number; icon: LucideIcon; onClick: () => void }) {
   return (
     <button onClick={onClick} className="rounded-xl border border-[var(--color-border)] p-3 text-center transition hover:border-[var(--color-primary)]">
-      <p className="text-xl">{icon}</p>
+      <Icon className="mx-auto h-6 w-6 text-[var(--color-primary)]" aria-hidden="true" />
       <p className="mt-1 text-lg font-bold text-[var(--color-text)]">{value ?? '—'}</p>
       <p className="text-xs text-[var(--color-text-secondary)]">{label}</p>
     </button>
@@ -462,13 +466,13 @@ function MenuGroup({ title, children }: { title: string; children: React.ReactNo
 }
 
 function MenuItem({
-  icon,
+  icon: Icon,
   title,
   desc,
   counter,
   onClick,
 }: {
-  icon: string;
+  icon: LucideIcon;
   title: string;
   desc: string;
   counter?: number;
@@ -476,7 +480,7 @@ function MenuItem({
 }) {
   return (
     <button onClick={onClick} className="flex w-full items-center gap-3 px-5 py-4 text-left hover:bg-black/5 dark:hover:bg-white/5">
-      <span className="text-lg">{icon}</span>
+      <Icon className="h-5 w-5 shrink-0 text-[var(--color-text-secondary)]" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <p className="font-medium text-[var(--color-text)]">{title}</p>
         <p className="truncate text-xs text-[var(--color-text-secondary)]">{desc}</p>

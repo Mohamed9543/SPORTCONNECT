@@ -8,6 +8,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { spacing, radius } from '../../constants/theme';
 import type { ThemeColors } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
+import { Star } from 'lucide-react-native';
 import { useLanguage } from '../../contexts/LanguageContext';
 
 const STATUSES = ['PENDING', 'APPROVED', 'REJECTED', 'SUSPENDED'];
@@ -78,9 +79,11 @@ export default function AdminFacilitiesScreen() {
                 {item.verified && <Text style={styles.verifiedBadge}>{t('admin.common.verifiedBadge')}</Text>}
               </View>
               <Text style={styles.meta}>{item.sport}</Text>
-              <Text style={styles.meta}>
-                {item.pricePerHour} DT/h · ⭐ {item.rating.toFixed(1)}
-              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                <Text style={styles.meta}>{item.pricePerHour} DT/h ·</Text>
+                <Star size={13} color={colors.warning} fill={colors.warning} />
+                <Text style={styles.meta}>{item.rating.toFixed(1)}</Text>
+              </View>
               <Text style={styles.statusLabel}>
                 {t('admin.common.statusLabel')} {item.status}
               </Text>

@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { ExportCsvButton } from './ExportCsvButton';
+import type { CsvColumn } from '../../utils/csv';
 import { adminService } from '../../services/resourceService';
 import type { EventItem, PaginationMeta } from '../../types';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
@@ -6,6 +8,17 @@ import { Pagination } from '../../components/Pagination';
 import { useToast } from '../../contexts/ToastContext';
 import { EmptyState } from '../../components/EmptyState';
 import { useLanguage } from '../../contexts/LanguageContext';
+
+const EVENT_COLUMNS: CsvColumn<EventItem>[] = [
+  { header: 'id', value: (e) => e._id },
+  { header: 'title', value: (e) => e.title },
+  { header: 'sport', value: (e) => e.sport },
+  { header: 'address', value: (e) => e.address },
+  { header: 'date', value: (e) => e.date },
+  { header: 'startTime', value: (e) => e.startTime },
+  { header: 'participants', value: (e) => e.participants.length },
+  { header: 'maxParticipants', value: (e) => e.maxParticipants },
+];
 
 export function AdminEventsPage() {
   const { t } = useLanguage();
@@ -34,7 +47,10 @@ export function AdminEventsPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('admin.events.title')}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('admin.events.title')}</h1>
+        <ExportCsvButton resource="events" rows={events} columns={EVENT_COLUMNS} />
+      </div>
 
       {events.length === 0 ? (
         <div className="mt-6">

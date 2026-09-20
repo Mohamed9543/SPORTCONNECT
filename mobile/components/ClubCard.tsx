@@ -4,6 +4,8 @@ import type { Club } from '../types';
 import { radius, spacing } from '../constants/theme';
 import type { ThemeColors } from '../constants/theme';
 import { useTheme } from '../contexts/ThemeContext';
+import { Star } from 'lucide-react-native';
+import { IconText } from './IconText';
 
 export function ClubCard({ club }: { club: Club }) {
   const router = useRouter();
@@ -17,7 +19,7 @@ export function ClubCard({ club }: { club: Club }) {
           {club.name}
         </Text>
         <View style={styles.row}>
-          <Text style={styles.rating}>⭐ {club.rating > 0 ? club.rating.toFixed(1) : 'New'}</Text>
+          <IconText icon={Star} size={12} color={colors.warning} fill={colors.warning} style={styles.rating}>{club.rating > 0 ? club.rating.toFixed(1) : 'New'}</IconText>
           <Text style={styles.sport}>{club.sports[0]}</Text>
         </View>
       </View>

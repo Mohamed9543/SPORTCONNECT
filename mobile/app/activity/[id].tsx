@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { View, Text, Image, ScrollView, StyleSheet } from 'react-native';
 import { useLocalSearchParams, Stack } from 'expo-router';
+import { Star } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { activitiesService } from '../../services/resourceService';
 import type { Activity } from '../../types';
@@ -62,9 +63,13 @@ export default function ActivityDetailScreen() {
       <ScrollView>
         <Image source={{ uri: activity.image }} style={styles.cover} />
         <View style={styles.body}>
-          <Text style={styles.meta}>
-            {SPORT_ICONS[activity.sport]} {activity.sport} · ⭐ {activity.skillLevel}
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <Text style={styles.meta}>
+              {SPORT_ICONS[activity.sport]} {activity.sport} ·
+            </Text>
+            <Star size={13} color={colors.textSecondary} />
+            <Text style={styles.meta}>{activity.skillLevel}</Text>
+          </View>
           <Text style={styles.title}>{activity.title}</Text>
 
           <View style={styles.infoGrid}>

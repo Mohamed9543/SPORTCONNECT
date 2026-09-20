@@ -1,4 +1,5 @@
 import type { PaginationMeta } from '../types';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface Props {
   meta?: PaginationMeta;
@@ -20,14 +21,14 @@ export function Pagination({ meta, page, onPageChange }: Props) {
           disabled={page <= 1}
           className="btn-secondary px-3 py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-40"
         >
-          ← Previous
+          <ChevronLeft className="inline h-4 w-4 align-text-bottom" aria-hidden="true" /> Previous
         </button>
         <button
           onClick={() => onPageChange(page + 1)}
           disabled={page >= meta.totalPages}
           className="btn-secondary px-3 py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-40"
         >
-          Next →
+          Next <ChevronRight className="inline h-4 w-4 align-text-bottom" aria-hidden="true" />
         </button>
       </div>
     </div>

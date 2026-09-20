@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { View, Text, Image, ScrollView, StyleSheet } from 'react-native';
 import { useLocalSearchParams, Stack } from 'expo-router';
+import { CalendarDays, Clock, MapPin, Users } from 'lucide-react-native';
+import { IconText } from '../../components/IconText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { eventsService } from '../../services/resourceService';
 import type { EventItem } from '../../services/resourceService';
@@ -30,14 +32,19 @@ export default function EventDetailScreen() {
             {SPORT_ICONS[event.sport]} {event.sport}
           </Text>
           <Text style={styles.title}>{event.title}</Text>
-          <Text style={styles.meta}>
-            📅 {event.date} · 🕐 {event.startTime}
-          </Text>
-          <Text style={styles.meta}>📍 {event.address}</Text>
-          <Text style={styles.meta}>
-            👥 {event.participants.length}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 }}>
+            <CalendarDays size={13} color={colors.textSecondary} />
+            <Text style={[styles.meta, { marginTop: 0 }]}>{event.date} ·</Text>
+            <Clock size={13} color={colors.textSecondary} />
+            <Text style={[styles.meta, { marginTop: 0 }]}>{event.startTime}</Text>
+          </View>
+          <IconText icon={MapPin} size={13} color={colors.textSecondary} style={styles.meta} containerStyle={{ marginTop: 2 }}>
+            {event.address}
+          </IconText>
+          <IconText icon={Users} size={13} color={colors.textSecondary} style={styles.meta} containerStyle={{ marginTop: 2 }}>
+            {event.participants.length}
             {event.maxParticipants ? ` / ${event.maxParticipants}` : ''} participants
-          </Text>
+          </IconText>
           <Text style={styles.sectionTitle}>About</Text>
           <Text style={styles.description}>{event.description}</Text>
         </View>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Zap } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { api, getApiErrorMessage } from '../../services/api';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -23,7 +24,7 @@ export function VerifyEmailPage() {
     <div className="flex min-h-screen items-center justify-center bg-[var(--color-background)] px-4">
       <div className="card w-full max-w-md p-8 text-center">
         <Link to="/" className="mb-6 flex items-center justify-center gap-2 text-lg font-bold">
-          <span>⚡</span> SportConnect
+          <Zap size={20} aria-hidden="true" className="text-[var(--color-primary)]" /> SportConnect
         </Link>
 
         {status === 'loading' && <p className="text-[var(--color-text-secondary)]">{t('verifyEmail.verifying')}</p>}

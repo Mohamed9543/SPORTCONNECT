@@ -1,18 +1,19 @@
+import { Bell, CalendarCheck, CalendarX, Clock, Megaphone, MessageCircle, Star, Users, type LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { notificationsService } from '../../services/resourceService';
 import type { NotificationItem } from '../../types';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { EmptyState } from '../../components/EmptyState';
 
-const ICONS: Record<string, string> = {
-  RESERVATION_CONFIRMED: '✅',
-  RESERVATION_CANCELLED: '❌',
-  ACTIVITY_SOON: '⏰',
-  ACTIVITY_FULL: '👥',
-  NEW_MESSAGE: '💬',
-  NEW_EVENT: '📣',
-  ACTIVITY_REMINDER: '⏰',
-  REVIEW_PUBLISHED: '⭐',
+const ICONS: Record<string, LucideIcon> = {
+  RESERVATION_CONFIRMED: CalendarCheck,
+  RESERVATION_CANCELLED: CalendarX,
+  ACTIVITY_SOON: Clock,
+  ACTIVITY_FULL: Users,
+  NEW_MESSAGE: MessageCircle,
+  NEW_EVENT: Megaphone,
+  ACTIVITY_REMINDER: Clock,
+  REVIEW_PUBLISHED: Star,
 };
 
 export function NotificationsPage() {
@@ -60,7 +61,10 @@ export function NotificationsPage() {
                 n.read ? 'bg-[var(--color-surface)]' : 'bg-[var(--color-primary-light)]/20'
               }`}
             >
-              <span className="text-xl">{ICONS[n.type] || '🔔'}</span>
+              {(() => {
+                const Icon = ICONS[n.type] || Bell;
+                return <Icon className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-primary)]" aria-hidden="true" />;
+              })()}
               <div>
                 <p className="font-semibold text-[var(--color-text)]">{n.title}</p>
                 <p className="text-sm text-[var(--color-text-secondary)]">{n.body}</p>

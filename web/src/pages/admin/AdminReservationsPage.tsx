@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { ExportCsvButton } from './ExportCsvButton';
+import type { CsvColumn } from '../../utils/csv';
 import { adminService } from '../../services/resourceService';
 import type { Reservation, Facility, PaginationMeta } from '../../types';
 import { EmptyState } from '../../components/EmptyState';
@@ -12,6 +14,18 @@ const STATUS_KEYS: Record<string, string> = {
   CANCELLED: 'admin.status.cancelled',
   COMPLETED: 'admin.status.completed',
 };
+
+const RESERVATION_COLUMNS: CsvColumn<Reservation>[] = [
+  { header: 'bookingCode', value: (r) => r.bookingCode },
+  { header: 'user', value: (r) => { const u = r.user as any; return u?.firstName ? `${u.firstName} ${u.lastName}` : ''; } },
+  { header: 'userEmail', value: (r) => (r.user as any)?.email },
+  { header: 'facility', value: (r) => (typeof r.facility === 'string' ? r.facility : r.facility?.name) },
+  { header: 'date', value: (r) => r.date },
+  { header: 'startTime', value: (r) => r.startTime },
+  { header: 'endTime', value: (r) => r.endTime },
+  { header: 'price', value: (r) => r.price },
+  { header: 'status', value: (r) => r.status },
+];
 
 export function AdminReservationsPage() {
   const { t } = useLanguage();
@@ -51,6 +65,7 @@ export function AdminReservationsPage() {
               </option>
             ))}
           </select>
+          <ExportCsvButton resource="bookings" rows={reservations} columns={RESERVATION_COLUMNS} />
         </div>
       </div>
 

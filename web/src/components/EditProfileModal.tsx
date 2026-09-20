@@ -5,6 +5,7 @@ import { usersService } from '../services/resourceService';
 import { getApiErrorMessage } from '../services/api';
 import { SPORTS, SPORT_ICONS } from '../theme/sports';
 import type { User } from '../types';
+import { X } from 'lucide-react';
 
 const SKILL_LEVELS = ['Beginner', 'Intermediate', 'Advanced', 'Professional'] as const;
 const SKILL_LEVEL_KEYS: Record<string, string> = {
@@ -82,7 +83,7 @@ export function EditProfileModal({ user, onClose, onSaved }: Props) {
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold text-[var(--color-text)]">{t('profile.editProfileTitle')}</h2>
           <button onClick={onClose} className="text-[var(--color-text-secondary)]" aria-label={t('common.cancel')}>
-            ✕
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -155,7 +156,7 @@ export function EditProfileModal({ user, onClose, onSaved }: Props) {
 
           <div>
             <label className="mb-1 block text-sm font-medium text-[var(--color-text)]">{t('profile.level')}</label>
-            <select className="input" value={form.skillLevel} onChange={(e) => update('skillLevel', e.target.value)}>
+            <select className="input" value={form.skillLevel} onChange={(e) => update('skillLevel', e.target.value as typeof form.skillLevel)}>
               {SKILL_LEVELS.map((lvl) => (
                 <option key={lvl} value={lvl}>
                   {t(SKILL_LEVEL_KEYS[lvl])}

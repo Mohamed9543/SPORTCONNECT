@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { View, Text, ScrollView, FlatList, StyleSheet, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Search } from 'lucide-react-native';
+import { IconText } from '../../components/IconText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLocation } from '../../contexts/LocationContext';
@@ -41,7 +43,9 @@ export default function HomeScreen() {
         <Text style={styles.subtitle}>Ready to play?</Text>
 
         <Pressable style={styles.search} onPress={() => router.push('/(tabs)/discover')}>
-          <Text style={styles.searchText}>🔎 Search sports, clubs, activities...</Text>
+          <IconText icon={Search} size={16} gap={8} color={colors.textSecondary} style={styles.searchText}>
+            Search sports, clubs, activities...
+          </IconText>
         </Pressable>
 
         <Text style={styles.sectionTitle}>Popular sports</Text>

@@ -1,3 +1,4 @@
+import { CalendarPlus, Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { reservationsService, reviewsService, calendarService } from '../../services/resourceService';
 import type { Reservation, Facility } from '../../types';
@@ -76,8 +77,9 @@ export function BookingsPage() {
                       onClick={() => calendarService.downloadIcs('reservation', r._id)}
                       className="btn-secondary"
                       title={t('common.addToCalendar')}
+                      aria-label={t('common.addToCalendar')}
                     >
-                      📅
+                      <CalendarPlus className="h-4 w-4" aria-hidden="true" />
                     </button>
                     <button onClick={() => cancelReservation(r._id)} className="btn-secondary">
                       {t('common.cancel')}
@@ -129,7 +131,7 @@ export function BookingsPage() {
                             aria-label={`${n} stars`}
                             className={n <= rating ? 'text-amber-500' : 'text-slate-300'}
                           >
-                            ★
+                            <Star className="h-5 w-5 fill-current" aria-hidden="true" />
                           </button>
                         ))}
                       </div>

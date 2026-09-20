@@ -9,6 +9,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { LOCALE_LABELS } from '../i18n/translations';
 import type { Locale } from '../i18n/translations';
 import { Button } from '../components/Button';
+import { Check } from 'lucide-react-native';
 import { spacing, radius } from '../constants/theme';
 import type { ThemeColors } from '../constants/theme';
 
@@ -76,7 +77,7 @@ export default function SettingsScreen() {
                   accessibilityState={{ selected }}
                 >
                   <Text style={styles.languageLabel}>{LOCALE_LABELS[l]}</Text>
-                  {selected && <Text style={styles.checkmark}>✓</Text>}
+                  {selected && <Check size={18} color={colors.primary} />}
                 </TouchableOpacity>
               );
             })}

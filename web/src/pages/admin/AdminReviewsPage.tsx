@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Star } from 'lucide-react';
 import { adminService } from '../../services/resourceService';
 import type { Review, PaginationMeta } from '../../types';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
@@ -61,7 +62,11 @@ export function AdminReviewsPage() {
                   <td className="px-4 py-3">
                     <span className="pill">{r.targetType}</span>
                   </td>
-                  <td className="px-4 py-3">⭐ {r.rating}</td>
+                  <td className="px-4 py-3">
+                    <span className="inline-flex items-center gap-1">
+                      <Star size={14} aria-hidden="true" className="text-amber-500" /> {r.rating}
+                    </span>
+                  </td>
                   <td className="max-w-xs truncate px-4 py-3 text-[var(--color-text-secondary)]">{r.comment}</td>
                   <td className="px-4 py-3">
                     <button onClick={() => setTarget(r)} className="text-xs font-semibold text-[var(--color-error)]">

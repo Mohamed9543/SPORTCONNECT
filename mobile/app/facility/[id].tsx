@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { View, Text, Image, ScrollView, StyleSheet, Pressable, FlatList } from 'react-native';
 import { useLocalSearchParams, Stack } from 'expo-router';
+import { Star, Heart } from 'lucide-react-native';
+import { IconText } from '../../components/IconText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { facilitiesService, favoritesService, reservationsService } from '../../services/resourceService';
 import type { Facility, Slot, Favorite } from '../../types';
@@ -70,13 +72,13 @@ export default function FacilityDetailScreen() {
           <View style={styles.headerRow}>
             <View style={{ flex: 1 }}>
               <Text style={styles.title}>{facility.name}</Text>
-              <Text style={styles.meta}>
-                ⭐ {facility.rating.toFixed(1)} · {facility.sport}
-              </Text>
+              <IconText icon={Star} size={13} color={colors.warning} fill={colors.warning} style={styles.meta} containerStyle={{ marginTop: 4 }}>
+                {facility.rating.toFixed(1)} · {facility.sport}
+              </IconText>
               <Text style={styles.price}>{facility.pricePerHour} DT/hour</Text>
             </View>
             <Pressable onPress={toggleFavorite} style={styles.favButton}>
-              <Text>{favorite ? '❤️' : '🤍'}</Text>
+              <Heart size={18} color={favorite ? colors.error : colors.textSecondary} fill={favorite ? colors.error : 'none'} />
             </Pressable>
           </View>
 

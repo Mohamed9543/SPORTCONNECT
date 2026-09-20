@@ -1,3 +1,4 @@
+import { CalendarPlus, Heart, Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { activitiesService, favoritesService, reviewsService } from '../../services/resourceService';
@@ -84,22 +85,22 @@ export function ActivityDetailPage() {
       <div className="flex items-start justify-between">
         <div>
           <p className="flex items-center gap-2 text-sm text-[var(--color-text-secondary)]">
-            {SPORT_ICONS[activity.sport]} {activity.sport} · ⭐ {activity.skillLevel}
+            {SPORT_ICONS[activity.sport]} {activity.sport} · <Star className="h-4 w-4 text-amber-500" aria-hidden="true" /> {activity.skillLevel}
           </p>
           <h1 className="mt-1 text-2xl font-bold text-[var(--color-text)]">{activity.title}</h1>
           <div className="mt-2 flex items-center gap-3">
             <button
               onClick={() => calendarService.downloadIcs('activity', activity._id)}
-              className="text-xs font-medium text-[var(--color-primary)]"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-primary)]"
             >
-              📅 {t('common.addToCalendar')}
+              <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" /> {t('common.addToCalendar')}
             </button>
             <ReportButton targetType="Activity" targetId={activity._id} />
             <ShareButton title={activity.title} text={`Join ${activity.title} on SportConnect`} />
           </div>
         </div>
-        <button onClick={toggleFavorite} className="btn-secondary" aria-pressed={Boolean(favorite)}>
-          {favorite ? '❤️' : '🤍'}
+        <button onClick={toggleFavorite} className="btn-secondary" aria-pressed={Boolean(favorite)} aria-label={favorite ? t('common.saved') : t('common.save')}>
+          <Heart className={`h-5 w-5 ${favorite ? 'fill-current' : ''}`} aria-hidden="true" />
         </button>
       </div>
 
@@ -156,7 +157,7 @@ export function ActivityDetailPage() {
             {reviews.map((r) => (
               <div key={r._id} className="card p-4">
                 <span className="font-semibold text-[var(--color-text)]">
-                  {r.user.firstName} {r.user.lastName}
+                  {r.user ? `${r.user.firstName} ${r.user.lastName}` : t('admin.common.deletedUser')}
                 </span>
                 {r.comment && <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{r.comment}</p>}
               </div>

@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import type { InputHTMLAttributes, KeyboardEvent } from 'react';
+import { Eye, EyeOff, TriangleAlert } from 'lucide-react';
 
 interface Props extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
@@ -56,11 +57,11 @@ export function PasswordInput({ label, showStrength, value, onKeyUp, ...props }:
           aria-pressed={visible}
           className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-text-secondary)]"
         >
-          {visible ? '🙈' : '👁️'}
+          {visible ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
         </button>
       </div>
       {capsLockOn && (
-        <p className="mt-1 text-xs font-medium text-amber-600 dark:text-amber-400">⚠️ Caps Lock is on</p>
+        <p className="mt-1 text-xs font-medium text-amber-600 dark:text-amber-400"><TriangleAlert className="mr-1 inline h-3.5 w-3.5 align-text-bottom" aria-hidden="true" />Caps Lock is on</p>
       )}
       {strength && value ? (
         <div className="mt-1.5">

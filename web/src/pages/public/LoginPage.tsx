@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Zap } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
@@ -34,7 +35,7 @@ export function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-[var(--color-background)] px-4">
       <div className="card w-full max-w-md p-8">
         <Link to="/" className="mb-6 flex items-center gap-2 text-lg font-bold text-[var(--color-text)]">
-          <span>⚡</span> SportConnect
+          <Zap size={20} aria-hidden="true" className="text-[var(--color-primary)]" /> SportConnect
         </Link>
         <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('auth.welcomeBack')}</h1>
         <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{t('auth.loginSubtitle')}</p>

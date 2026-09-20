@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { Link } from 'expo-router';
+import { Zap } from 'lucide-react-native';
+import { IconText } from '../../components/IconText';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -49,7 +51,9 @@ export default function RegisterScreen() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <Text style={styles.logo}>⚡ SportConnect</Text>
+        <IconText icon={Zap} size={20} gap={6} color={colors.primary} containerStyle={{ marginBottom: spacing.lg }} style={[styles.logo, { marginBottom: 0 }]}>
+          SportConnect
+        </IconText>
         <Text style={styles.title}>{t('auth_register_title')}</Text>
         <Text style={styles.subtitle}>{t('auth_register_subtitle')}</Text>
 

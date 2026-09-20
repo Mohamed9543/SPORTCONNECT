@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { View, Text, Image, ScrollView, StyleSheet, Pressable } from 'react-native';
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
+import { Star, MapPin, Heart, Check } from 'lucide-react-native';
+import { IconText } from '../../components/IconText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { clubsService, favoritesService } from '../../services/resourceService';
 import type { Club, Favorite } from '../../types';
@@ -40,13 +42,15 @@ export default function ClubDetailScreen() {
           <View style={styles.headerRow}>
             <View style={{ flex: 1 }}>
               <Text style={styles.title}>{club.name}</Text>
-              <Text style={styles.meta}>
-                ⭐ {club.rating.toFixed(1)} · {club.reviewCount} reviews · {club.sports.join(', ')}
-              </Text>
-              <Text style={styles.address}>📍 {club.address}</Text>
+              <IconText icon={Star} size={13} color={colors.warning} fill={colors.warning} style={styles.meta} containerStyle={{ marginTop: 4 }}>
+                {club.rating.toFixed(1)} · {club.reviewCount} reviews · {club.sports.join(', ')}
+              </IconText>
+              <IconText icon={MapPin} size={13} color={colors.textSecondary} style={styles.address} containerStyle={{ marginTop: 2 }}>
+                {club.address}
+              </IconText>
             </View>
             <Pressable onPress={toggleFavorite} style={styles.favButton}>
-              <Text>{favorite ? '❤️' : '🤍'}</Text>
+              <Heart size={18} color={favorite ? colors.error : colors.textSecondary} fill={favorite ? colors.error : 'none'} />
             </Pressable>
           </View>
 
@@ -56,9 +60,9 @@ export default function ClubDetailScreen() {
           <Text style={styles.sectionTitle}>Amenities</Text>
           <View style={styles.amenityRow}>
             {club.amenities.map((a) => (
-              <Text key={a} style={styles.amenity}>
-                ✓ {a}
-              </Text>
+              <IconText key={a} icon={Check} size={12} color={colors.primary} style={{ fontSize: 12, color: colors.text }} containerStyle={styles.amenity}>
+                {a}
+              </IconText>
             ))}
           </View>
         </View>
@@ -80,5 +84,5 @@ const getStyles = (colors: ThemeColors) =>
     sectionTitle: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: spacing.lg, marginBottom: spacing.xs },
     description: { fontSize: 14, color: colors.textSecondary, lineHeight: 20 },
     amenityRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    amenity: { fontSize: 12, backgroundColor: colors.background, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, color: colors.text },
+    amenity: { backgroundColor: colors.background, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
   });

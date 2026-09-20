@@ -1,18 +1,20 @@
 import { useEffect, useState } from 'react';
+import { TrendingUp, BarChart3, UserPlus, Users, Zap, CalendarDays, Activity, Repeat, XCircle } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { adminService } from '../../services/resourceService';
 import type { AdminAnalytics } from '../../services/resourceService';
 import { useLanguage } from '../../contexts/LanguageContext';
 
-const CARDS: Array<{ key: keyof AdminAnalytics; labelKey: string; icon: string; suffix?: string }> = [
-  { key: 'dau', labelKey: 'admin.analytics.dau', icon: '📈' },
-  { key: 'mau', labelKey: 'admin.analytics.mau', icon: '📊' },
-  { key: 'newUsersThisWeek', labelKey: 'admin.analytics.newUsersWeek', icon: '🆕' },
-  { key: 'totalUsers', labelKey: 'admin.analytics.totalUsers', icon: '👥' },
-  { key: 'activeThisWeek', labelKey: 'admin.analytics.activeWeek', icon: '⚡' },
-  { key: 'totalReservations', labelKey: 'admin.analytics.totalReservations', icon: '📅' },
-  { key: 'totalActivities', labelKey: 'admin.analytics.totalActivities', icon: '🏃' },
-  { key: 'retentionRate', labelKey: 'admin.analytics.retentionRate', icon: '🔁', suffix: '%' },
-  { key: 'cancellationRate', labelKey: 'admin.analytics.cancellationRate', icon: '❌', suffix: '%' },
+const CARDS: Array<{ key: keyof AdminAnalytics; labelKey: string; icon: LucideIcon; suffix?: string }> = [
+  { key: 'dau', labelKey: 'admin.analytics.dau', icon: TrendingUp },
+  { key: 'mau', labelKey: 'admin.analytics.mau', icon: BarChart3 },
+  { key: 'newUsersThisWeek', labelKey: 'admin.analytics.newUsersWeek', icon: UserPlus },
+  { key: 'totalUsers', labelKey: 'admin.analytics.totalUsers', icon: Users },
+  { key: 'activeThisWeek', labelKey: 'admin.analytics.activeWeek', icon: Zap },
+  { key: 'totalReservations', labelKey: 'admin.analytics.totalReservations', icon: CalendarDays },
+  { key: 'totalActivities', labelKey: 'admin.analytics.totalActivities', icon: Activity },
+  { key: 'retentionRate', labelKey: 'admin.analytics.retentionRate', icon: Repeat, suffix: '%' },
+  { key: 'cancellationRate', labelKey: 'admin.analytics.cancellationRate', icon: XCircle, suffix: '%' },
 ];
 
 export function AdminAnalyticsPage() {
@@ -35,7 +37,7 @@ export function AdminAnalyticsPage() {
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-3">
         {CARDS.map((c) => (
           <div key={c.key} className="card p-5">
-            <p className="text-2xl">{c.icon}</p>
+            <c.icon size={28} aria-hidden="true" className="text-[var(--color-primary)]" />
             <p className="mt-2 text-2xl font-bold text-[var(--color-text)]">
               {data[c.key]}
               {c.suffix || ''}

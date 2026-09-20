@@ -1,3 +1,5 @@
+import { MapPin } from 'lucide-react';
+
 interface Props {
   coordinates?: [number, number];
   origin?: { lat: number; lng: number };
@@ -17,5 +19,5 @@ function distanceKm(from: { lat: number; lng: number }, to: [number, number]): n
 export function DistanceBadge({ coordinates, origin }: Props) {
   if (!coordinates || !origin) return null;
   const km = distanceKm(origin, coordinates);
-  return <span className="pill">📍 {km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`}</span>;
+  return <span className="pill"><MapPin className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />{km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`}</span>;
 }

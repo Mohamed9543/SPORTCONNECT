@@ -1,3 +1,4 @@
+import { Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { groupsService } from '../../services/resourceService';
@@ -57,7 +58,7 @@ export function GroupDetailPage() {
       <div className="flex items-start justify-between">
         <div>
           <h1 className="text-2xl font-bold text-[var(--color-text)]">{group.name}</h1>
-          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">👥 {group.memberCount} {t('groups.membersCount')} · {group.city}</p>
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-[var(--color-text-secondary)]"><Users className="h-4 w-4" aria-hidden="true" /> {group.memberCount} {t('groups.membersCount')} · {group.city}</p>
         </div>
         <button onClick={handleToggleMembership} className={isMember ? 'btn-secondary' : 'btn-primary'}>
           {isMember ? t('groups.leave') : t('groups.join')}

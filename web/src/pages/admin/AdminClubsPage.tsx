@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react';
+import { ExportCsvButton } from './ExportCsvButton';
+import type { CsvColumn } from '../../utils/csv';
+import { BadgeCheck } from 'lucide-react';
 import { adminService } from '../../services/resourceService';
 import type { Club, PaginationMeta } from '../../types';
 import { Pagination } from '../../components/Pagination';
@@ -11,6 +14,19 @@ const STATUS_KEYS: Record<string, string> = {
   REJECTED: 'admin.status.rejected',
   SUSPENDED: 'admin.status.suspended',
 };
+
+const CLUB_COLUMNS: CsvColumn<Club>[] = [
+  { header: 'id', value: (c) => c._id },
+  { header: 'name', value: (c) => c.name },
+  { header: 'sports', value: (c) => c.sports },
+  { header: 'address', value: (c) => c.address },
+  { header: 'phone', value: (c) => c.phone },
+  { header: 'email', value: (c) => c.email },
+  { header: 'rating', value: (c) => c.rating },
+  { header: 'reviewCount', value: (c) => c.reviewCount },
+  { header: 'status', value: (c) => c.status },
+  { header: 'verified', value: (c) => c.verified },
+];
 
 export function AdminClubsPage() {
   const { t } = useLanguage();
@@ -64,6 +80,7 @@ export function AdminClubsPage() {
             </option>
           ))}
         </select>
+        <ExportCsvButton resource="clubs" rows={clubs} columns={CLUB_COLUMNS} />
       </div>
 
       <div className="card mt-4 overflow-x-auto">
@@ -105,7 +122,14 @@ export function AdminClubsPage() {
                     onClick={() => toggleVerified(c._id, !c.verified)}
                     className={`pill ${c.verified ? 'bg-[var(--color-primary)] text-white' : ''}`}
                   >
-                    {c.verified ? t('admin.common.verifiedBadge') : t('admin.common.markVerified')}
+                    {c.verified ? (
+                      <span className="inline-flex items-center gap-1">
+                        <BadgeCheck size={14} aria-hidden="true" />
+                        {t('admin.common.verifiedBadge')}
+                      </span>
+                    ) : (
+                      t('admin.common.markVerified')
+                    )}
                   </button>
                 </td>
               </tr>

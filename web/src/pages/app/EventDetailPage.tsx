@@ -1,3 +1,4 @@
+import { Calendar, Clock, Heart, MapPin, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { eventsService, favoritesService } from '../../services/resourceService';
@@ -49,21 +50,21 @@ export function EventDetailPage() {
             {SPORT_ICONS[event.sport]} {event.sport}
           </p>
           <h1 className="mt-1 text-2xl font-bold text-[var(--color-text)]">{event.title}</h1>
-          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-            📅 {event.date} · 🕐 {event.startTime}
+          <p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-[var(--color-text-secondary)]">
+            <Calendar className="h-4 w-4" aria-hidden="true" /> {event.date} · <Clock className="h-4 w-4" aria-hidden="true" /> {event.startTime}
           </p>
-          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">📍 {event.address}</p>
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-[var(--color-text-secondary)]"><MapPin className="h-4 w-4" aria-hidden="true" /> {event.address}</p>
           <div className="mt-2">
             <ShareButton title={event.title} text={`Join ${event.title} on SportConnect`} />
           </div>
         </div>
-        <button onClick={toggleFavorite} className="btn-secondary" aria-pressed={Boolean(favorite)}>
-          {favorite ? '❤️' : '🤍'}
+        <button onClick={toggleFavorite} className="btn-secondary" aria-pressed={Boolean(favorite)} aria-label={favorite ? t('common.saved') : t('common.save')}>
+          <Heart className={`h-5 w-5 ${favorite ? 'fill-current' : ''}`} aria-hidden="true" />
         </button>
       </div>
 
-      <p className="text-sm text-[var(--color-text-secondary)]">
-        👥 {event.participants.length}
+      <p className="flex items-center gap-1.5 text-sm text-[var(--color-text-secondary)]">
+        <Users className="h-4 w-4" aria-hidden="true" /> {event.participants.length}
         {event.maxParticipants ? ` / ${event.maxParticipants}` : ''} {t('event.participants')}
       </p>
 

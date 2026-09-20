@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { CheckCircle2, Info, TriangleAlert, XCircle, type LucideIcon } from 'lucide-react';
 
 type ToastType = 'success' | 'error' | 'warning' | 'info';
 
@@ -15,7 +16,7 @@ interface ToastContextValue {
 
 const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 
-const ICONS: Record<ToastType, string> = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+const ICONS: Record<ToastType, LucideIcon> = { success: CheckCircle2, error: XCircle, warning: TriangleAlert, info: Info };
 const STYLES: Record<ToastType, string> = {
   success: 'bg-[var(--color-primary)] text-white',
   error: 'bg-[var(--color-error)] text-white',
@@ -45,7 +46,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             role="status"
             className={`flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium shadow-lg ${STYLES[t.type]}`}
           >
-            <span>{ICONS[t.type]}</span>
+            {(() => {
+              const Icon = ICONS[t.type];
+              return <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />;
+            })()}
             {t.message}
           </div>
         ))}

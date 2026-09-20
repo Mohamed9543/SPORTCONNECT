@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { ExportCsvButton } from './ExportCsvButton';
+import type { CsvColumn } from '../../utils/csv';
 import { adminService } from '../../services/resourceService';
 import type { ReportItem } from '../../services/resourceService';
 import type { PaginationMeta } from '../../types';
@@ -13,6 +15,17 @@ const STATUS_KEYS: Record<string, string> = {
   RESOLVED: 'admin.status.resolved',
   REJECTED: 'admin.status.rejected',
 };
+
+const REPORT_COLUMNS: CsvColumn<ReportItem>[] = [
+  { header: 'reporter', value: (r) => (r.reporter ? `${r.reporter.firstName} ${r.reporter.lastName}` : '') },
+  { header: 'reporterEmail', value: (r) => r.reporter?.email },
+  { header: 'targetType', value: (r) => r.targetType },
+  { header: 'targetId', value: (r) => r.targetId },
+  { header: 'reason', value: (r) => r.reason },
+  { header: 'description', value: (r) => r.description },
+  { header: 'status', value: (r) => r.status },
+  { header: 'createdAt', value: (r) => r.createdAt },
+];
 
 export function AdminReportsPage() {
   const { t } = useLanguage();
@@ -38,16 +51,19 @@ export function AdminReportsPage() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('admin.reports.title')}</h1>
-        <select className="input w-auto" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-          <option value="">{t('admin.common.allStatuses')}</option>
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {t(STATUS_KEYS[s])}
-            </option>
-          ))}
-        </select>
+        <div className="flex flex-wrap gap-3">
+          <select className="input w-auto" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            <option value="">{t('admin.common.allStatuses')}</option>
+            {STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {t(STATUS_KEYS[s])}
+              </option>
+            ))}
+          </select>
+          <ExportCsvButton resource="reports" rows={reports} columns={REPORT_COLUMNS} />
+        </div>
       </div>
 
       {reports.length === 0 ? (

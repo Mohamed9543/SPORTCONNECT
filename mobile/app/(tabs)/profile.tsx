@@ -1,5 +1,7 @@
 import { View, Text, StyleSheet, Pressable, Image } from 'react-native';
 import { useRouter } from 'expo-router';
+import { MessageCircle, Bell, Settings, Wrench, Award, type LucideIcon } from 'lucide-react-native';
+import { IconText } from '../../components/IconText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../contexts/AuthContext';
 import { Button } from '../../components/Button';
@@ -8,10 +10,10 @@ import type { ThemeColors } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 
-const LINKS = [
-  { href: '/messages', label: 'Messages', icon: '💬' },
-  { href: '/notifications', label: 'Notifications', icon: '🔔' },
-  { href: '/settings', label: 'Settings', icon: '⚙️' },
+const LINKS: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: '/messages', label: 'Messages', icon: MessageCircle },
+  { href: '/notifications', label: 'Notifications', icon: Bell },
+  { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
 export default function ProfileScreen() {
@@ -23,7 +25,7 @@ export default function ProfileScreen() {
   if (!user) return null;
 
   const links =
-    user.role === 'ADMIN' ? [...LINKS, { href: '/admin', label: t('admin.title.dashboard'), icon: '🛠️' }] : LINKS;
+    user.role === 'ADMIN' ? [...LINKS, { href: '/admin', label: t('admin.title.dashboard'), icon: Wrench }] : LINKS;
 
   return (
     <SafeAreaView style={styles.flex} edges={['top']}>
@@ -43,7 +45,9 @@ export default function ProfileScreen() {
             <Text style={styles.sports}>{user.favoriteSports.join(' • ') || 'No favorite sports yet'}</Text>
             <View style={styles.badgeRow}>
               <Text style={styles.pill}>{user.skillLevel}</Text>
-              <Text style={styles.pill}>🏅 {user.points ?? 0} pts</Text>
+              <IconText icon={Award} size={12} color={colors.text} containerStyle={styles.pillRow} style={styles.pillText}>
+                {user.points ?? 0} pts
+              </IconText>
             </View>
           </View>
         </View>
@@ -51,7 +55,7 @@ export default function ProfileScreen() {
         <View style={styles.linkList}>
           {links.map((link) => (
             <Pressable key={link.href} style={styles.linkRow} onPress={() => router.push(link.href as any)}>
-              <Text style={styles.linkIcon}>{link.icon}</Text>
+              <link.icon size={20} color={colors.primary} />
               <Text style={styles.linkLabel}>{link.label}</Text>
             </Pressable>
           ))}
@@ -94,6 +98,7 @@ const getStyles = (colors: ThemeColors) =>
     pill: { fontSize: 12, backgroundColor: colors.background, color: colors.text, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
     linkList: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
     linkRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-    linkIcon: { fontSize: 18 },
+    pillRow: { backgroundColor: colors.background, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
+    pillText: { fontSize: 12, color: colors.text },
     linkLabel: { fontSize: 15, fontWeight: '500', color: colors.text },
   });

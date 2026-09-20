@@ -1,3 +1,4 @@
+import { Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { groupsService } from '../../services/resourceService';
@@ -37,7 +38,7 @@ export function GroupsPage() {
                   {SPORT_ICONS[g.sport]} {g.sport}
                 </p>
                 <h3 className="font-semibold text-[var(--color-text)]">{g.name}</h3>
-                <p className="text-sm text-[var(--color-text-secondary)]">👥 {g.memberCount} {t('groups.membersCount')}</p>
+                <p className="flex items-center gap-1.5 text-sm text-[var(--color-text-secondary)]"><Users className="h-4 w-4" aria-hidden="true" /> {g.memberCount} {t('groups.membersCount')}</p>
               </div>
             </Link>
           ))}

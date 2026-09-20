@@ -9,11 +9,14 @@ import { LOCALE_LABELS } from '../../i18n/translations';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { api, getApiErrorMessage } from '../../services/api';
+import { Sun, Moon, Monitor, Download, Trash2 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { exportToCSV } from '../../utils/csv';
 
-const THEME_OPTIONS: Array<{ value: ThemeChoice; icon: string }> = [
-  { value: 'light', icon: '☀️' },
-  { value: 'dark', icon: '🌙' },
-  { value: 'system', icon: '💻' },
+const THEME_OPTIONS: Array<{ value: ThemeChoice; icon: LucideIcon }> = [
+  { value: 'light', icon: Sun },
+  { value: 'dark', icon: Moon },
+  { value: 'system', icon: Monitor },
 ];
 
 export function SettingsPage() {
@@ -24,6 +27,7 @@ export function SettingsPage() {
   const navigate = useNavigate();
 
   const [exporting, setExporting] = useState(false);
+  const [exportingCsv, setExportingCsv] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deletePassword, setDeletePassword] = useState('');
   const [deleteError, setDeleteError] = useState('');
@@ -47,6 +51,32 @@ export function SettingsPage() {
       toast(getApiErrorMessage(err), 'error');
     } finally {
       setExporting(false);
+    }
+  }
+
+  type Row = Record<string, any>;
+
+  async function handleExportCsv() {
+    setExportingCsv(true);
+    try {
+      const data = (await api.get('/users/me/export')).data as Record<string, any>;
+      const col = (keys: string[]) => keys.map((k) => ({ header: k, value: (r: Row) => r[k] }));
+      const profile: Row[] = data.profile ? [data.profile] : [];
+      const sets: Array<[string, Row[], string[]]> = [
+        ['profile', profile, ['_id', 'firstName', 'lastName', 'email', 'city', 'bio', 'favoriteSports', 'skillLevel', 'role', 'points', 'createdAt']],
+        ['bookings', data.reservations ?? [], ['_id', 'bookingCode', 'facility', 'date', 'startTime', 'endTime', 'price', 'status', 'paymentStatus', 'createdAt']],
+        ['activities', data.organizedActivities ?? [], ['_id', 'title', 'sport', 'address', 'date', 'startTime', 'endTime', 'maxParticipants', 'price', 'skillLevel', 'status', 'createdAt']],
+        ['favorites', data.favorites ?? [], ['_id', 'targetType', 'targetId', 'createdAt']],
+        ['reviews', data.reviews ?? [], ['_id', 'targetType', 'targetId', 'rating', 'comment', 'createdAt']],
+      ];
+      for (const [name, rows, keys] of sets) {
+        if (rows.length > 0) exportToCSV(name, rows, col(keys));
+      }
+      toast(t('settings.exportCsvDone'));
+    } catch (err) {
+      toast(getApiErrorMessage(err), 'error');
+    } finally {
+      setExportingCsv(false);
     }
   }
 
@@ -82,7 +112,7 @@ export function SettingsPage() {
                   : 'border-[var(--color-border)] text-[var(--color-text)]'
               }`}
             >
-              <span className="mr-1">{opt.icon}</span>
+              <opt.icon size={16} aria-hidden="true" className="mr-1 inline-block align-[-2px]" />
               {t(`settings.${opt.value}`)}
             </button>
           ))}
@@ -111,14 +141,32 @@ export function SettingsPage() {
       <section className="card space-y-3 p-5">
         <h2 className="font-bold text-[var(--color-text)]">{t('settings.account')}</h2>
         <p className="text-sm text-[var(--color-text-secondary)]">{user?.email}</p>
-        <button onClick={handleExport} disabled={exporting} className="btn-secondary w-full">
-          {exporting ? t('common.loading') : `⬇️ ${t('settings.exportData')}`}
+        <button onClick={handleExport} disabled={exporting} className="btn-secondary inline-flex w-full items-center justify-center gap-2">
+          {exporting ? (
+            t('common.loading')
+          ) : (
+            <>
+              <Download size={16} aria-hidden="true" />
+              {t('settings.exportData')}
+            </>
+          )}
+        </button>
+        <button onClick={handleExportCsv} disabled={exportingCsv} className="btn-secondary inline-flex w-full items-center justify-center gap-2">
+          {exportingCsv ? (
+            t('common.loading')
+          ) : (
+            <>
+              <Download size={16} aria-hidden="true" />
+              {t('settings.exportCsv')}
+            </>
+          )}
         </button>
         <button
           onClick={() => setConfirmOpen(true)}
-          className="w-full rounded-xl border border-[var(--color-error)] px-5 py-2.5 font-semibold text-[var(--color-error)] transition hover:bg-[var(--color-error)]/10"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--color-error)] px-5 py-2.5 font-semibold text-[var(--color-error)] transition hover:bg-[var(--color-error)]/10"
         >
-          🗑️ {t('settings.deleteAccount')}
+          <Trash2 size={16} aria-hidden="true" />
+          {t('settings.deleteAccount')}
         </button>
       </section>
 

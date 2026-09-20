@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { View, Text, Image, ScrollView, StyleSheet } from 'react-native';
 import { useLocalSearchParams, Stack } from 'expo-router';
+import { Users } from 'lucide-react-native';
+import { IconText } from '../../components/IconText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { groupsService } from '../../services/resourceService';
 import type { GroupItem } from '../../services/resourceService';
@@ -49,9 +51,9 @@ export default function GroupDetailScreen() {
         <Image source={{ uri: group.image }} style={styles.cover} />
         <View style={styles.body}>
           <Text style={styles.title}>{group.name}</Text>
-          <Text style={styles.meta}>
-            👥 {group.memberCount} members · {group.city}
-          </Text>
+          <IconText icon={Users} size={13} color={colors.textSecondary} style={styles.meta} containerStyle={{ marginTop: 4, marginBottom: spacing.md }}>
+            {group.memberCount} members · {group.city}
+          </IconText>
           <Text style={styles.description}>{group.description}</Text>
           <View style={{ marginTop: spacing.lg }}>
             <Button label={isMember ? 'Leave group' : 'Join group'} variant={isMember ? 'secondary' : 'primary'} onPress={toggleMembership} />

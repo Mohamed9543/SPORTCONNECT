@@ -6,18 +6,19 @@ import type { AdminAnalytics } from '../../services/resourceService';
 import { spacing, radius } from '../../constants/theme';
 import type { ThemeColors } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
+import { TrendingUp, BarChart3, UserPlus, Users, Zap, CalendarDays, Activity, Repeat, XCircle, type LucideIcon } from 'lucide-react-native';
 import { useLanguage } from '../../contexts/LanguageContext';
 
-const CARD_KEYS: Array<{ key: keyof AdminAnalytics; labelKey: string; icon: string; suffix?: string }> = [
-  { key: 'dau', labelKey: 'admin.analytics.dau', icon: '📈' },
-  { key: 'mau', labelKey: 'admin.analytics.mau', icon: '📊' },
-  { key: 'newUsersThisWeek', labelKey: 'admin.analytics.newUsersThisWeek', icon: '🆕' },
-  { key: 'totalUsers', labelKey: 'admin.analytics.totalUsers', icon: '👥' },
-  { key: 'activeThisWeek', labelKey: 'admin.analytics.activeThisWeek', icon: '⚡' },
-  { key: 'totalReservations', labelKey: 'admin.analytics.totalReservations', icon: '📅' },
-  { key: 'totalActivities', labelKey: 'admin.analytics.totalActivities', icon: '🏃' },
-  { key: 'retentionRate', labelKey: 'admin.analytics.retentionRate', icon: '🔁', suffix: '%' },
-  { key: 'cancellationRate', labelKey: 'admin.analytics.cancellationRate', icon: '❌', suffix: '%' },
+const CARD_KEYS: Array<{ key: keyof AdminAnalytics; labelKey: string; icon: LucideIcon; suffix?: string }> = [
+  { key: 'dau', labelKey: 'admin.analytics.dau', icon: TrendingUp },
+  { key: 'mau', labelKey: 'admin.analytics.mau', icon: BarChart3 },
+  { key: 'newUsersThisWeek', labelKey: 'admin.analytics.newUsersThisWeek', icon: UserPlus },
+  { key: 'totalUsers', labelKey: 'admin.analytics.totalUsers', icon: Users },
+  { key: 'activeThisWeek', labelKey: 'admin.analytics.activeThisWeek', icon: Zap },
+  { key: 'totalReservations', labelKey: 'admin.analytics.totalReservations', icon: CalendarDays },
+  { key: 'totalActivities', labelKey: 'admin.analytics.totalActivities', icon: Activity },
+  { key: 'retentionRate', labelKey: 'admin.analytics.retentionRate', icon: Repeat, suffix: '%' },
+  { key: 'cancellationRate', labelKey: 'admin.analytics.cancellationRate', icon: XCircle, suffix: '%' },
 ];
 
 export default function AdminAnalyticsScreen() {
@@ -37,7 +38,7 @@ export default function AdminAnalyticsScreen() {
         <View style={styles.grid}>
           {CARD_KEYS.map((c) => (
             <View key={c.key} style={styles.card}>
-              <Text style={styles.cardIcon}>{c.icon}</Text>
+              <c.icon size={22} color={colors.primary} />
               <Text style={styles.cardValue}>
                 {data ? data[c.key] : '—'}
                 {data && c.suffix ? c.suffix : ''}

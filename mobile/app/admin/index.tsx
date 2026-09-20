@@ -7,31 +7,32 @@ import type { AdminStats } from '../../services/resourceService';
 import { spacing, radius } from '../../constants/theme';
 import type { ThemeColors } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
+import { User, Building2, MapPin, CalendarDays, Activity, PartyPopper, Wallet, TrendingUp, Users, Star, Flag, ScrollText, Settings, type LucideIcon } from 'lucide-react-native';
 import { useLanguage } from '../../contexts/LanguageContext';
 
-const STAT_TILE_KEYS: Array<{ key: keyof AdminStats['totals']; labelKey: string; icon: string }> = [
-  { key: 'users', labelKey: 'admin.title.users', icon: '👤' },
-  { key: 'clubs', labelKey: 'admin.title.clubs', icon: '🏟️' },
-  { key: 'facilities', labelKey: 'admin.title.facilities', icon: '📍' },
-  { key: 'activities', labelKey: 'admin.title.activities', icon: '🏃' },
-  { key: 'reservations', labelKey: 'admin.title.reservations', icon: '📅' },
-  { key: 'events', labelKey: 'admin.title.events', icon: '🎉' },
-  { key: 'revenue', labelKey: 'admin.stats.revenue', icon: '💰' },
+const STAT_TILE_KEYS: Array<{ key: keyof AdminStats['totals']; labelKey: string; icon: LucideIcon }> = [
+  { key: 'users', labelKey: 'admin.title.users', icon: User },
+  { key: 'clubs', labelKey: 'admin.title.clubs', icon: Building2 },
+  { key: 'facilities', labelKey: 'admin.title.facilities', icon: MapPin },
+  { key: 'activities', labelKey: 'admin.title.activities', icon: Activity },
+  { key: 'reservations', labelKey: 'admin.title.reservations', icon: CalendarDays },
+  { key: 'events', labelKey: 'admin.title.events', icon: PartyPopper },
+  { key: 'revenue', labelKey: 'admin.stats.revenue', icon: Wallet },
 ];
 
-const SECTION_KEYS: Array<{ href: string; labelKey: string; descKey: string; icon: string }> = [
-  { href: '/admin/analytics', labelKey: 'admin.title.analytics', descKey: 'admin.section.analyticsDesc', icon: '📈' },
-  { href: '/admin/users', labelKey: 'admin.title.users', descKey: 'admin.section.usersDesc', icon: '👤' },
-  { href: '/admin/clubs', labelKey: 'admin.title.clubs', descKey: 'admin.section.moderateDesc', icon: '🏟️' },
-  { href: '/admin/facilities', labelKey: 'admin.title.facilities', descKey: 'admin.section.moderateDesc', icon: '📍' },
-  { href: '/admin/activities', labelKey: 'admin.title.activities', descKey: 'admin.section.activitiesDesc', icon: '🏃' },
-  { href: '/admin/events', labelKey: 'admin.title.events', descKey: 'admin.section.eventsDesc', icon: '🎉' },
-  { href: '/admin/groups', labelKey: 'admin.title.groups', descKey: 'admin.section.groupsDesc', icon: '👥' },
-  { href: '/admin/reviews', labelKey: 'admin.title.reviews', descKey: 'admin.section.reviewsDesc', icon: '⭐' },
-  { href: '/admin/reservations', labelKey: 'admin.title.reservations', descKey: 'admin.section.reservationsDesc', icon: '📅' },
-  { href: '/admin/reports', labelKey: 'admin.title.reports', descKey: 'admin.section.reportsDesc', icon: '🚩' },
-  { href: '/admin/audit-logs', labelKey: 'admin.title.auditLogs', descKey: 'admin.section.auditLogsDesc', icon: '📜' },
-  { href: '/admin/settings', labelKey: 'admin.title.settings', descKey: 'admin.section.settingsDesc', icon: '⚙️' },
+const SECTION_KEYS: Array<{ href: string; labelKey: string; descKey: string; icon: LucideIcon }> = [
+  { href: '/admin/analytics', labelKey: 'admin.title.analytics', descKey: 'admin.section.analyticsDesc', icon: TrendingUp },
+  { href: '/admin/users', labelKey: 'admin.title.users', descKey: 'admin.section.usersDesc', icon: User },
+  { href: '/admin/clubs', labelKey: 'admin.title.clubs', descKey: 'admin.section.moderateDesc', icon: Building2 },
+  { href: '/admin/facilities', labelKey: 'admin.title.facilities', descKey: 'admin.section.moderateDesc', icon: MapPin },
+  { href: '/admin/activities', labelKey: 'admin.title.activities', descKey: 'admin.section.activitiesDesc', icon: Activity },
+  { href: '/admin/events', labelKey: 'admin.title.events', descKey: 'admin.section.eventsDesc', icon: PartyPopper },
+  { href: '/admin/groups', labelKey: 'admin.title.groups', descKey: 'admin.section.groupsDesc', icon: Users },
+  { href: '/admin/reviews', labelKey: 'admin.title.reviews', descKey: 'admin.section.reviewsDesc', icon: Star },
+  { href: '/admin/reservations', labelKey: 'admin.title.reservations', descKey: 'admin.section.reservationsDesc', icon: CalendarDays },
+  { href: '/admin/reports', labelKey: 'admin.title.reports', descKey: 'admin.section.reportsDesc', icon: Flag },
+  { href: '/admin/audit-logs', labelKey: 'admin.title.auditLogs', descKey: 'admin.section.auditLogsDesc', icon: ScrollText },
+  { href: '/admin/settings', labelKey: 'admin.title.settings', descKey: 'admin.section.settingsDesc', icon: Settings },
 ];
 
 export default function AdminDashboardScreen() {
@@ -51,7 +52,7 @@ export default function AdminDashboardScreen() {
         <View style={styles.grid}>
           {STAT_TILE_KEYS.map((tile) => (
             <View key={tile.key} style={styles.tile}>
-              <Text style={styles.tileIcon}>{tile.icon}</Text>
+              <tile.icon size={20} color={colors.primary} />
               <Text style={styles.tileValue}>{stats ? stats.totals[tile.key] : '—'}</Text>
               <Text style={styles.tileLabel}>{t(tile.labelKey)}</Text>
             </View>
@@ -61,7 +62,7 @@ export default function AdminDashboardScreen() {
         <View style={styles.linkList}>
           {SECTION_KEYS.map((s) => (
             <Pressable key={s.href} style={styles.linkRow} onPress={() => router.push(s.href as any)}>
-              <Text style={styles.linkIcon}>{s.icon}</Text>
+              <s.icon size={20} color={colors.primary} />
               <View style={styles.linkText}>
                 <Text style={styles.linkLabel}>{t(s.labelKey)}</Text>
                 <Text style={styles.linkDesc}>{t(s.descKey)}</Text>

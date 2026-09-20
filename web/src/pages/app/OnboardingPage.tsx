@@ -1,3 +1,4 @@
+import { CheckCircle2, PartyPopper } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
@@ -117,15 +118,15 @@ export function OnboardingPage() {
             <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
               {t('onboarding.locationHint')}
             </p>
-            <button onClick={requestLocation} className="btn-primary mt-5 w-full">
-              {permission === 'granted' ? `✅ ${t('onboarding.locationEnabled')}` : t('onboarding.allowLocation')}
+            <button onClick={requestLocation} className="btn-primary mt-5 inline-flex w-full items-center justify-center gap-2">
+              {permission === 'granted' ? <><CheckCircle2 className="h-4 w-4" aria-hidden="true" /> {t('onboarding.locationEnabled')}</> : t('onboarding.allowLocation')}
             </button>
           </>
         )}
 
         {current === 'finish' && (
           <>
-            <h1 className="text-xl font-bold text-[var(--color-text)]">{t('onboarding.finishTitle')} 🎉</h1>
+            <h1 className="inline-flex items-center gap-2 text-xl font-bold text-[var(--color-text)]">{t('onboarding.finishTitle')} <PartyPopper className="h-6 w-6" aria-hidden="true" /></h1>
             <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
               {t('onboarding.finishSubtitle')}
             </p>

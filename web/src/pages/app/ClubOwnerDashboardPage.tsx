@@ -1,3 +1,4 @@
+import { Building2, Calendar, Coins, MapPin, Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { clubOwnerService } from '../../services/resourceService';
 import type { ClubOwnerDashboard } from '../../services/resourceService';
@@ -14,11 +15,11 @@ export function ClubOwnerDashboardPage() {
   if (!data) return <div className="text-center text-[var(--color-text-secondary)]">{t('common.loading')}</div>;
 
   const stats = [
-    { label: t('common.clubs'), value: data.totals.clubs, icon: '🏟️' },
-    { label: t('common.facilities'), value: data.totals.facilities, icon: '📍' },
-    { label: t('dashboard.reservations'), value: data.totals.reservations, icon: '📅' },
-    { label: t('dashboard.revenue'), value: data.totals.revenue, icon: '💰' },
-    { label: t('dashboard.avgRating'), value: data.totals.averageRating || '—', icon: '⭐' },
+    { label: t('common.clubs'), value: data.totals.clubs, icon: Building2 },
+    { label: t('common.facilities'), value: data.totals.facilities, icon: MapPin },
+    { label: t('dashboard.reservations'), value: data.totals.reservations, icon: Calendar },
+    { label: t('dashboard.revenue'), value: data.totals.revenue, icon: Coins },
+    { label: t('dashboard.avgRating'), value: data.totals.averageRating || '—', icon: Star },
   ];
 
   return (
@@ -28,7 +29,7 @@ export function ClubOwnerDashboardPage() {
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
         {stats.map((s) => (
           <div key={s.label} className="card p-4 text-center">
-            <p className="text-2xl">{s.icon}</p>
+            <s.icon className="mx-auto h-7 w-7 text-[var(--color-primary)]" aria-hidden="true" />
             <p className="mt-1 text-xl font-bold text-[var(--color-text)]">{s.value}</p>
             <p className="text-xs text-[var(--color-text-secondary)]">{s.label}</p>
           </div>

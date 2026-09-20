@@ -1,3 +1,4 @@
+import { MapPin, Heart, Check } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -65,14 +66,14 @@ export function ClubDetailPage() {
             <span>·</span>
             <span>{club.sports.join(', ')}</span>
           </div>
-          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">📍 {club.address}</p>
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-[var(--color-text-secondary)]"><MapPin className="h-4 w-4" aria-hidden="true" /> {club.address}</p>
           <div className="mt-2 flex items-center gap-3">
             <ReportButton targetType="Club" targetId={id} />
             <ShareButton title={club.name} text={`Check out ${club.name} on SportConnect`} />
           </div>
         </div>
         <button onClick={toggleFavorite} className="btn-secondary" aria-pressed={Boolean(favorite)}>
-          {favorite ? `❤️ ${t('common.saved')}` : `🤍 ${t('common.save')}`}
+          <>{favorite ? <Heart className="h-4 w-4 fill-current" aria-hidden="true" /> : <Heart className="h-4 w-4" aria-hidden="true" />} {favorite ? t('common.saved') : t('common.save')}</>
         </button>
       </div>
 
@@ -86,7 +87,7 @@ export function ClubDetailPage() {
         <div className="flex flex-wrap gap-2">
           {club.amenities.map((a) => (
             <span key={a} className="pill">
-              ✓ {a}
+              <Check className="h-4 w-4" aria-hidden="true" /> {a}
             </span>
           ))}
         </div>
@@ -124,7 +125,7 @@ export function ClubDetailPage() {
               <div key={r._id} className="card p-4">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-[var(--color-text)]">
-                    {r.user.firstName} {r.user.lastName}
+                    {r.user ? `${r.user.firstName} ${r.user.lastName}` : t('admin.common.deletedUser')}
                   </span>
                   <RatingStars rating={r.rating} />
                 </div>

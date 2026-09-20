@@ -5,6 +5,7 @@ import { getApiErrorMessage } from '../services/api';
 import { useLocation } from '../contexts/LocationContext';
 import type { Activity } from '../types';
 import { SPORTS } from '../theme/sports';
+import { X } from 'lucide-react';
 
 interface Props {
   onClose: () => void;
@@ -53,7 +54,7 @@ export function CreateActivityModal({ onClose, onCreated }: Props) {
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold text-[var(--color-text)]">Create activity</h2>
           <button onClick={onClose} className="text-[var(--color-text-secondary)] hover:text-[var(--color-text-secondary)]" aria-label="Close">
-            ✕
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { reportsService } from '../services/resourceService';
 import { getApiErrorMessage } from '../services/api';
+import { Flag } from 'lucide-react';
 
 interface Props {
   targetType: 'User' | 'Club' | 'Facility' | 'Activity' | 'Event' | 'Message' | 'Review';
@@ -31,7 +32,7 @@ export function ReportButton({ targetType, targetId }: Props) {
   return (
     <>
       <button onClick={() => setOpen(true)} className="text-xs font-medium text-[var(--color-text-secondary)] underline">
-        🚩 Report
+        <Flag className="mr-1 inline h-3.5 w-3.5 align-text-bottom" aria-hidden="true" />Report
       </button>
 
       {open && (
