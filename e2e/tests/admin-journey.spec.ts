@@ -31,16 +31,16 @@ test.describe('Admin journey (ADMIN)', () => {
 
     if (await verifyButton.count()) {
       await verifyButton.click();
-      await expect(firstRow.getByRole('button', { name: /✓ Verified/i })).toBeVisible({ timeout: 10_000 });
+      await expect(firstRow.getByRole('button', { name: /^s*Verifieds*$/i })).toBeVisible({ timeout: 10_000 });
     } else {
       // First row is already verified - flip it off and back on to still
       // exercise the toggle interaction, ending on "Verified".
-      const unverifyButton = firstRow.getByRole('button', { name: /✓ Verified/i });
+      const unverifyButton = firstRow.getByRole('button', { name: /^s*Verifieds*$/i });
       await expect(unverifyButton).toBeVisible();
       await unverifyButton.click();
       await expect(firstRow.getByRole('button', { name: /mark verified/i })).toBeVisible({ timeout: 10_000 });
       await firstRow.getByRole('button', { name: /mark verified/i }).click();
-      await expect(firstRow.getByRole('button', { name: /✓ Verified/i })).toBeVisible({ timeout: 10_000 });
+      await expect(firstRow.getByRole('button', { name: /^s*Verifieds*$/i })).toBeVisible({ timeout: 10_000 });
     }
 
     // --- Settings: feature flag toggle renders and is clickable ---
