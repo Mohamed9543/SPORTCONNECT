@@ -30,6 +30,10 @@ test.describe('Activity journey (USER)', () => {
     const joinButton = page.getByRole('button', { name: /^join activity$/i });
     const leaveButton = page.getByRole('button', { name: /^leave activity$/i });
 
+    // Wait for the page to finish loading (either action button) before
+    // deciding, otherwise count() can run before the activity has rendered.
+    await expect(joinButton.or(leaveButton)).toBeVisible({ timeout: 10_000 });
+
     // If we're already a participant (e.g. re-running the suite), leave first
     // so the join step below is deterministic.
     if (await leaveButton.count()) {

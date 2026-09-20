@@ -26,7 +26,7 @@ See `UI_UX_AUDIT.md` for the audit and `DESIGN_SYSTEM.md` for the conventions.
 | Web production build | PASS |
 | Backend tests | PASS (74, unchanged) |
 | Live: nav 375 / 1440 / 1920, map markers, landing light+dark, admin CSV download, no page errors | PASS |
-| E2E | 7/8 on a clean run before the last locator fix; re-run pending the login rate-limit window (20 logins / 15 min / IP) — see result in the session report |
+| E2E (Playwright, live) | PASS 8/8 (run serially; the backend login limiter allows 20 logins / 15 min / IP, so back-to-back full runs get 429) |
 | Simulator / device test of the mobile icon swap | NOT DONE (typecheck only) |
 
 ## Not done (needs backend or a dedicated pass)
