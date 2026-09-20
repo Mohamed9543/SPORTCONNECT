@@ -1,3 +1,5 @@
+import { EXTRA_BUNDLES } from './extra';
+
 export type Locale = 'fr' | 'en' | 'ar' | 'tn';
 
 export const LOCALE_LABELS: Record<Locale, string> = {
@@ -1843,3 +1845,8 @@ const tn: Dict = {
 };
 
 export const TRANSLATIONS: Record<Locale, Dict> = { fr, en, ar, tn };
+
+// Per-feature key files (i18n/extra/*) are merged on top of the base dictionaries.
+for (const bundle of EXTRA_BUNDLES) {
+  for (const locale of ['fr', 'en', 'ar', 'tn'] as Locale[]) Object.assign(TRANSLATIONS[locale], bundle[locale]);
+}
