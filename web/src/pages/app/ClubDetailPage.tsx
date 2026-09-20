@@ -4,6 +4,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { clubsService, facilitiesService, favoritesService, reviewsService } from '../../services/resourceService';
 import type { Club, Facility, Review, Favorite } from '../../types';
+import { RatingDistribution } from '../../components/reviews/RatingDistribution';
 import { RatingStars } from '../../components/RatingStars';
 import { FacilityCard } from '../../components/FacilityCard';
 import { ErrorState } from '../../components/ErrorState';
@@ -117,6 +118,7 @@ export function ClubDetailPage() {
 
       <section>
         <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">{t('common.reviews')}</h2>
+        <RatingDistribution reviews={reviews} />
         {reviews.length === 0 ? (
           <p className="text-sm text-[var(--color-text-secondary)]">{t('common.noReviewsYet')}</p>
         ) : (

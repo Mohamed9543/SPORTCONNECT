@@ -16,19 +16,42 @@ const STAT_LABELS: Array<{ key: keyof AdminStats['totals']; labelKey: string; ic
   { key: 'revenue', labelKey: 'admin.dashboard.statRevenue', icon: Wallet },
 ];
 
+const RANGES = ['7d', '30d', '3m', '12m'];
+
 export function DashboardPage() {
   const { t } = useLanguage();
   const [stats, setStats] = useState<AdminStats | null>(null);
 
+  const [range, setRange] = useState<string>('30d');
+
   useEffect(() => {
-    adminService.stats().then(setStats);
-  }, []);
+    adminService.stats(range).then(setStats);
+  }, [range]);
 
   if (!stats) return <div className="text-center text-[var(--color-text-secondary)]">{t('common.loading')}</div>;
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('admin.dashboard.title')}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('admin.dashboard.title')}</h1>
+        <div role="group" aria-label={t('admin.range.label')} className="flex flex-wrap gap-1">
+          {RANGES.map((r) => (
+            <button
+              key={r}
+              type="button"
+              aria-pressed={range === r}
+              onClick={() => setRange(r)}
+              className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+                range === r
+                  ? 'bg-[var(--color-primary)] text-white'
+                  : 'text-[var(--color-text-secondary)] hover:bg-black/5 dark:hover:bg-white/5'
+              }`}
+            >
+              {t(`admin.range.${r}`)}
+            </button>
+          ))}
+        </div>
+      </div>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-7">
         {STAT_LABELS.map((s) => (

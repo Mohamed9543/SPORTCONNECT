@@ -46,6 +46,7 @@ test.describe('Booking journey (USER)', () => {
     if (await slotButton.count()) {
       bookedSlotText = await slotButton.textContent();
       await slotButton.click();
+      await page.getByTestId('booking-confirm').click();
       await expect(page.getByText(/booking confirmed/i)).toBeVisible({ timeout: 10_000 });
     } else {
       // No bookable slot exists for this facility across the visible days -

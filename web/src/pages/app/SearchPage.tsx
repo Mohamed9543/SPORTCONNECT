@@ -10,10 +10,9 @@ import { ActivityCard } from '../../components/ActivityCard';
 import { EventCard } from '../../components/EventCard';
 import { EmptyState } from '../../components/EmptyState';
 import { CardSkeletonGrid } from '../../components/Skeleton';
-import { SPORTS } from '../../theme/sports';
+import { FilterPanel, DEFAULT_FILTERS, type DiscoverFilters } from '../../components/discover/FilterPanel';
 
 const RECENT_KEY = 'sportconnect_recent_searches';
-const DISTANCES = [1, 5, 10, 25, 50];
 type Tab = 'clubs' | 'facilities' | 'activities' | 'events';
 
 function getRecentSearches(): string[] {
@@ -34,8 +33,8 @@ export function SearchPage() {
   const { coords } = useLocation();
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState(params.get('q') || '');
-  const [sport, setSport] = useState(params.get('sport') || '');
-  const [distance, setDistance] = useState(25);
+  const [filters, setFilters] = useState<DiscoverFilters>({ ...DEFAULT_FILTERS, sport: params.get('sport') || '' });
+  const { sport, distance, maxPrice, minRating, verified, skillLevel, sort } = filters;
   const [tab, setTab] = useState<Tab>('clubs');
   const [recent, setRecent] = useState<string[]>(getRecentSearches());
 
@@ -47,6 +46,13 @@ export function SearchPage() {
   useEffect(() => {
     const search = query.trim();
     const geoParams = { lat: coords.lat, lng: coords.lng, distance, sport: sport || undefined, search: search || undefined };
+    const common = {
+      ...geoParams,
+      verified: verified || undefined,
+      minRating: minRating > 0 ? minRating : undefined,
+      sort: sort || undefined,
+    };
+    const price = maxPrice !== '' && Number(maxPrice) >= 0 ? Number(maxPrice) : undefined;
 
     setClubs(null);
     setFacilities(null);
@@ -54,14 +60,19 @@ export function SearchPage() {
     setEvents(null);
 
     const handle = setTimeout(() => {
-      clubsService.list(geoParams).then((r) => setClubs(r.data));
-      facilitiesService.list(geoParams).then((r) => setFacilities(r.data));
-      activitiesService.list(geoParams).then((r) => setActivities(r.data));
+      clubsService.list(common).then((r) => setClubs(r.data));
+      facilitiesService.list({ ...common, maxPrice: price }).then((r) => setFacilities(r.data));
+      activitiesService.list({ ...common, skillLevel: skillLevel || undefined }).then((r) => setActivities(r.data));
       eventsService.list(geoParams).then((r) => setEvents(r.data));
     }, 350);
 
     return () => clearTimeout(handle);
-  }, [query, sport, distance, coords]);
+  }, [query, sport, distance, maxPrice, minRating, verified, skillLevel, sort, coords]);
+
+  function clearFilters() {
+    setFilters(DEFAULT_FILTERS);
+    handleSubmitSearch('');
+  }
 
   function handleSubmitSearch(term: string) {
     setQuery(term);
@@ -100,36 +111,14 @@ export function SearchPage() {
         )}
       </div>
 
-      <div className="card flex flex-wrap items-center gap-3 p-4">
-        <select className="input w-auto" value={sport} onChange={(e) => setSport(e.target.value)}>
-          <option value="">{t('search.allSports')}</option>
-          {SPORTS.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </select>
-        <select className="input w-auto" value={distance} onChange={(e) => setDistance(Number(e.target.value))}>
-          {DISTANCES.map((d) => (
-            <option key={d} value={d}>
-              {t('search.within')} {d} km
-            </option>
-          ))}
-        </select>
-        {(sport || query) && (
-          <button
-            className="btn-secondary"
-            onClick={() => {
-              setSport('');
-              handleSubmitSearch('');
-            }}
-          >
-            {t('search.clearFilters')}
-          </button>
-        )}
-      </div>
+      <FilterPanel
+        filters={filters}
+        onChange={setFilters}
+        onClear={clearFilters}
+        resultCount={tabs.find((x) => x.key === tab)?.data?.length ?? null}
+      />
 
-      <div className="flex gap-2 border-b border-[var(--color-border)]">
+      <div className="flex gap-2 overflow-x-auto border-b border-[var(--color-border)]">
         {tabs.map((t) => (
           <button
             key={t.key}
@@ -146,7 +135,7 @@ export function SearchPage() {
       </div>
 
       {tab === 'clubs' && (clubs === null ? <CardSkeletonGrid /> : clubs.length === 0 ? (
-        <EmptyState title={t('common.noClubsFound')} description={t('common.tryAnotherSport')} action={{ label: t('search.clearFilters'), onClick: () => { setSport(''); handleSubmitSearch(''); } }} />
+        <EmptyState title={t('common.noClubsFound')} description={t('common.tryAnotherSport')} action={{ label: t('search.clearFilters'), onClick: clearFilters }} />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {clubs.map((c) => <ClubCard key={c._id} club={c} />)}

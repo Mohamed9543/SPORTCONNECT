@@ -29,5 +29,10 @@ See `UI_UX_AUDIT.md` for the audit and `DESIGN_SYSTEM.md` for the conventions.
 | E2E (Playwright, live) | PASS 8/8 (run serially; the backend login limiter allows 20 logins / 15 min / IP, so back-to-back full runs get 429) |
 | Simulator / device test of the mobile icon swap | NOT DONE (typecheck only) |
 
-## Not done (needs backend or a dedicated pass)
-Multi-step register + onboarding redesign, Discover advanced filters/drawer/sort, facility booking summary + success screen, reviews rating distribution, messages unread/typing/online, leaderboard by city/sport, organizer revenue/bookings charts and feeds, admin date-range filter, audit-log filters, global search, `nav.*` keys for bookings/messages/club-owner labels (currently reuse `bookings.title`, `profile.menuMessages`, `admin.users.roleClubOwners`), offline "connection restored" message, route-level code splitting, FlashList, mobile bottom sheets, an `Icon`/`Card` component layer (icons are imported directly from lucide; cards still use the shared CSS `card` class).
+## Second pass ("finish all")
+Delivered: multi-step register (2 steps) + onboarding progress; route-level code splitting (React.lazy); Discover advanced filters (price, rating, verified, level, sort, count, clear, mobile drawer) with matching backend params on clubs/facilities/activities; leaderboard city/sport filters (filter who is ranked; points remain global); facility booking summary + success screen with the real booking code; review rating distribution (Club/Facility/Activity); messages unread (per-conversation + nav badge, `PATCH /messages/conversations/:id/read`, `GET /messages/unread-count`); admin dashboard date range; audit-log filters (action/actor/from/to); club-owner revenue-by-month and bookings-by-day charts + recent reservations/reviews; `nav.*` keys; "back online" message.
+
+Verified: web strict typecheck, 13 web tests, build, backend 81 tests (7 new), server tsc, e2e 8/8 live (booking spec updated for the new confirm step), live browser check (register at 375 px, filter drawer, owner charts, audit filters, no page errors). Not verified in a browser: RTL layout of the new screens, the admin range buttons' data change.
+
+## Still not done
+Typing/online presence, global search, FlashList, mobile bottom sheets and mobile filter drawer, simulator/device test of the mobile icon swap, an `Icon`/`Card` component layer. Activities have no rating/price sort (no such data); the Events tab ignores the new filters.

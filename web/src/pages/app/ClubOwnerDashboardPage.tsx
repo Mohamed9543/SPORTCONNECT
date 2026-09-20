@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { clubOwnerService } from '../../services/resourceService';
 import type { ClubOwnerDashboard } from '../../services/resourceService';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { BarChart } from '../../components/BarChart';
+import { LineChart } from '../../components/charts/LineChart';
 
 export function ClubOwnerDashboardPage() {
   const { t } = useLanguage();
@@ -13,6 +15,9 @@ export function ClubOwnerDashboardPage() {
   }, []);
 
   if (!data) return <div className="text-center text-[var(--color-text-secondary)]">{t('common.loading')}</div>;
+
+  const revenueSeries = data.series?.revenueByMonth;
+  const bookingsSeries = data.series?.bookingsByDay;
 
   const stats = [
     { label: t('common.clubs'), value: data.totals.clubs, icon: Building2 },
@@ -35,6 +40,87 @@ export function ClubOwnerDashboardPage() {
           </div>
         ))}
       </div>
+
+      {(revenueSeries || bookingsSeries) && (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="card p-5">
+            <h2 className="mb-3 font-bold text-[var(--color-text)]">{t('owner.revenueByMonth')}</h2>
+            {revenueSeries && revenueSeries.length > 0 ? (
+              <BarChart data={revenueSeries.map((d) => ({ label: d.month.slice(2), value: d.revenue }))} />
+            ) : (
+              <p className="text-sm text-[var(--color-text-secondary)]">{t('owner.noData')}</p>
+            )}
+          </div>
+          <div className="card p-5">
+            <h2 className="mb-3 font-bold text-[var(--color-text)]">{t('owner.bookingsByDay')}</h2>
+            {bookingsSeries && bookingsSeries.length > 0 ? (
+              <LineChart
+                ariaLabel={t('owner.bookingsByDay')}
+                color="#0284c7"
+                data={bookingsSeries.map((d) => ({ label: d.date.slice(5), value: d.count }))}
+              />
+            ) : (
+              <p className="text-sm text-[var(--color-text-secondary)]">{t('owner.noData')}</p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {(data.recentReservations || data.recentReviews) && (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <section className="card p-5">
+            <h2 className="mb-3 font-bold text-[var(--color-text)]">{t('owner.recentReservations')}</h2>
+            {data.recentReservations && data.recentReservations.length > 0 ? (
+              <ul className="divide-y divide-[var(--color-border)]">
+                {data.recentReservations.map((r) => (
+                  <li key={r._id} className="flex items-center justify-between gap-3 py-2 text-sm">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-[var(--color-text)]">
+                        {r.facility?.name ?? '—'}
+                      </p>
+                      <p className="truncate text-xs text-[var(--color-text-secondary)]">
+                        {r.user ? `${r.user.firstName} ${r.user.lastName}` : t('owner.anonymous')} ·{' '}
+                        {new Date(r.date).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-end">
+                      <p className="font-semibold text-[var(--color-text)]">{r.totalPrice}</p>
+                      <span className="pill">{r.status}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-[var(--color-text-secondary)]">{t('owner.noData')}</p>
+            )}
+          </section>
+          <section className="card p-5">
+            <h2 className="mb-3 font-bold text-[var(--color-text)]">{t('owner.recentReviews')}</h2>
+            {data.recentReviews && data.recentReviews.length > 0 ? (
+              <ul className="divide-y divide-[var(--color-border)]">
+                {data.recentReviews.map((r) => (
+                  <li key={r._id} className="py-2 text-sm">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="truncate font-medium text-[var(--color-text)]">
+                        {r.user ? `${r.user.firstName} ${r.user.lastName}` : t('owner.anonymous')}
+                      </p>
+                      <span className="inline-flex shrink-0 items-center gap-1 text-[var(--color-text)]">
+                        <Star className="h-4 w-4 text-amber-500" aria-hidden="true" />
+                        {r.rating}
+                      </span>
+                    </div>
+                    {r.comment && (
+                      <p className="mt-0.5 line-clamp-2 text-xs text-[var(--color-text-secondary)]">{r.comment}</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-[var(--color-text-secondary)]">{t('owner.noData')}</p>
+            )}
+          </section>
+        </div>
+      )}
 
       <section>
         <h2 className="mb-3 text-lg font-bold text-[var(--color-text)]">{t('dashboard.myFacilities')}</h2>

@@ -4,6 +4,7 @@ import { gamificationService } from '../../services/resourceService';
 import type { LeaderboardEntry } from '../../services/resourceService';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { SPORTS } from '../../theme/sports';
 
 const MEDAL_COLORS = ['text-amber-400', 'text-slate-400', 'text-orange-600'];
 
@@ -12,17 +13,45 @@ export function LeaderboardPage() {
   const { t } = useLanguage();
   const [entries, setEntries] = useState<LeaderboardEntry[] | null>(null);
 
+  const [city, setCity] = useState('');
+  const [sport, setSport] = useState('');
+
   useEffect(() => {
-    gamificationService.leaderboard().then(setEntries);
-  }, []);
+    setEntries(null);
+    const handle = setTimeout(() => {
+      gamificationService.leaderboard({ city: city.trim() || undefined, sport: sport || undefined }).then(setEntries);
+    }, 300);
+    return () => clearTimeout(handle);
+  }, [city, sport]);
 
   return (
     <div>
       <h1 className="text-2xl font-bold text-[var(--color-text)]">{t('leaderboard.title')}</h1>
       <p className="mt-1 text-[var(--color-text-secondary)]">{t('leaderboard.subtitle')}</p>
 
+      <div className="card mt-6 flex flex-wrap items-end gap-3 p-4">
+        <label className="min-w-[10rem] flex-1">
+          <span className="mb-1 block text-xs font-semibold text-[var(--color-text-secondary)]">{t('discover.city')}</span>
+          <input className="input" value={city} placeholder={t('discover.cityPlaceholder')} onChange={(e) => setCity(e.target.value)} />
+        </label>
+        <label className="min-w-[10rem] flex-1">
+          <span className="mb-1 block text-xs font-semibold text-[var(--color-text-secondary)]">{t('discover.sport')}</span>
+          <select className="input" value={sport} onChange={(e) => setSport(e.target.value)}>
+            <option value="">{t('search.allSports')}</option>
+            {SPORTS.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+        </label>
+        {(city || sport) && (
+          <button type="button" className="btn-secondary" onClick={() => { setCity(''); setSport(''); }}>
+            {t('search.clearFilters')}
+          </button>
+        )}
+      </div>
+
       {entries === null ? (
         <p className="mt-6 text-[var(--color-text-secondary)]">{t('common.loading')}</p>
+      ) : entries.length === 0 ? (
+        <p className="mt-6 text-[var(--color-text-secondary)]">{t('discover.noLeaders')}</p>
       ) : (
         <div className="card mt-6 divide-y divide-[var(--color-border)]">
           {entries.map((e, i) => (

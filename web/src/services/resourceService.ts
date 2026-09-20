@@ -23,6 +23,10 @@ export interface GeoQuery {
   search?: string;
   page?: number;
   limit?: number;
+  verified?: boolean;
+  minRating?: number;
+  maxPrice?: number;
+  sort?: 'rating' | 'distance' | 'newest' | 'price';
 }
 
 export const sportsService = {
@@ -121,6 +125,7 @@ export interface Conversation {
   participants: Array<{ _id: string; firstName: string; lastName: string; avatar?: string }>;
   lastMessage?: string;
   lastMessageAt?: string;
+  unreadCount?: number;
 }
 
 export interface Message {
@@ -137,6 +142,9 @@ export const messagesService = {
     (await api.post<ApiResponse<Conversation>>('/messages/conversations', { participantId })).data.data,
   listMessages: async (conversationId: string) =>
     (await api.get<ApiListResponse<Message>>(`/messages/conversations/${conversationId}/messages`)).data.data,
+  markRead: async (conversationId: string) => api.patch(`/messages/conversations/${conversationId}/read`),
+  unreadCount: async () =>
+    (await api.get<ApiResponse<{ count: number }>>('/messages/unread-count')).data.data?.count ?? 0,
   sendMessage: async (conversationId: string, text: string) =>
     (await api.post<ApiResponse<Message>>(`/messages/conversations/${conversationId}/messages`, { text })).data.data,
 };
@@ -160,7 +168,8 @@ export interface AdminStats {
 }
 
 export const adminService = {
-  stats: async () => (await api.get<ApiResponse<AdminStats>>('/admin/stats')).data.data,
+  stats: async (range?: string) =>
+    (await api.get<ApiResponse<AdminStats>>('/admin/stats', { params: range ? { range } : undefined })).data.data,
   users: async (params: { search?: string; role?: string; page?: number }) =>
     (await api.get<ApiListResponse<import('../types').User>>('/admin/users', { params })).data,
   setSuspension: async (id: string, suspended: boolean, reason?: string) =>
@@ -182,7 +191,7 @@ export const adminService = {
   deleteReview: async (id: string) => api.delete(`/admin/reviews/${id}`),
   reservations: async (params: { status?: string; search?: string; page?: number }) =>
     (await api.get<ApiListResponse<Reservation>>('/admin/reservations', { params })).data,
-  auditLogs: async (params: { page?: number }) =>
+  auditLogs: async (params: { page?: number; action?: string; actor?: string; from?: string; to?: string }) =>
     (await api.get<ApiListResponse<AuditLogItem>>('/admin/audit-logs', { params })).data,
   analytics: async () => (await api.get<ApiResponse<AdminAnalytics>>('/admin/analytics')).data.data,
   setClubVerified: async (id: string, verified: boolean) =>
@@ -287,7 +296,8 @@ export interface LeaderboardEntry {
 
 export const gamificationService = {
   myBadges: async () => (await api.get<ApiListResponse<BadgeItem>>('/gamification/badges')).data.data,
-  leaderboard: async () => (await api.get<ApiListResponse<LeaderboardEntry>>('/gamification/leaderboard')).data.data,
+  leaderboard: async (params?: { city?: string; sport?: string }) =>
+    (await api.get<ApiListResponse<LeaderboardEntry>>('/gamification/leaderboard', { params })).data.data,
 };
 
 export interface ReportItem {
@@ -318,6 +328,26 @@ export interface ClubOwnerDashboard {
   };
   facilities: Array<{ _id: string; name: string; capacity: number; rating: number; reviewCount: number }>;
   popularFacilities: Array<{ _id: string; bookings: number }>;
+  series?: {
+    revenueByMonth?: Array<{ month: string; revenue: number }>;
+    bookingsByDay?: Array<{ date: string; count: number }>;
+  };
+  recentReservations?: Array<{
+    _id: string;
+    bookingCode?: string;
+    status: string;
+    date: string;
+    totalPrice: number;
+    user: { firstName: string; lastName: string } | null;
+    facility: { name: string } | null;
+  }>;
+  recentReviews?: Array<{
+    _id: string;
+    rating: number;
+    comment?: string;
+    createdAt: string;
+    user: { firstName: string; lastName: string } | null;
+  }>;
 }
 
 export const clubOwnerService = {

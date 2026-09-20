@@ -4,7 +4,7 @@ import { ApiError } from '../utils/ApiError';
 import { AuthRequest } from '../middleware/auth';
 import { getPagination, buildPaginationMeta } from '../utils/pagination';
 import { parseGeoQuery, buildNearFilter, buildGeoWithinFilter } from '../utils/geo';
-import { parseSortOption, buildSortSpec, withOpenNow } from '../utils/listQuery';
+import { parseSortOption, buildSortSpec, withOpenNow, parseOptionalNumber } from '../utils/listQuery';
 import { isOpenNow } from '../utils/openingHours';
 
 const MAX_OPEN_NOW_SCAN = 500;
@@ -15,12 +15,14 @@ export async function listClubs(req: AuthRequest, res: Response) {
 
   if (req.query.sport) filter.sports = req.query.sport;
   if (req.query.search) filter.$text = { $search: String(req.query.search) };
-  if (req.query.minRating) filter.rating = { $gte: Number(req.query.minRating) };
+  const minRating = parseOptionalNumber(req.query.minRating);
+  if (minRating !== undefined) filter.rating = { $gte: minRating };
+  if (req.query.verified === 'true') filter.verified = true;
   if (req.query.priceRange) filter.priceRange = req.query.priceRange;
   if (req.query.indoor === 'true') filter.amenities = 'Indoor';
 
   const geo = parseGeoQuery(req);
-  const sortBy = parseSortOption(req);
+  const sortBy = parseSortOption(req, false);
   const wantsOpenNow = req.query.openNow === 'true';
   // $near dictates its own sort order and can't be combined with .sort(), so
   // a non-distance sort switches to the unordered $geoWithin radius filter.

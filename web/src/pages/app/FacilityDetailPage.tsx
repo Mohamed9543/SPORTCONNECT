@@ -8,12 +8,15 @@ import {
   reviewsService,
   reservationsService,
 } from '../../services/resourceService';
-import type { Facility, Slot, Review, Favorite } from '../../types';
+import type { Facility, Slot, Review, Favorite, Reservation } from '../../types';
 import { RatingStars } from '../../components/RatingStars';
 import { ErrorState } from '../../components/ErrorState';
 import { ReportButton } from '../../components/ReportButton';
 import { ShareButton } from '../../components/ShareButton';
 import { VerifiedBadge } from '../../components/VerifiedBadge';
+import { BookingSummary } from '../../components/booking/BookingSummary';
+import { BookingSuccess } from '../../components/booking/BookingSuccess';
+import { RatingDistribution } from '../../components/reviews/RatingDistribution';
 import { getApiErrorMessage } from '../../services/api';
 
 function nextDays(count: number): string[] {
@@ -34,6 +37,8 @@ export function FacilityDetailPage() {
   const [date, setDate] = useState(nextDays(1)[0]);
   const [slots, setSlots] = useState<Slot[] | null>(null);
   const [booking, setBooking] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Slot | null>(null);
+  const [confirmed, setConfirmed] = useState<Reservation | null>(null);
   const [message, setMessage] = useState('');
   const [error, setError] = useState(false);
 
@@ -48,6 +53,7 @@ export function FacilityDetailPage() {
 
   useEffect(() => {
     setSlots(null);
+    setSelected(null);
     facilitiesService.slots(id, date).then(setSlots);
   }, [id, date]);
 
@@ -66,14 +72,25 @@ export function FacilityDetailPage() {
     setBooking(slotId);
     setMessage('');
     try {
-      await reservationsService.create(id, slotId);
-      setMessage(t('facility.bookingConfirmed'));
+      const reservation = await reservationsService.create(id, slotId);
+      setConfirmed(reservation);
+      setSelected(null);
       facilitiesService.slots(id, date).then(setSlots);
     } catch (err) {
       setMessage(getApiErrorMessage(err));
     } finally {
       setBooking(null);
     }
+  }
+
+  if (confirmed) {
+    return (
+      <BookingSuccess
+        code={confirmed.bookingCode}
+        onViewBookings={() => navigate('/app/bookings')}
+        onBack={() => setConfirmed(null)}
+      />
+    );
   }
 
   return (
@@ -164,10 +181,16 @@ export function FacilityDetailPage() {
             {slots.map((s) => (
               <button
                 key={s._id}
-                disabled={s.status !== 'AVAILABLE' || booking === s._id}
-                onClick={() => bookSlot(s._id)}
+                disabled={s.status !== 'AVAILABLE' || booking !== null}
+                aria-pressed={selected?._id === s._id}
+                onClick={() => {
+                  setMessage('');
+                  setSelected(s);
+                }}
                 className={`rounded-xl px-2 py-2 text-sm font-medium transition ${
-                  s.status === 'AVAILABLE'
+                  selected?._id === s._id
+                    ? 'bg-[var(--color-primary)] text-white'
+                    : s.status === 'AVAILABLE'
                     ? 'bg-[var(--color-primary-light)]/40 text-[var(--color-primary-dark)] hover:bg-[var(--color-primary)] hover:text-white'
                     : 'cursor-not-allowed bg-black/5 dark:bg-white/10 text-[var(--color-text-secondary)] line-through'
                 }`}
@@ -179,8 +202,20 @@ export function FacilityDetailPage() {
         )}
       </section>
 
+      {selected && (
+        <BookingSummary
+          facility={facility}
+          slot={selected}
+          date={date}
+          busy={booking !== null}
+          onConfirm={() => bookSlot(selected._id)}
+          onCancel={() => setSelected(null)}
+        />
+      )}
+
       <section>
         <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">{t('common.reviews')}</h2>
+        <RatingDistribution reviews={reviews} />
         {reviews.length === 0 ? (
           <p className="text-sm text-[var(--color-text-secondary)]">{t('common.noReviewsYet')}</p>
         ) : (

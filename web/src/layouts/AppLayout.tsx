@@ -19,7 +19,7 @@ import {
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { OfflineBanner } from '../components/OfflineBanner';
-import { notificationsService } from '../services/resourceService';
+import { messagesService, notificationsService } from '../services/resourceService';
 
 interface NavItem {
   to: string;
@@ -39,6 +39,8 @@ export function AppLayout() {
   const location = useLocation();
   const [unread, setUnread] = useState(0);
 
+  const [unreadMessages, setUnreadMessages] = useState(0);
+
   const refreshUnread = useCallback(async () => {
     try {
       const items = await notificationsService.list();
@@ -46,7 +48,19 @@ export function AppLayout() {
     } catch {
       // badge is best-effort
     }
+    try {
+      setUnreadMessages(await messagesService.unreadCount());
+    } catch {
+      // badge is best-effort
+    }
   }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    const onChanged = () => void refreshUnread();
+    window.addEventListener('messages:unread-changed', onChanged);
+    return () => window.removeEventListener('messages:unread-changed', onChanged);
+  }, [user, refreshUnread]);
 
   // On mount and whenever the route changes.
   useEffect(() => {
@@ -66,9 +80,9 @@ export function AppLayout() {
     { to: '/app/search', label: t('nav.discover'), icon: Compass },
     { to: '/app/map', label: t('nav.map'), icon: MapIcon },
     { to: '/app/activities', label: t('nav.activities'), icon: ActivityIcon },
-    { to: '/app/bookings', label: t('bookings.title'), icon: CalendarCheck },
-    { to: '/app/messages', label: t('profile.menuMessages'), icon: MessageCircle },
-    { to: '/app/notifications', label: t('notifications.title'), icon: Bell, badge: unread },
+    { to: '/app/bookings', label: t('nav.bookings'), icon: CalendarCheck },
+    { to: '/app/messages', label: t('nav.messages'), icon: MessageCircle, badge: unreadMessages },
+    { to: '/app/notifications', label: t('nav.notifications'), icon: Bell, badge: unread },
     { to: '/app/profile', label: t('nav.profile'), icon: User },
   ];
 
@@ -139,12 +153,12 @@ export function AppLayout() {
             {isOrganizer && (
               <NavLink
                 to="/app/club-owner"
-                title={t('admin.users.roleClubOwners')}
-                aria-label={t('admin.users.roleClubOwners')}
+                title={t('nav.clubOwner')}
+                aria-label={t('nav.clubOwner')}
                 className={({ isActive }) => desktopLink(isActive)}
               >
                 <Store className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-                <span className="hidden 2xl:inline">{t('admin.users.roleClubOwners')}</span>
+                <span className="hidden 2xl:inline">{t('nav.clubOwner')}</span>
               </NavLink>
             )}
           </nav>

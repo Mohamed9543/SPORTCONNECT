@@ -1,4 +1,5 @@
 import { Response } from 'express';
+import { Types } from 'mongoose';
 import { User } from '../models/User';
 import { Club } from '../models/Club';
 import { Facility } from '../models/Facility';
@@ -246,13 +247,49 @@ export async function listAdminReservations(req: AuthRequest, res: Response) {
 
 export async function listAuditLogs(req: AuthRequest, res: Response) {
   const pagination = getPagination(req, 30, 100);
+  const filter: Record<string, unknown> = {};
+
+  if (typeof req.query.action === 'string' && req.query.action.trim()) {
+    filter.action = { $regex: escapeRegex(req.query.action.trim()), $options: 'i' };
+  }
+
+  if (typeof req.query.actor === 'string' && req.query.actor.trim()) {
+    const actor = req.query.actor.trim();
+    if (Types.ObjectId.isValid(actor) && /^[a-f0-9]{24}$/i.test(actor)) {
+      filter.actor = new Types.ObjectId(actor);
+    } else {
+      const ids = await User.distinct('_id', { email: { $regex: escapeRegex(actor), $options: 'i' } });
+      filter.actor = { $in: ids };
+    }
+  }
+
+  const range: Record<string, Date> = {};
+  const from = parseDateBound(req.query.from, false);
+  const to = parseDateBound(req.query.to, true);
+  if (from) range.$gte = from;
+  if (to) range.$lte = to;
+  if (Object.keys(range).length) filter.createdAt = range;
+
   const [logs, total] = await Promise.all([
-    AuditLog.find()
+    AuditLog.find(filter)
       .populate('actor', 'firstName lastName email')
       .sort({ createdAt: -1 })
       .skip(pagination.skip)
       .limit(pagination.limit),
-    AuditLog.countDocuments(),
+    AuditLog.countDocuments(filter),
   ]);
   res.json({ success: true, data: logs, meta: buildPaginationMeta(total, pagination) });
+}
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// Date-only values (YYYY-MM-DD) are treated as inclusive whole days (UTC).
+function parseDateBound(value: unknown, isEnd: boolean): Date | null {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const v = value.trim();
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const d = new Date(dateOnly ? `${v}T${isEnd ? '23:59:59.999' : '00:00:00.000'}Z` : v);
+  return Number.isNaN(d.getTime()) ? null : d;
 }

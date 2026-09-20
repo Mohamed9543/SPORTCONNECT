@@ -26,10 +26,17 @@ export function MessagesPage() {
 
     const socket = getSocket();
     socket.on('message:new', (message: Message) => {
-      if (message.conversation === activeIdRef.current) {
+      const isActive = message.conversation === activeIdRef.current;
+      if (isActive) {
         setMessages((prev) => [...prev, message]);
+        if (message.sender !== user?._id) markActiveRead(message.conversation);
       }
-      messagesService.listConversations().then(setConversations);
+      messagesService.listConversations().then((list) => {
+        setConversations(
+          isActive ? list.map((c) => (c._id === message.conversation ? { ...c, unreadCount: 0 } : c)) : list,
+        );
+        window.dispatchEvent(new Event('messages:unread-changed'));
+      });
     });
     socket.on('conversation:typing', ({ conversationId, userId, isTyping }: any) => {
       if (conversationId === activeIdRef.current && userId !== user?._id) {
@@ -49,7 +56,17 @@ export function MessagesPage() {
     if (!activeId) return;
     messagesService.listMessages(activeId).then(setMessages);
     getSocket().emit('conversation:join', activeId);
+    markActiveRead(activeId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeId]);
+
+  function markActiveRead(id: string) {
+    setConversations((prev) => prev && prev.map((c) => (c._id === id ? { ...c, unreadCount: 0 } : c)));
+    messagesService
+      .markRead(id)
+      .then(() => window.dispatchEvent(new Event('messages:unread-changed')))
+      .catch(() => {});
+  }
 
   function handleTyping() {
     if (!activeId) return;
@@ -91,17 +108,25 @@ export function MessagesPage() {
             <button
               key={c._id}
               onClick={() => setActiveId(c._id)}
-              className={`flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-black/5 dark:hover:bg-white/5 ${
+              className={`flex w-full items-center gap-3 px-4 py-3 text-starthover:bg-black/5 dark:hover:bg-white/5 ${
                 activeId === c._id ? 'bg-black/5 dark:bg-white/10' : ''
               }`}
             >
               {other?.avatar && <img src={other.avatar} alt="" className="h-9 w-9 rounded-full object-cover" />}
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-[var(--color-text)]">
                   {other?.firstName} {other?.lastName}
                 </p>
                 <p className="truncate text-xs text-[var(--color-text-secondary)]">{c.lastMessage}</p>
               </div>
+              {(c.unreadCount ?? 0) > 0 && (
+                <span
+                  className="inline-flex min-w-[1.25rem] shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] px-1.5 text-[11px] font-bold leading-5 text-white"
+                  aria-label={`${c.unreadCount} ${t('messages.unreadBadge')}`}
+                >
+                  {(c.unreadCount ?? 0) > 9 ? '9+' : c.unreadCount}
+                </span>
+              )}
             </button>
           );
         })}

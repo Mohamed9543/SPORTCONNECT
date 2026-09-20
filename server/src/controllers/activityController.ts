@@ -1,5 +1,6 @@
 import { Response } from 'express';
 import { Activity } from '../models/Activity';
+import { Facility } from '../models/Facility';
 import { Notification } from '../models/Notification';
 import { ApiError } from '../utils/ApiError';
 import { AuthRequest } from '../middleware/auth';
@@ -15,10 +16,19 @@ export async function listActivities(req: AuthRequest, res: Response) {
   if (req.query.skillLevel) filter.skillLevel = req.query.skillLevel;
   if (req.query.date) filter.date = req.query.date;
 
+  // Activities have no rating/price-range of their own; "verified" means the
+  // activity is hosted at a verified facility.
+  if (req.query.verified === 'true') {
+    const verifiedIds = await Facility.distinct('_id', { verified: true, deletedAt: { $exists: false } });
+    filter.facility = { $in: verifiedIds };
+  }
+
   const geo = parseGeoQuery(req);
+  const sortNewest = req.query.sort === 'newest';
+  const useDistanceOrder = Boolean(geo) && !sortNewest;
   const countFilter = { ...filter };
   if (geo) {
-    filter.location = buildNearFilter(geo);
+    filter.location = useDistanceOrder ? buildNearFilter(geo) : buildGeoWithinFilter(geo);
     countFilter.location = buildGeoWithinFilter(geo);
   }
 
@@ -27,7 +37,7 @@ export async function listActivities(req: AuthRequest, res: Response) {
       .populate('organizer', 'firstName lastName avatar')
       .skip(pagination.skip)
       .limit(pagination.limit)
-      .sort(geo ? undefined : { date: 1 }),
+      .sort(sortNewest ? { createdAt: -1 } : useDistanceOrder ? undefined : { date: 1 }),
     Activity.countDocuments(countFilter),
   ]);
 

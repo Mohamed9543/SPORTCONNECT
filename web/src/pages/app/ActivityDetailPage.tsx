@@ -5,6 +5,7 @@ import { activitiesService, favoritesService, reviewsService } from '../../servi
 import type { Activity, Favorite, Review } from '../../types';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { RatingDistribution } from '../../components/reviews/RatingDistribution';
 import { ErrorState } from '../../components/ErrorState';
 import { ReportButton } from '../../components/ReportButton';
 import { ShareButton } from '../../components/ShareButton';
@@ -150,6 +151,7 @@ export function ActivityDetailPage() {
 
       <section>
         <h2 className="mb-2 text-lg font-bold text-[var(--color-text)]">{t('common.reviews')}</h2>
+        <RatingDistribution reviews={reviews} />
         {reviews.length === 0 ? (
           <p className="text-sm text-[var(--color-text-secondary)]">{t('common.noReviewsYet')}</p>
         ) : (

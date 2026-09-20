@@ -1,4 +1,4 @@
-import { CheckCircle2, PartyPopper } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, PartyPopper } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
@@ -52,7 +52,17 @@ export function OnboardingPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[var(--color-background)] px-4">
       <div className="card w-full max-w-md p-8">
-        <div className="mb-6 flex gap-1">
+        <p className="mb-2 text-xs font-medium text-[var(--color-text-secondary)]" aria-live="polite">
+          {t('onboarding.progress', { current: step + 1, total: STEPS.length })}
+        </p>
+        <div
+          className="mb-6 flex gap-1"
+          role="progressbar"
+          aria-valuemin={1}
+          aria-valuemax={STEPS.length}
+          aria-valuenow={step + 1}
+          aria-valuetext={t('onboarding.progress', { current: step + 1, total: STEPS.length })}
+        >
           {STEPS.map((_, i) => (
             <div
               key={i}
@@ -136,6 +146,11 @@ export function OnboardingPage() {
         <div className="mt-8 flex gap-3">
           {step < STEPS.length - 1 ? (
             <>
+              {step > 0 && (
+                <button onClick={() => setStep((s) => s - 1)} className="btn-secondary inline-flex items-center justify-center gap-1">
+                  <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" /> {t('common.back')}
+                </button>
+              )}
               <button onClick={skip} className="btn-secondary flex-1">
                 {t('common.skip')}
               </button>
@@ -144,9 +159,14 @@ export function OnboardingPage() {
               </button>
             </>
           ) : (
-            <button onClick={finish} disabled={saving} className="btn-primary w-full">
+            <>
+              <button onClick={() => setStep((s) => s - 1)} className="btn-secondary inline-flex items-center justify-center gap-1">
+                <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" /> {t('common.back')}
+              </button>
+              <button onClick={finish} disabled={saving} className="btn-primary flex-1">
               {saving ? t('common.saving') : t('onboarding.discoverActivities')}
-            </button>
+              </button>
+            </>
           )}
         </div>
       </div>

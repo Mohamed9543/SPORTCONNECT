@@ -4,6 +4,8 @@ export interface IConversation extends Document {
   participants: Types.ObjectId[];
   lastMessage?: string;
   lastMessageAt?: Date;
+  /** Per-participant last-read timestamp, keyed by user id. Absent on legacy docs. */
+  lastRead?: Map<string, Date>;
 }
 
 const conversationSchema = new Schema<IConversation>(
@@ -11,6 +13,7 @@ const conversationSchema = new Schema<IConversation>(
     participants: { type: [Schema.Types.ObjectId], ref: 'User', required: true },
     lastMessage: { type: String, default: '' },
     lastMessageAt: { type: Date },
+    lastRead: { type: Map, of: Date, default: undefined },
   },
   { timestamps: true },
 );

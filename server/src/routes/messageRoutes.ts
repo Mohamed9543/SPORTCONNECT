@@ -5,6 +5,8 @@ import {
   startConversation,
   listMessages,
   sendMessage,
+  markConversationRead,
+  getUnreadCount,
 } from '../controllers/messageController';
 import { validate } from '../middleware/validate';
 import { requireAuth } from '../middleware/auth';
@@ -13,6 +15,8 @@ import { requireFeature } from '../middleware/requireFeature';
 const router = Router();
 
 router.get('/conversations', requireAuth, listConversations);
+router.get('/unread-count', requireAuth, getUnreadCount);
+router.patch('/conversations/:conversationId/read', requireAuth, markConversationRead);
 router.post(
   '/conversations',
   requireAuth,

@@ -5,7 +5,7 @@ import { ApiError } from '../utils/ApiError';
 import { AuthRequest } from '../middleware/auth';
 import { getPagination, buildPaginationMeta } from '../utils/pagination';
 import { parseGeoQuery, buildNearFilter, buildGeoWithinFilter } from '../utils/geo';
-import { parseSortOption, buildSortSpec, withOpenNow } from '../utils/listQuery';
+import { parseSortOption, buildSortSpec, withOpenNow, parseOptionalNumber } from '../utils/listQuery';
 import { isOpenNow } from '../utils/openingHours';
 
 const MAX_OPEN_NOW_SCAN = 500;
@@ -34,8 +34,11 @@ export async function listFacilities(req: AuthRequest, res: Response) {
   if (req.query.sport) filter.sport = req.query.sport;
   if (req.query.type) filter.type = req.query.type;
   if (req.query.search) filter.$text = { $search: String(req.query.search) };
-  if (req.query.minRating) filter.rating = { $gte: Number(req.query.minRating) };
-  if (req.query.priceMax) filter.pricePerHour = { $lte: Number(req.query.priceMax) };
+  const minRating = parseOptionalNumber(req.query.minRating);
+  if (minRating !== undefined) filter.rating = { $gte: minRating };
+  const maxPrice = parseOptionalNumber(req.query.maxPrice ?? req.query.priceMax);
+  if (maxPrice !== undefined) filter.pricePerHour = { $lte: maxPrice };
+  if (req.query.verified === 'true') filter.verified = true;
   if (req.query.indoor === 'true') filter.amenities = 'Indoor';
 
   if (req.query.availableToday === 'true') {
