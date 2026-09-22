@@ -10,6 +10,7 @@ interface AuthContextValue {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (payload: authService.RegisterPayload) => Promise<void>;
+  loginWithTokens: (user: User, accessToken: string, refreshToken: string) => Promise<void>;
   logout: () => void;
 }
 
@@ -45,13 +46,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(registeredUser);
   }
 
+  async function loginWithTokens(loggedInUser: User, accessToken: string, refreshToken: string) {
+    await storeTokens(accessToken, refreshToken);
+    setUser(loggedInUser);
+  }
+
   function logout() {
     authService.logout().catch(() => undefined);
     clearTokens();
     setUser(null);
   }
 
-  return <AuthContext.Provider value={{ user, loading, login, register, logout }}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={{ user, loading, login, register, loginWithTokens, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {

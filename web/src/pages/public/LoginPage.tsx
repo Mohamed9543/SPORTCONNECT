@@ -75,7 +75,7 @@ export function LoginPage() {
 
         <div className="my-5 flex items-center gap-3 text-xs text-[var(--color-text-secondary)]">
           <div className="h-px flex-1 bg-[var(--color-border)]" />
-          OR
+          {t('auth.or')}
           <div className="h-px flex-1 bg-[var(--color-border)]" />
         </div>
         <GoogleSignInButton />

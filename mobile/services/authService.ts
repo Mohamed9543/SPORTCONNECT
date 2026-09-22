@@ -33,3 +33,13 @@ export async function fetchMe() {
 export async function logout() {
   await api.post('/auth/logout');
 }
+
+export async function googleAuthStatus() {
+  const res = await api.get<ApiResponse<{ configured: boolean }>>('/auth/google/status');
+  return res.data.data;
+}
+
+export async function googleLogin(idToken: string) {
+  const res = await api.post<ApiResponse<{ user: User } & AuthTokens>>('/auth/google', { idToken });
+  return res.data.data;
+}

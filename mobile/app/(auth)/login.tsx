@@ -8,6 +8,7 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { PasswordInput } from '../../components/PasswordInput';
 import { Button } from '../../components/Button';
+import { GoogleSignInButton } from '../../components/GoogleSignInButton';
 import { getApiErrorMessage } from '../../services/api';
 import { spacing } from '../../constants/theme';
 import type { ThemeColors } from '../../constants/theme';
@@ -63,6 +64,13 @@ export default function LoginScreen() {
 
         <Button label={loading ? t('auth_logging_in') : t('auth_login_button')} onPress={handleSubmit} loading={loading} />
 
+        <View style={styles.divider}>
+          <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
+          <Text style={[styles.dividerText, { color: colors.textSecondary }]}>{t('auth_or')}</Text>
+          <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
+        </View>
+        <GoogleSignInButton />
+
         <Link href="/(auth)/register" style={styles.link}>
           <Text>
             {t('auth_no_account')} <Text style={styles.linkStrong}>{t('auth_sign_up')}</Text>
@@ -97,6 +105,9 @@ const getStyles = (colors: ThemeColors) =>
       color: colors.text,
     },
     error: { color: colors.error, marginBottom: spacing.md, fontSize: 13 },
+    divider: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginVertical: spacing.lg },
+    dividerLine: { flex: 1, height: 1 },
+    dividerText: { fontSize: 12 },
     link: { marginTop: spacing.xl, alignSelf: 'center' },
     linkStrong: { color: colors.primary, fontWeight: '700' },
     demoBox: { marginTop: spacing.xl, backgroundColor: colors.surface, padding: spacing.md, borderRadius: 12 },

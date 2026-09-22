@@ -20,7 +20,10 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.sportconnect.app",
-      "permissions": ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"]
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -35,7 +38,8 @@
         {
           "locationAlwaysAndWhenInUsePermission": "SportConnect uses your location to show clubs, facilities and activities near you."
         }
-      ]
+      ],
+      "expo-web-browser"
     ]
   }
 }
