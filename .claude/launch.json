@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "server",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "set MONGODB_URI=mongodb://127.0.0.1:27017/sportconnect&& npm run dev --workspace server"],
+      "port": 5001
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--workspace", "web", "--", "--port", "5174", "--strictPort"],
+      "port": 5174
+    }
+  ]
+}
